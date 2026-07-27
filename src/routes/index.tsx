@@ -8,14 +8,14 @@ import { ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store } from "l
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Stockwise — Cloud POS for Hardware & Electronics Shops" },
+      { title: "Stockwise — Cloud POS & ERP for Businesses of Every Size" },
       {
         name: "description",
         content:
-          "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd.",
+          "A complete business management solution for retail, wholesale, restaurants, pharmacies, supermarkets, hardware stores, service businesses, and more. Works offline, syncs when you're back. By Swafie Tech Ltd.",
       },
-      { property: "og:title", content: "Stockwise — Cloud POS for Hardware & Electronics Shops" },
-      { property: "og:description", content: "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd." },
+      { property: "og:title", content: "Stockwise — Cloud POS & ERP for Businesses of Every Size" },
+      { property: "og:description", content: "A complete business management solution for retail, wholesale, restaurants, pharmacies, supermarkets, hardware stores, service businesses, and more. Works offline, syncs when you're back. By Swafie Tech Ltd." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -56,11 +56,11 @@ function Landing() {
             <ShieldCheck className="h-3.5 w-3.5" /> By Swafie Tech Ltd
           </div>
           <h1 className="text-5xl font-bold tracking-tight text-foreground md:text-6xl">
-            Cloud POS for hardware &amp; electronics shops
+            Cloud POS &amp; ERP for Businesses of Every Size
           </h1>
           <p className="mt-5 text-lg text-muted-foreground">
-            One account, your own shop. Ring up sales, track stock live and keep selling
-            even when the internet drops — everything syncs the moment you're back.
+            A complete business management solution for retail, wholesale, restaurants,
+            pharmacies, supermarkets, hardware stores, service businesses, and more.
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <Button size="lg" asChild>
