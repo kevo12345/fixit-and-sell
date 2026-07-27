@@ -284,7 +284,46 @@ function EmployeesPage() {
         </p>
       </div>
 
-      <LoginDialog />
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {loginMode === "create" ? `Create login for ${loginTarget?.full_name ?? ""}` : `Reset password for ${loginTarget?.full_name ?? ""}`}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {loginMode === "create" && (
+              <div>
+                <Label>Email</Label>
+                <Input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="staff@shop.com" />
+                <p className="mt-1 text-xs text-muted-foreground">The employee will use this email to sign in.</p>
+              </div>
+            )}
+            <div>
+              <Label>Password</Label>
+              <Input type="text" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="At least 8 characters" />
+              <p className="mt-1 text-xs text-muted-foreground">Share this with the employee — they can change it later.</p>
+            </div>
+            <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+              Role: <b className="capitalize">{loginTarget?.role}</b>. Change the employee's role above before creating the login if needed.
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setLoginOpen(false)}>Cancel</Button>
+            <Button
+              onClick={() => submitLogin.mutate()}
+              disabled={
+                submitLogin.isPending ||
+                loginPassword.length < 8 ||
+                (loginMode === "create" && !loginEmail.trim())
+              }
+            >
+              {submitLogin.isPending ? "Saving…" : loginMode === "create" ? "Create account" : "Reset password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
 
       <Dialog open={open} onOpenChange={setOpen}>
