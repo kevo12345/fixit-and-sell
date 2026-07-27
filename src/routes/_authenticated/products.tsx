@@ -250,7 +250,7 @@ function Products() {
       <div className="mx-auto max-w-7xl space-y-6 p-6 md:p-8">
         <PageHeader
           title="Products"
-          subtitle={`${products.length} items · ${lowCount} low stock · ${outCount} out of stock`}
+          description={`${products.length} items · ${lowCount} low stock · ${outCount} out of stock`}
           actions={
             <>
               <Button variant="outline" size="sm" onClick={downloadTemplate}>
