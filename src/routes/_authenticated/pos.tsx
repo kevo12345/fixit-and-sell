@@ -197,11 +197,25 @@ function POS() {
         return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: c.quantity + 1 } : c));
       }
       if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
-      return [...prev, { product_id: p.id, name: p.name, unit_price: Number(p.price), quantity: 1, unit: p.unit, stock: Number(p.stock) }];
+      return [...prev, {
+        product_id: p.id, name: p.name,
+        unit_price: Number(p.price), base_price: Number(p.price),
+        quantity: 1, unit: p.unit, stock: Number(p.stock),
+        allow_price_edit: !!p.allow_price_edit,
+        max_discount_percent: Number(p.max_discount_percent ?? 0),
+      }];
     });
   };
   const setQty = (id: string, q: number) =>
     setCart((prev) => prev.map((c) => (c.product_id === id ? { ...c, quantity: Math.max(0, Math.min(q, c.stock)) } : c)).filter((c) => c.quantity > 0));
+  const setUnitPrice = (id: string, newPrice: number) =>
+    setCart((prev) => prev.map((c) => {
+      if (c.product_id !== id) return c;
+      const minAllowed = c.max_discount_percent > 0 ? c.base_price * (1 - c.max_discount_percent / 100) : 0;
+      const floor = c.allow_price_edit ? 0 : minAllowed;
+      const capped = Math.max(floor, Math.min(newPrice, c.base_price));
+      return { ...c, unit_price: capped };
+    }));
   const remove = (id: string) => setCart((prev) => prev.filter((c) => c.product_id !== id));
   const clear = () => setCart([]);
 
