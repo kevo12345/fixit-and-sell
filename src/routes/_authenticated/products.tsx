@@ -77,6 +77,7 @@ function Products() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "low" | "out">("all");
+  const [catFilter, setCatFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
   const [saving, setSaving] = useState(false);
