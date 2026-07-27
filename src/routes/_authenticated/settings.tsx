@@ -43,6 +43,8 @@ function Settings() {
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(0);
   const [receiptCfg, setReceiptCfg] = useState<ReceiptSettings>(loadReceiptSettings());
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [savingReceipt, setSavingReceipt] = useState(false);
   const setCfg = (patch: Partial<ReceiptSettings>) => setReceiptCfg((c) => ({ ...c, ...patch }));
 
   const load = async () => {
