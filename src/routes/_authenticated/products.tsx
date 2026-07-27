@@ -50,6 +50,8 @@ type Product = {
   category_id: string | null;
   category?: { name: string } | null;
   is_active: boolean;
+  allow_price_edit: boolean;
+  max_discount_percent: number;
 };
 
 const emptyForm = {
@@ -67,6 +69,8 @@ const emptyForm = {
   unit: "pcs",
   category_id: "",
   is_active: true,
+  allow_price_edit: false,
+  max_discount_percent: "0",
 };
 
 function Products() {
