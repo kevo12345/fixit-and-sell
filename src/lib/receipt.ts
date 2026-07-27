@@ -12,6 +12,11 @@ export type ReceiptData = {
   receipt_number: string;
   created_at: string | number | Date;
   shop_name: string;
+  shop_phone?: string;
+  shop_address?: string;
+  header_note?: string;
+  footer_note?: string;
+  show_tax?: boolean;
   cashier_name?: string;
   customer_name?: string | null;
   payment_method: string;
@@ -60,13 +65,16 @@ export function printReceipt(r: ReceiptData) {
 </style></head>
 <body>
   <h1>${escapeHtml(r.shop_name)}</h1>
+  ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
+  ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
   <div class="center muted">SALES RECEIPT</div>
   <hr/>
   <div class="muted">Receipt: <b>${escapeHtml(r.receipt_number)}</b></div>
   <div class="muted">Date: ${new Date(r.created_at).toLocaleString()}</div>
-  ${r.cashier_name ? `<div class="muted">Cashier: ${escapeHtml(r.cashier_name)}</div>` : ""}
+  ${r.cashier_name ? `<div class="muted">Served By: ${escapeHtml(r.cashier_name)}</div>` : ""}
   ${r.customer_name ? `<div class="muted">Customer: ${escapeHtml(r.customer_name)}</div>` : ""}
   <div class="muted">Payment: ${escapeHtml(r.payment_method.toUpperCase())}${r.status === "queued" ? ` &nbsp; <span class="badge">Queued offline</span>` : ""}</div>
+  ${r.header_note ? `<hr/><div class="center">${escapeHtml(r.header_note).replace(/\n/g, "<br/>")}</div>` : ""}
   <hr/>
   <table>
     <thead><tr class="muted">
@@ -75,13 +83,13 @@ export function printReceipt(r: ReceiptData) {
     <tbody>${rows}</tbody>
     <tfoot>
       <tr><td colspan="3" class="r muted">Subtotal</td><td class="r">${fmt(r.subtotal, c)}</td></tr>
-      ${r.tax ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(r.tax, c)}</td></tr>` : ""}
+      ${r.tax && r.show_tax !== false ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(r.tax, c)}</td></tr>` : ""}
       ${r.discount ? `<tr><td colspan="3" class="r muted">Discount</td><td class="r">- ${fmt(r.discount, c)}</td></tr>` : ""}
       <tr class="tot"><td colspan="3" class="r">TOTAL</td><td class="r">${fmt(r.total, c)}</td></tr>
     </tfoot>
   </table>
   <hr/>
-  <div class="center muted">Thank you for your business!</div>
+  <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
   <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};</script>
 </body></html>`;
@@ -119,11 +127,14 @@ export function downloadInvoicePdf(r: ReceiptData) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.text(r.shop_name || "Shop", W / 2, y, { align: "center" });
-  y += 18;
+  y += 16;
   doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  if (r.shop_phone) { doc.text(`Phone: ${r.shop_phone}`, W / 2, y, { align: "center" }); y += 11; }
+  if (r.shop_address) { doc.text(r.shop_address, W / 2, y, { align: "center" }); y += 11; }
   doc.setFontSize(10);
   doc.text("TAX INVOICE / SALES RECEIPT", W / 2, y, { align: "center" });
-  y += 20;
+  y += 16;
 
   doc.setDrawColor(180);
   doc.line(30, y, W - 30, y);
@@ -134,12 +145,21 @@ export function downloadInvoicePdf(r: ReceiptData) {
   doc.text(new Date(r.created_at).toLocaleString(), W - 30, y, { align: "right" });
   y += 12;
   if (r.cashier_name) {
-    doc.text(`Cashier: ${r.cashier_name}`, 30, y);
+    doc.text(`Served By: ${r.cashier_name}`, 30, y);
     y += 12;
   }
   doc.text(`Customer: ${r.customer_name || "Walk-in"}`, 30, y);
   doc.text(`Payment: ${r.payment_method.toUpperCase()}`, W - 30, y, { align: "right" });
   y += 8;
+
+  if (r.header_note) {
+    y += 8;
+    doc.setFont("helvetica", "italic");
+    const lines = doc.splitTextToSize(r.header_note, W - 60);
+    doc.text(lines, W / 2, y, { align: "center" });
+    y += 11 * lines.length;
+    doc.setFont("helvetica", "normal");
+  }
 
   // Table header
   y += 10;
@@ -176,7 +196,7 @@ export function downloadInvoicePdf(r: ReceiptData) {
     y += 14;
   };
   totalsRow("Subtotal", fmt(r.subtotal, c));
-  if (r.tax) totalsRow("Tax", fmt(r.tax, c));
+  if (r.tax && r.show_tax !== false) totalsRow("Tax", fmt(r.tax, c));
   if (r.discount) totalsRow("Discount", `- ${fmt(r.discount, c)}`);
   doc.setFontSize(11);
   totalsRow("TOTAL", fmt(r.total, c), true);
@@ -189,8 +209,10 @@ export function downloadInvoicePdf(r: ReceiptData) {
     doc.text("This sale was recorded offline and will sync when back online.", W / 2, y, { align: "center" });
     y += 12;
   }
-  doc.text("Thank you for your business!", W / 2, y, { align: "center" });
-  y += 12;
+  const footer = r.footer_note || "Thank you for your business!";
+  const footerLines = doc.splitTextToSize(footer, W - 60);
+  doc.text(footerLines, W / 2, y, { align: "center" });
+  y += 11 * footerLines.length;
   doc.text("Powered by Stockwise · Swafie Technologies", W / 2, y, { align: "center" });
 
   doc.save(`invoice-${r.receipt_number}.pdf`);

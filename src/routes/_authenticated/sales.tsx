@@ -9,6 +9,7 @@ import { Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
+import { loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   head: () => ({
@@ -62,6 +63,7 @@ function Sales() {
         receipt_number: s.receipt_number,
         created_at: s.created_at,
         shop_name: shopName,
+        ...loadReceiptSettings(),
         cashier_name: shopRow?.full_name ?? undefined,
         customer_name: s.customer_name,
         payment_method: s.payment_method,

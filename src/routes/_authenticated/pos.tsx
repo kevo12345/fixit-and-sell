@@ -21,6 +21,7 @@ import {
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
+import { loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -258,6 +259,7 @@ function POS() {
           receipt_number: receiptNumber,
           created_at: new Date(),
           shop_name: shopName,
+          ...loadReceiptSettings(),
           cashier_name: cashierName || undefined,
           customer_name: selectedCustomer?.name ?? customer ?? null,
           payment_method: payment,
@@ -282,6 +284,7 @@ function POS() {
           receipt_number: localReceipt,
           created_at: new Date(),
           shop_name: shopName,
+          ...loadReceiptSettings(),
           cashier_name: cashierName || undefined,
           customer_name: customer || null,
           payment_method: payment,
