@@ -88,7 +88,7 @@ function POS() {
         .eq("id", u.user.id)
         .maybeSingle();
       const sid = (p as { shop_id?: string | null } | null)?.shop_id ?? null;
-      if (sid) { try { await fetchReceiptSettings(sid); } catch { /* ignore */ } }
+      if (sid) { try { const cfg = await fetchReceiptSettings(sid); setScanEnabled(!!cfg.barcode_scan_enabled); } catch { /* ignore */ } }
       const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
       const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
       if (sn) {
