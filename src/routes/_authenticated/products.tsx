@@ -304,7 +304,7 @@ function Products() {
               {categories.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
               ))}
-              <SelectItem value="">Uncategorised</SelectItem>
+              <SelectItem value="__none">Uncategorised</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex gap-1 rounded-md border p-1">
