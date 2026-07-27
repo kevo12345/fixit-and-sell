@@ -271,6 +271,9 @@ function Products() {
               <Button variant="outline" size="sm" onClick={exportCsv}>
                 <Download className="mr-2 h-4 w-4" /> Export
               </Button>
+              <Button variant="outline" size="sm" onClick={() => setCatOpen(true)}>
+                <Tag className="mr-2 h-4 w-4" /> Categories
+              </Button>
               <Button size="sm" onClick={openNew}>
                 <Plus className="mr-2 h-4 w-4" /> New Product
               </Button>
