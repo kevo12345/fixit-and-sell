@@ -11,8 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { FileBarChart, Download, Package } from "lucide-react";
+import { FileBarChart, Download, FileText, Package } from "lucide-react";
 import { toCsv } from "@/lib/export";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export const Route = createFileRoute("/_authenticated/stock-report")({
   head: () => ({
@@ -105,6 +107,69 @@ function StockReport() {
     );
   };
 
+  const downloadPdf = () => {
+    const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
+    const dateStr = new Date().toLocaleString();
+    const scope = productId === "all"
+      ? "All products"
+      : `Product: ${rows.find((r) => r.id === productId)?.name ?? ""}`;
+
+    doc.setFontSize(16);
+    doc.text("Stock Report", 40, 40);
+    doc.setFontSize(10);
+    doc.setTextColor(90);
+    doc.text(scope, 40, 58);
+    doc.text(`Generated: ${dateStr}`, 40, 72);
+    doc.text(
+      `Products: ${totals.count}   Units: ${totals.units.toLocaleString()}   ` +
+      `Value (cost): Ksh ${totals.cost.toLocaleString()}   Value (retail): Ksh ${totals.retail.toLocaleString()}`,
+      40, 86,
+    );
+
+    autoTable(doc, {
+      startY: 100,
+      head: [["Product", "SKU", "Category", "Unit", "Stock", "Cost", "Price", "Value (cost)", "Value (retail)", "Status"]],
+      body: filtered.map((r) => {
+        const stock = Number(r.stock);
+        const min = Number(r.min_stock ?? 0);
+        const status = stock <= 0 ? "Out" : (min > 0 && stock <= min) ? "Low" : "OK";
+        return [
+          r.name,
+          r.sku ?? "",
+          r.category?.name ?? "",
+          r.unit,
+          stock.toLocaleString(),
+          Number(r.cost).toLocaleString(),
+          Number(r.price).toLocaleString(),
+          (stock * Number(r.cost)).toLocaleString(),
+          (stock * Number(r.price)).toLocaleString(),
+          status,
+        ];
+      }),
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [220, 38, 38], textColor: 255 },
+      columnStyles: {
+        4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right" },
+        7: { halign: "right" }, 8: { halign: "right" },
+      },
+      didDrawPage: (data) => {
+        const pageCount = doc.getNumberOfPages();
+        doc.setFontSize(8);
+        doc.setTextColor(120);
+        doc.text(
+          `Page ${data.pageNumber} of ${pageCount}`,
+          doc.internal.pageSize.getWidth() - 80,
+          doc.internal.pageSize.getHeight() - 20,
+        );
+      },
+    });
+
+    const suffix = productId === "all"
+      ? "all"
+      : (rows.find((r) => r.id === productId)?.name ?? "product").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    doc.save(`stock-report-${suffix}-${new Date().toISOString().slice(0, 10)}.pdf`);
+  };
+
   return (
     <AppShell>
       <div className="mx-auto max-w-7xl space-y-6 p-6">
@@ -113,9 +178,14 @@ function StockReport() {
           title="Stock Report"
           description="Live inventory levels and stock valuation"
           actions={
-            <Button onClick={download} disabled={filtered.length === 0}>
-              <Download className="mr-2 h-4 w-4" /> Download CSV
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={download} disabled={filtered.length === 0}>
+                <Download className="mr-2 h-4 w-4" /> CSV
+              </Button>
+              <Button onClick={downloadPdf} disabled={filtered.length === 0}>
+                <FileText className="mr-2 h-4 w-4" /> PDF
+              </Button>
+            </div>
           }
         />
 

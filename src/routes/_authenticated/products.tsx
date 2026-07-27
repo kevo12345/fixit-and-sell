@@ -77,6 +77,7 @@ function Products() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "low" | "out">("all");
+  const [catFilter, setCatFilter] = useState<string>("all");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
   const [saving, setSaving] = useState(false);
@@ -109,6 +110,10 @@ function Products() {
   const filtered = useMemo(() => {
     const s = q.toLowerCase();
     return products.filter((p) => {
+      if (catFilter !== "all") {
+        if (catFilter === "__none") { if (p.category_id) return false; }
+        else if (p.category_id !== catFilter) return false;
+      }
       const match = !s
         || p.name.toLowerCase().includes(s)
         || (p.sku ?? "").toLowerCase().includes(s)
@@ -119,7 +124,8 @@ function Products() {
       if (filter === "out") return Number(p.stock) <= 0;
       return true;
     });
-  }, [products, q, filter]);
+  }, [products, q, filter, catFilter]);
+
 
   const lowCount = products.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= Number(p.min_stock ?? 0)).length;
   const outCount = products.filter((p) => Number(p.stock) <= 0).length;
@@ -294,6 +300,16 @@ function Products() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input placeholder="Search name, SKU, barcode, brand…" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
           </div>
+          <Select value={catFilter} onValueChange={setCatFilter}>
+            <SelectTrigger className="w-52"><SelectValue placeholder="All categories" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All categories</SelectItem>
+              {categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+              ))}
+              <SelectItem value="__none">Uncategorised</SelectItem>
+            </SelectContent>
+          </Select>
           <div className="flex gap-1 rounded-md border p-1">
             {(["all", "low", "out"] as const).map((f) => (
               <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => setFilter(f)} className="h-7 px-3 text-xs capitalize">
