@@ -26,6 +26,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     { to: "/products", label: "Products", icon: Package },
     { to: "/stock-movements", label: "Stock Movements", icon: Boxes },
     { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal },
+    { to: "/stock-report", label: "Stock Report", icon: FileBarChart },
   ]},
   { label: "Purchasing", items: [
     { to: "/suppliers", label: "Suppliers", icon: Truck },
