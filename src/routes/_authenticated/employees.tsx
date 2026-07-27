@@ -216,6 +216,11 @@ function EmployeesPage() {
                   </td>
                   <td className="p-3 text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => openEdit(e)}><Pencil className="h-3 w-3" /></Button>
+                    {e.user_id ? (
+                      <Button size="sm" variant="outline" onClick={() => openReset(e)}><KeyRound className="h-3 w-3 mr-1" /> Reset password</Button>
+                    ) : (
+                      <Button size="sm" onClick={() => openCreateLogin(e)}><KeyRound className="h-3 w-3 mr-1" /> Create login</Button>
+                    )}
                     <Button size="sm" variant="destructive" onClick={() => del.mutate(e.id)}>Delete</Button>
                   </td>
                 </tr>
@@ -225,9 +230,12 @@ function EmployeesPage() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Tip: to give an employee login access, ask them to sign up with their email, then edit their record and link the account below. Their role determines which modules they can access — configure modules in <b>Role Permissions</b>.
+          Add an employee, then click <b>Create login</b> to provision their account. New sign-ups are disabled — only admins can create staff accounts. Roles control module access — configure them in <b>Role Permissions</b>.
         </p>
       </div>
+
+      <LoginDialog />
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">
