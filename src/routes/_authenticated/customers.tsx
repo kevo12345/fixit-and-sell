@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Plus, Search, Download } from "lucide-react";
+import { Users, Plus, Search, Download, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { toCsv } from "@/lib/export";
 
@@ -26,6 +26,9 @@ function Customers() {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", credit_limit: 0, notes: "" });
+  const [payOpen, setPayOpen] = useState(false);
+  const [payTarget, setPayTarget] = useState<Customer | null>(null);
+  const [payForm, setPayForm] = useState({ amount: 0, method: "cash", note: "" });
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customers"],
@@ -51,6 +54,32 @@ function Customers() {
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
+
+  const recordPayment = useMutation({
+    mutationFn: async () => {
+      if (!payTarget) throw new Error("No customer");
+      if (!payForm.amount || payForm.amount <= 0) throw new Error("Enter an amount");
+      const { error } = await supabase.rpc("record_customer_payment", {
+        _customer_id: payTarget.id,
+        _amount: payForm.amount,
+        _method: payForm.method,
+        _note: payForm.note || null,
+      } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Payment recorded");
+      setPayOpen(false); setPayTarget(null); setPayForm({ amount: 0, method: "cash", note: "" });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
+  });
+
+  const openPayment = (c: Customer) => {
+    setPayTarget(c);
+    setPayForm({ amount: Number(c.balance) || 0, method: "cash", note: "" });
+    setPayOpen(true);
+  };
 
   const filtered = rows.filter((r) => !search || `${r.name} ${r.phone ?? ""} ${r.email ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   const totalOutstanding = rows.reduce((s, r) => s + Number(r.balance), 0);
