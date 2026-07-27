@@ -55,13 +55,22 @@ const NAV: { label: string; items: NavItem[] }[] = [
   ]},
 ];
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, module: requiredModule }: { children: ReactNode; module?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const online = useOnline();
   const perms = usePermissions();
   const visibleNav = NAV.map((s) => ({ ...s, items: s.items.filter((i) => !perms.ready || perms.can(i.module)) }))
     .filter((s) => s.items.length > 0);
+
+  // Determine the module for the current route (explicit prop wins, fallback to nav match).
+  const currentModule =
+    requiredModule ??
+    NAV.flatMap((s) => s.items).find(
+      (i) => location.pathname === i.to || location.pathname.startsWith(i.to + "/"),
+    )?.module;
+  const denied = perms.ready && currentModule ? !perms.can(currentModule) : false;
+
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
@@ -178,7 +187,28 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
-        <main className="flex-1 overflow-auto">{children}</main>
+        <main className="flex-1 overflow-auto">
+          {denied ? (
+            <div className="flex min-h-[60vh] items-center justify-center p-6">
+              <div className="max-w-md rounded-xl border bg-card p-8 text-center shadow-sm">
+                <ShieldCheck className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
+                <h2 className="text-xl font-semibold">Access restricted</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Your role ({perms.role ?? "unknown"}) does not have access to this module.
+                  Ask a manager to grant access in <b>Role Permissions</b>.
+                </p>
+                <div className="mt-4 flex justify-center gap-2">
+                  <Button variant="outline" onClick={() => navigate({ to: "/dashboard" })}>
+                    Go to Dashboard
+                  </Button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+
       </div>
     </div>
   );
