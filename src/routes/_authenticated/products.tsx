@@ -448,6 +448,65 @@ function Products() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={catOpen} onOpenChange={setCatOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Product Categories</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div className="flex gap-2">
+              <Input
+                placeholder="New category name"
+                value={newCat}
+                onChange={(e) => setNewCat(e.target.value)}
+                onKeyDown={async (e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    (document.getElementById("cat-add-btn") as HTMLButtonElement)?.click();
+                  }
+                }}
+              />
+              <Button
+                id="cat-add-btn"
+                onClick={async () => {
+                  const name = newCat.trim();
+                  if (!name) return;
+                  const { data: u } = await supabase.auth.getUser();
+                  const { data: prof } = await supabase.from("profiles").select("shop_id").eq("id", u.user!.id).maybeSingle();
+                  if (!prof?.shop_id) { toast.error("No shop"); return; }
+                  const { error } = await supabase.from("categories").insert({ name, shop_id: prof.shop_id });
+                  if (error) { toast.error(error.message); return; }
+                  setNewCat("");
+                  toast.success("Category added");
+                  qc.invalidateQueries({ queryKey: ["categories-all"] });
+                }}
+              >Add</Button>
+            </div>
+            <div className="max-h-72 space-y-1 overflow-y-auto">
+              {categories.length === 0 ? (
+                <p className="py-6 text-center text-sm text-muted-foreground">No categories yet</p>
+              ) : categories.map((c) => (
+                <div key={c.id} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
+                  <span>{c.name}</span>
+                  <Button
+                    size="icon" variant="ghost" className="h-7 w-7 text-destructive"
+                    onClick={async () => {
+                      if (!confirm(`Delete category "${c.name}"? Products in it become Uncategorised.`)) return;
+                      const { error } = await supabase.from("categories").delete().eq("id", c.id);
+                      if (error) { toast.error(error.message); return; }
+                      toast.success("Deleted");
+                      qc.invalidateQueries({ queryKey: ["categories-all"] });
+                      qc.invalidateQueries({ queryKey: ["products-all"] });
+                    }}
+                  ><Trash2 className="h-3.5 w-3.5" /></Button>
+                </div>
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCatOpen(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
