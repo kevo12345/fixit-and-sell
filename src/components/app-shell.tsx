@@ -189,25 +189,12 @@ export function AppShell({ children, module: requiredModule }: { children: React
         </header>
         <main className="flex-1 overflow-auto">
           {denied ? (
-            <div className="flex min-h-[60vh] items-center justify-center p-6">
-              <div className="max-w-md rounded-xl border bg-card p-8 text-center shadow-sm">
-                <ShieldCheck className="mx-auto mb-3 h-10 w-10 text-muted-foreground" />
-                <h2 className="text-xl font-semibold">Access restricted</h2>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Your role ({perms.role ?? "unknown"}) does not have access to this module.
-                  Ask a manager to grant access in <b>Role Permissions</b>.
-                </p>
-                <div className="mt-4 flex justify-center gap-2">
-                  <Button variant="outline" onClick={() => navigate({ to: "/dashboard" })}>
-                    Go to Dashboard
-                  </Button>
-                </div>
-              </div>
-            </div>
+            <AccessDenied role={perms.role} module={currentModule} />
           ) : (
             children
           )}
         </main>
+
 
       </div>
     </div>
