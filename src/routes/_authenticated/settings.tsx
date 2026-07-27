@@ -92,10 +92,10 @@ function Settings() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-4xl space-y-6 p-6 md:p-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="mt-1 text-muted-foreground">Manage your shop, profile and offline sync.</p>
+          <p className="mt-1 text-muted-foreground">Manage your shop, profile, receipt template and offline sync.</p>
         </div>
 
         <div className="rounded-xl border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
