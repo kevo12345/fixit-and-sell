@@ -39,6 +39,8 @@ type CustomerLite = { id: string; name: string; phone: string | null; credit_lim
 function POS() {
   const online = useOnline();
   const qc = useQueryClient();
+  const lowStockQuery = useLowStockProducts();
+  const lowStock = online ? (lowStockQuery.data ?? []) : [];
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
