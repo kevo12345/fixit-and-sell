@@ -284,6 +284,7 @@ function POS() {
           receipt_number: localReceipt,
           created_at: new Date(),
           shop_name: shopName,
+          ...loadReceiptSettings(),
           cashier_name: cashierName || undefined,
           customer_name: customer || null,
           payment_method: payment,
