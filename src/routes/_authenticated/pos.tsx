@@ -157,7 +157,7 @@ function POS() {
   const visible = useMemo(() => {
     return products.filter((p) => {
       if (selectedCat && p.category_id !== selectedCat) return false;
-      if (search && !`${p.name} ${p.sku ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !`${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });
   }, [products, selectedCat, search]);
