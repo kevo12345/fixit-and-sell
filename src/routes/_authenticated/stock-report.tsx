@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_authenticated/stock-report")({
       { name: "description", content: "Current stock levels and inventory valuation per product." },
     ],
   }),
-  component: StockReport;
+  component: StockReport,
 });
 
 type Row = {
