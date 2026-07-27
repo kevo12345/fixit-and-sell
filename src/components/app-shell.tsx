@@ -55,13 +55,22 @@ const NAV: { label: string; items: NavItem[] }[] = [
   ]},
 ];
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, module: requiredModule }: { children: ReactNode; module?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
   const online = useOnline();
   const perms = usePermissions();
   const visibleNav = NAV.map((s) => ({ ...s, items: s.items.filter((i) => !perms.ready || perms.can(i.module)) }))
     .filter((s) => s.items.length > 0);
+
+  // Determine the module for the current route (explicit prop wins, fallback to nav match).
+  const currentModule =
+    requiredModule ??
+    NAV.flatMap((s) => s.items).find(
+      (i) => location.pathname === i.to || location.pathname.startsWith(i.to + "/"),
+    )?.module;
+  const denied = perms.ready && currentModule ? !perms.can(currentModule) : false;
+
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
