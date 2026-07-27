@@ -65,13 +65,16 @@ export function printReceipt(r: ReceiptData) {
 </style></head>
 <body>
   <h1>${escapeHtml(r.shop_name)}</h1>
+  ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
+  ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
   <div class="center muted">SALES RECEIPT</div>
   <hr/>
   <div class="muted">Receipt: <b>${escapeHtml(r.receipt_number)}</b></div>
   <div class="muted">Date: ${new Date(r.created_at).toLocaleString()}</div>
-  ${r.cashier_name ? `<div class="muted">Cashier: ${escapeHtml(r.cashier_name)}</div>` : ""}
+  ${r.cashier_name ? `<div class="muted">Served By: ${escapeHtml(r.cashier_name)}</div>` : ""}
   ${r.customer_name ? `<div class="muted">Customer: ${escapeHtml(r.customer_name)}</div>` : ""}
   <div class="muted">Payment: ${escapeHtml(r.payment_method.toUpperCase())}${r.status === "queued" ? ` &nbsp; <span class="badge">Queued offline</span>` : ""}</div>
+  ${r.header_note ? `<hr/><div class="center">${escapeHtml(r.header_note).replace(/\n/g, "<br/>")}</div>` : ""}
   <hr/>
   <table>
     <thead><tr class="muted">
@@ -80,13 +83,13 @@ export function printReceipt(r: ReceiptData) {
     <tbody>${rows}</tbody>
     <tfoot>
       <tr><td colspan="3" class="r muted">Subtotal</td><td class="r">${fmt(r.subtotal, c)}</td></tr>
-      ${r.tax ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(r.tax, c)}</td></tr>` : ""}
+      ${r.tax && r.show_tax !== false ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(r.tax, c)}</td></tr>` : ""}
       ${r.discount ? `<tr><td colspan="3" class="r muted">Discount</td><td class="r">- ${fmt(r.discount, c)}</td></tr>` : ""}
       <tr class="tot"><td colspan="3" class="r">TOTAL</td><td class="r">${fmt(r.total, c)}</td></tr>
     </tfoot>
   </table>
   <hr/>
-  <div class="center muted">Thank you for your business!</div>
+  <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
   <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};</script>
 </body></html>`;
