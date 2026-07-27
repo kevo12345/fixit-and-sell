@@ -78,20 +78,6 @@ function AuthPage() {
   };
 
 
-  const google = async () => {
-    setLoading(true);
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error) throw result.error;
-      if (!result.redirected) navigate({ to: "/dashboard" });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Google sign in failed");
-      setLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto grid min-h-screen max-w-6xl grid-cols-1 lg:grid-cols-2">
@@ -109,26 +95,10 @@ function AuthPage() {
         <div className="flex items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border bg-card p-8" style={{ boxShadow: "var(--shadow-card)" }}>
             <div className="mb-6 lg:hidden"><BrandLogo /></div>
-            <h1 className="text-2xl font-semibold">
-              {mode === "signin" ? "Welcome back" : "Create your account"}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {mode === "signin" ? "Access your shop's POS" : "Get started in seconds"}
-            </p>
+            <h1 className="text-2xl font-semibold">Welcome back</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Sign in to access your shop's POS</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
-              {mode === "signup" && (
-                <>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="name">Your full name</Label>
-                    <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shop">Shop name</Label>
-                    <Input id="shop" value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="e.g. Wamuthungu Hardware" required />
-                  </div>
-                </>
-              )}
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@shop.com" required />
@@ -144,7 +114,7 @@ function AuthPage() {
               )}
               <Button type="submit" className="w-full" size="lg" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {mode === "signin" ? "Sign in" : "Create account"}
+                Sign in
               </Button>
             </form>
 
@@ -158,16 +128,14 @@ function AuthPage() {
             </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              {mode === "signin" ? "New here?" : "Have an account?"}{" "}
-              <button type="button" className="font-medium text-primary hover:underline" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
-                {mode === "signin" ? "Create an account" : "Sign in"}
-              </button>
+              Don't have an account? <span className="font-medium">Contact your shop admin</span> — new accounts are created by admins from the Employees page.
             </p>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
               <Link to="/" className="hover:underline">← Back to home</Link>
             </p>
           </div>
+
         </div>
       </div>
     </div>
