@@ -40,6 +40,7 @@ function AuthPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMsg(null);
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -62,7 +63,12 @@ function AuthPage() {
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      const raw = err instanceof Error ? err.message : "Something went wrong";
+      const friendly = /pwned|weak/i.test(raw)
+        ? "That password appears in known data breaches. Please choose a stronger, unique password (mix letters, numbers, and symbols)."
+        : raw;
+      setErrorMsg(friendly);
+      toast.error(friendly);
     } finally {
       setLoading(false);
     }
