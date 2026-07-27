@@ -196,7 +196,7 @@ export function downloadInvoicePdf(r: ReceiptData) {
     y += 14;
   };
   totalsRow("Subtotal", fmt(r.subtotal, c));
-  if (r.tax) totalsRow("Tax", fmt(r.tax, c));
+  if (r.tax && r.show_tax !== false) totalsRow("Tax", fmt(r.tax, c));
   if (r.discount) totalsRow("Discount", `- ${fmt(r.discount, c)}`);
   doc.setFontSize(11);
   totalsRow("TOTAL", fmt(r.total, c), true);
@@ -209,8 +209,10 @@ export function downloadInvoicePdf(r: ReceiptData) {
     doc.text("This sale was recorded offline and will sync when back online.", W / 2, y, { align: "center" });
     y += 12;
   }
-  doc.text("Thank you for your business!", W / 2, y, { align: "center" });
-  y += 12;
+  const footer = r.footer_note || "Thank you for your business!";
+  const footerLines = doc.splitTextToSize(footer, W - 60);
+  doc.text(footerLines, W / 2, y, { align: "center" });
+  y += 11 * footerLines.length;
   doc.text("Powered by Stockwise · Swafie Technologies", W / 2, y, { align: "center" });
 
   doc.save(`invoice-${r.receipt_number}.pdf`);
