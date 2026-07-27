@@ -17,6 +17,8 @@ import {
   getQueue, decrementCachedStock, type CachedProduct, type CachedCategory,
 } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
+import { ReceiptDialog } from "@/components/receipt-dialog";
+import type { ReceiptData } from "@/lib/receipt";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -43,6 +45,9 @@ function POS() {
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [shopName, setShopName] = useState<string>("Your Shop");
+  const [cashierName, setCashierName] = useState<string>("");
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
