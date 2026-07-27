@@ -29,10 +29,22 @@ function AuthPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard" });
-    });
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return;
+      // Safety net: only users with an active account (profile + shop) may proceed.
+      const uid = data.session.user.id;
+      const { data: prof } = await supabase.from("profiles").select("shop_id").eq("id", uid).maybeSingle();
+      if (!prof?.shop_id) {
+        await supabase.auth.signOut();
+        setErrorMsg("No active account for this email. Ask your administrator to add you first.");
+        toast.error("No active account for this email.");
+        return;
+      }
+      navigate({ to: "/dashboard" });
+    })();
   }, [navigate]);
+
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
