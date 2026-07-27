@@ -63,6 +63,7 @@ function Sales() {
         receipt_number: s.receipt_number,
         created_at: s.created_at,
         shop_name: shopName,
+        ...loadReceiptSettings(),
         cashier_name: shopRow?.full_name ?? undefined,
         customer_name: s.customer_name,
         payment_method: s.payment_method,
