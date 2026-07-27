@@ -434,6 +434,22 @@ function Products() {
               <Label>Tax rate (%)</Label>
               <Input type="number" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
             </div>
+            <div>
+              <Label>Max discount % at POS</Label>
+              <Input type="number" min={0} max={100} value={form.max_discount_percent} onChange={(e) => setForm({ ...form, max_discount_percent: e.target.value })} />
+            </div>
+            <div className="col-span-2 flex items-center gap-2 rounded-md border p-3">
+              <input
+                id="allow_price_edit"
+                type="checkbox"
+                className="h-4 w-4"
+                checked={form.allow_price_edit}
+                onChange={(e) => setForm({ ...form, allow_price_edit: e.target.checked })}
+              />
+              <Label htmlFor="allow_price_edit" className="cursor-pointer">
+                Allow cashier to edit price at POS
+              </Label>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
