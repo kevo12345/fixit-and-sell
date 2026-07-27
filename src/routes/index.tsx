@@ -14,8 +14,8 @@ export const Route = createFileRoute("/")({
         content:
           "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd.",
       },
-      { property: "og:title", content: "Stockwise — Cloud POS that works offline" },
-      { property: "og:description", content: "Multi-shop SaaS POS + inventory for hardware and electronics shops. Works offline, syncs later." },
+      { property: "og:title", content: "Stockwise — Cloud POS for Hardware & Electronics Shops" },
+      { property: "og:description", content: "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
