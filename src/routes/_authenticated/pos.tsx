@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/pos")({
   component: POS,
 });
 
-type CartItem = { product_id: string; name: string; unit_price: number; quantity: number; unit: string; stock: number };
+type CartItem = { product_id: string; name: string; unit_price: number; base_price: number; quantity: number; unit: string; stock: number; allow_price_edit: boolean; max_discount_percent: number };
 type Payment = "cash" | "card" | "mpesa" | "credit";
 type CustomerLite = { id: string; name: string; phone: string | null; credit_limit: number; balance: number };
 
