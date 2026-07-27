@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
@@ -9,11 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { UserCog, Plus, Pencil, Link as LinkIcon, Search } from "lucide-react";
+import { UserCog, Plus, Pencil, Link as LinkIcon, Search, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { refreshPermissions } from "@/hooks/use-permissions";
+import { createEmployeeAccount, resetEmployeePassword } from "@/lib/employee-accounts.functions";
 
 export const Route = createFileRoute("/_authenticated/employees")({
   head: () => ({ meta: [{ title: "Employees — Stockwise ERP" }, { name: "description", content: "Manage HR: employees, positions and roles." }] }),
@@ -58,6 +60,14 @@ function EmployeesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Employee | null>(null);
   const [form, setForm] = useState({ ...empty });
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginMode, setLoginMode] = useState<"create" | "reset">("create");
+  const [loginTarget, setLoginTarget] = useState<Employee | null>(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const createAccount = useServerFn(createEmployeeAccount);
+  const resetPassword = useServerFn(resetEmployeePassword);
+
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ["employees"],
@@ -98,6 +108,48 @@ function EmployeesPage() {
     });
     setOpen(true);
   };
+
+  const openCreateLogin = (e: Employee) => {
+    setLoginMode("create");
+    setLoginTarget(e);
+    setLoginEmail(e.email ?? "");
+    setLoginPassword("");
+    setLoginOpen(true);
+  };
+  const openReset = (e: Employee) => {
+    setLoginMode("reset");
+    setLoginTarget(e);
+    setLoginEmail(e.email ?? "");
+    setLoginPassword("");
+    setLoginOpen(true);
+  };
+
+  const submitLogin = useMutation({
+    mutationFn: async () => {
+      if (!loginTarget) throw new Error("No employee selected");
+      if (loginMode === "create") {
+        await createAccount({
+          data: {
+            email: loginEmail.trim(),
+            password: loginPassword,
+            full_name: loginTarget.full_name,
+            role: loginTarget.role,
+            employee_id: loginTarget.id,
+          },
+        });
+      } else {
+        if (!loginTarget.user_id) throw new Error("Employee has no linked account");
+        await resetPassword({ data: { user_id: loginTarget.user_id, password: loginPassword } });
+      }
+    },
+    onSuccess: () => {
+      toast.success(loginMode === "create" ? "Login account created" : "Password reset");
+      setLoginOpen(false);
+      qc.invalidateQueries({ queryKey: ["employees"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   const save = useMutation({
     mutationFn: async () => {
@@ -214,6 +266,11 @@ function EmployeesPage() {
                   </td>
                   <td className="p-3 text-right space-x-2">
                     <Button size="sm" variant="outline" onClick={() => openEdit(e)}><Pencil className="h-3 w-3" /></Button>
+                    {e.user_id ? (
+                      <Button size="sm" variant="outline" onClick={() => openReset(e)}><KeyRound className="h-3 w-3 mr-1" /> Reset password</Button>
+                    ) : (
+                      <Button size="sm" onClick={() => openCreateLogin(e)}><KeyRound className="h-3 w-3 mr-1" /> Create login</Button>
+                    )}
                     <Button size="sm" variant="destructive" onClick={() => del.mutate(e.id)}>Delete</Button>
                   </td>
                 </tr>
@@ -223,9 +280,51 @@ function EmployeesPage() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Tip: to give an employee login access, ask them to sign up with their email, then edit their record and link the account below. Their role determines which modules they can access — configure modules in <b>Role Permissions</b>.
+          Add an employee, then click <b>Create login</b> to provision their account. New sign-ups are disabled — only admins can create staff accounts. Roles control module access — configure them in <b>Role Permissions</b>.
         </p>
       </div>
+
+      <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {loginMode === "create" ? `Create login for ${loginTarget?.full_name ?? ""}` : `Reset password for ${loginTarget?.full_name ?? ""}`}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            {loginMode === "create" && (
+              <div>
+                <Label>Email</Label>
+                <Input type="email" value={loginEmail} onChange={(e) => setLoginEmail(e.target.value)} placeholder="staff@shop.com" />
+                <p className="mt-1 text-xs text-muted-foreground">The employee will use this email to sign in.</p>
+              </div>
+            )}
+            <div>
+              <Label>Password</Label>
+              <Input type="text" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} placeholder="At least 8 characters" />
+              <p className="mt-1 text-xs text-muted-foreground">Share this with the employee — they can change it later.</p>
+            </div>
+            <div className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
+              Role: <b className="capitalize">{loginTarget?.role}</b>. Change the employee's role above before creating the login if needed.
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setLoginOpen(false)}>Cancel</Button>
+            <Button
+              onClick={() => submitLogin.mutate()}
+              disabled={
+                submitLogin.isPending ||
+                loginPassword.length < 8 ||
+                (loginMode === "create" && !loginEmail.trim())
+              }
+            >
+              {submitLogin.isPending ? "Saving…" : loginMode === "create" ? "Create account" : "Reset password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

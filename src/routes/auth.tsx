@@ -23,11 +23,8 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [shopName, setShopName] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -42,44 +39,23 @@ function AuthPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        try { await supabase.rpc("sync_my_employee_role"); } catch { /* ignore */ }
-        toast.success("Welcome back");
-        navigate({ to: "/dashboard" });
-
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: fullName, shop_name: shopName || "My Shop" },
-          },
-        });
-        if (error) throw error;
-        toast.success("Shop created. You're signed in.");
-        navigate({ to: "/dashboard" });
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      try { await supabase.rpc("sync_my_employee_role"); } catch { /* ignore */ }
+      toast.success("Welcome back");
+      navigate({ to: "/dashboard" });
     } catch (err) {
       const anyErr = err as any;
       const raw =
         (anyErr && (anyErr.message || anyErr.error_description || anyErr.msg)) ||
         (typeof err === "string" ? err : "") ||
         "Something went wrong. Please try again.";
-      const code = anyErr?.code || anyErr?.status || "";
-      const friendly = /pwned|weak/i.test(raw)
-        ? "That password appears in known data breaches or is too weak. Please choose a stronger, unique password (mix letters, numbers, and symbols)."
-        : /already registered|already exists|user_already/i.test(raw)
-        ? "An account with this email already exists. Try signing in instead."
-        : /invalid.*email/i.test(raw)
-        ? "Please enter a valid email address."
-        : /invalid login|invalid credentials/i.test(raw)
+      const friendly = /invalid login|invalid credentials/i.test(raw)
         ? "Incorrect email or password."
+        : /signup.*disabled|signups?.*not allowed/i.test(raw)
+        ? "New sign-ups are disabled. Contact your shop admin for an account."
         : raw;
-      // eslint-disable-next-line no-console
-      console.error("[auth] submit failed", { code, raw, err });
+      console.error("[auth] submit failed", { raw, err });
       setErrorMsg(friendly);
       toast.error(friendly);
     } finally {
@@ -101,6 +77,7 @@ function AuthPage() {
     }
   };
 
+
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto grid min-h-screen max-w-6xl grid-cols-1 lg:grid-cols-2">
@@ -118,26 +95,10 @@ function AuthPage() {
         <div className="flex items-center justify-center p-6">
           <div className="w-full max-w-md rounded-2xl border bg-card p-8" style={{ boxShadow: "var(--shadow-card)" }}>
             <div className="mb-6 lg:hidden"><BrandLogo /></div>
-            <h1 className="text-2xl font-semibold">
-              {mode === "signin" ? "Welcome back" : "Create your account"}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {mode === "signin" ? "Access your shop's POS" : "Get started in seconds"}
-            </p>
+            <h1 className="text-2xl font-semibold">Welcome back</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Sign in to access your shop's POS</p>
 
             <form onSubmit={submit} className="mt-6 space-y-4">
-              {mode === "signup" && (
-                <>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="name">Your full name</Label>
-                    <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="shop">Shop name</Label>
-                    <Input id="shop" value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="e.g. Wamuthungu Hardware" required />
-                  </div>
-                </>
-              )}
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@shop.com" required />
@@ -153,7 +114,7 @@ function AuthPage() {
               )}
               <Button type="submit" className="w-full" size="lg" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {mode === "signin" ? "Sign in" : "Create account"}
+                Sign in
               </Button>
             </form>
 
@@ -167,16 +128,14 @@ function AuthPage() {
             </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              {mode === "signin" ? "New here?" : "Have an account?"}{" "}
-              <button type="button" className="font-medium text-primary hover:underline" onClick={() => setMode(mode === "signin" ? "signup" : "signin")}>
-                {mode === "signin" ? "Create an account" : "Sign in"}
-              </button>
+              Don't have an account? <span className="font-medium">Contact your shop admin</span> — new accounts are created by admins from the Employees page.
             </p>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
               <Link to="/" className="hover:underline">← Back to home</Link>
             </p>
           </div>
+
         </div>
       </div>
     </div>
