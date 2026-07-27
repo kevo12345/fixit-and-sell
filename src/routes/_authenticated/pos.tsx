@@ -468,8 +468,10 @@ function POS() {
               {online ? "Charge" : "Queue offline"} Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Button>
           </div>
-        </aside>
+      </aside>
       </div>
+      <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
     </div>
   );
 }
+
