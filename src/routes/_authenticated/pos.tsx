@@ -8,8 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
-  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet,
+  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet, AlertTriangle,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLowStockProducts } from "@/components/erp/low-stock-alerts";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import {
