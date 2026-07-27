@@ -27,6 +27,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [shopName, setShopName] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -50,11 +51,11 @@ function AuthPage() {
           password,
           options: {
             emailRedirectTo: window.location.origin,
-            data: { full_name: fullName },
+            data: { full_name: fullName, shop_name: shopName || "My Shop" },
           },
         });
         if (error) throw error;
-        toast.success("Account created. You're signed in.");
+        toast.success("Shop created. You're signed in.");
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
@@ -104,10 +105,16 @@ function AuthPage() {
 
             <form onSubmit={submit} className="mt-6 space-y-4">
               {mode === "signup" && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="name">Full name</Label>
-                  <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" required />
-                </div>
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name">Your full name</Label>
+                    <Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Jane Doe" required />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="shop">Shop name</Label>
+                    <Input id="shop" value={shopName} onChange={(e) => setShopName(e.target.value)} placeholder="e.g. Wamuthungu Hardware" required />
+                  </div>
+                </>
               )}
               <div className="space-y-1.5">
                 <Label htmlFor="email">Email</Label>

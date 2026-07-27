@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
 import {
   LayoutDashboard,
   Package,
@@ -14,8 +15,14 @@ import {
   LogOut,
   Search,
   Store,
+  Wifi,
+  WifiOff,
+  CloudUpload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useOnline } from "@/hooks/use-online";
+import { getQueue } from "@/lib/offline";
+import { syncQueuedSales } from "@/lib/sync-queue";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
 const NAV: { label: string; items: NavItem[] }[] = [
@@ -34,17 +41,42 @@ const NAV: { label: string; items: NavItem[] }[] = [
 export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const online = useOnline();
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
+  const [shopName, setShopName] = useState<string>("");
+  const [pending, setPending] = useState(0);
+
+  const refreshPending = async () => setPending((await getQueue()).length);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
       setEmail(data.user.email ?? "");
-      const { data: p } = await supabase.from("profiles").select("full_name").eq("id", data.user.id).maybeSingle();
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("full_name, shop_id, shops:shop_id(name)")
+        .eq("id", data.user.id)
+        .maybeSingle();
       setName(p?.full_name ?? data.user.email?.split("@")[0] ?? "");
+      const shop = (p as { shops?: { name?: string } | null } | null)?.shops;
+      setShopName(shop?.name ?? "");
     });
+    void refreshPending();
   }, []);
+
+  // When we come back online, sync queued sales
+  useEffect(() => {
+    if (!online) return;
+    void (async () => {
+      const before = (await getQueue()).length;
+      if (before === 0) return;
+      const { synced, failed } = await syncQueuedSales();
+      if (synced > 0) toast.success(`Synced ${synced} offline sale${synced === 1 ? "" : "s"}`);
+      if (failed > 0) toast.warning(`${failed} sale${failed === 1 ? "" : "s"} still pending`);
+      await refreshPending();
+    })();
+  }, [online]);
 
   const signOut = async () => {
     await supabase.auth.signOut();
@@ -93,12 +125,26 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="flex h-16 items-center gap-3 border-b bg-card px-4 md:px-6">
           <div className="hidden items-center gap-2 md:flex">
             <Store className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm font-medium">Swafie Hardware &amp; Electronics</span>
+            <span className="text-sm font-medium">{shopName || "Your Shop"}</span>
           </div>
           <div className="relative mx-auto w-full max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input placeholder="Search products, sales…" className="pl-9" />
           </div>
+          {online ? (
+            <Badge variant="outline" className="hidden gap-1 border-green-300 text-green-700 md:inline-flex">
+              <Wifi className="h-3 w-3" /> Online
+            </Badge>
+          ) : (
+            <Badge variant="outline" className="hidden gap-1 border-amber-300 bg-amber-50 text-amber-700 md:inline-flex">
+              <WifiOff className="h-3 w-3" /> Offline
+            </Badge>
+          )}
+          {pending > 0 && (
+            <Badge variant="outline" className="gap-1 border-primary/40 text-primary">
+              <CloudUpload className="h-3 w-3" /> {pending} to sync
+            </Badge>
+          )}
           <Button variant="outline" size="sm" asChild>
             <Link to="/pos"><ShoppingCart className="mr-1.5 h-4 w-4" /> Open POS</Link>
           </Button>

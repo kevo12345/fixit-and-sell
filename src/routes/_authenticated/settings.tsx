@@ -6,32 +6,50 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { clearQueue, getQueue } from "@/lib/offline";
+import { syncQueuedSales } from "@/lib/sync-queue";
+import { useOnline } from "@/hooks/use-online";
+import { CloudUpload, Trash2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       { title: "Settings — Stockwise POS" },
-      { name: "description", content: "Update your profile and shop preferences." },
+      { name: "description", content: "Manage your shop, profile and offline sync." },
     ],
   }),
   component: Settings,
 });
 
 function Settings() {
+  const online = useOnline();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [shopId, setShopId] = useState<string | null>(null);
+  const [shopName, setShopName] = useState("");
+  const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState(0);
 
-  useEffect(() => {
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      setEmail(data.user.email ?? "");
-      const { data: p } = await supabase.from("profiles").select("full_name").eq("id", data.user.id).maybeSingle();
-      setFullName(p?.full_name ?? "");
-    });
-  }, []);
+  const load = async () => {
+    const { data: u } = await supabase.auth.getUser();
+    if (!u.user) return;
+    setEmail(u.user.email ?? "");
+    const { data: p } = await supabase
+      .from("profiles")
+      .select("full_name, shop_id, shops:shop_id(id, name, owner_id)")
+      .eq("id", u.user.id)
+      .maybeSingle();
+    setFullName(p?.full_name ?? "");
+    const shop = (p as { shops?: { id: string; name: string; owner_id: string } | null } | null)?.shops;
+    setShopId(shop?.id ?? null);
+    setShopName(shop?.name ?? "");
+    setIsOwner(shop?.owner_id === u.user.id);
+    setPending((await getQueue()).length);
+  };
+  useEffect(() => { void load(); }, []);
 
-  const save = async () => {
+  const saveProfile = async () => {
     setLoading(true);
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) return;
@@ -41,14 +59,51 @@ function Settings() {
     else toast.success("Profile saved");
   };
 
+  const saveShop = async () => {
+    if (!shopId) return;
+    setLoading(true);
+    const { error } = await supabase.from("shops").update({ name: shopName }).eq("id", shopId);
+    setLoading(false);
+    if (error) toast.error(error.message);
+    else toast.success("Shop updated");
+  };
+
+  const syncNow = async () => {
+    if (!online) return toast.error("You're offline");
+    const { synced, failed } = await syncQueuedSales();
+    if (synced) toast.success(`Synced ${synced} sale${synced === 1 ? "" : "s"}`);
+    if (failed) toast.warning(`${failed} still pending`);
+    if (!synced && !failed) toast("Queue is empty");
+    setPending((await getQueue()).length);
+  };
+
+  const discardQueue = async () => {
+    if (!confirm("Discard all queued offline sales? This cannot be undone.")) return;
+    await clearQueue();
+    setPending(0);
+    toast.success("Offline queue cleared");
+  };
+
   return (
     <AppShell>
       <div className="mx-auto max-w-2xl space-y-6 p-6 md:p-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-          <p className="mt-1 text-muted-foreground">Your profile details.</p>
+          <p className="mt-1 text-muted-foreground">Manage your shop, profile and offline sync.</p>
         </div>
+
         <div className="rounded-xl border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
+          <h2 className="font-semibold">Shop</h2>
+          <div className="space-y-1.5">
+            <Label>Shop name</Label>
+            <Input value={shopName} onChange={(e) => setShopName(e.target.value)} disabled={!isOwner} />
+            {!isOwner && <p className="text-xs text-muted-foreground">Only the shop owner can rename the shop.</p>}
+          </div>
+          <Button onClick={saveShop} disabled={loading || !isOwner || !shopName}>Save shop</Button>
+        </div>
+
+        <div className="rounded-xl border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
+          <h2 className="font-semibold">Your profile</h2>
           <div className="space-y-1.5">
             <Label>Full name</Label>
             <Input value={fullName} onChange={(e) => setFullName(e.target.value)} />
@@ -57,7 +112,24 @@ function Settings() {
             <Label>Email</Label>
             <Input value={email} disabled />
           </div>
-          <Button onClick={save} disabled={loading}>{loading ? "Saving…" : "Save changes"}</Button>
+          <Button onClick={saveProfile} disabled={loading}>{loading ? "Saving…" : "Save profile"}</Button>
+        </div>
+
+        <div className="rounded-xl border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
+          <h2 className="font-semibold">Offline sync</h2>
+          <p className="text-sm text-muted-foreground">
+            {pending === 0
+              ? "No sales are waiting to sync."
+              : `${pending} offline sale${pending === 1 ? "" : "s"} waiting to sync.`}
+          </p>
+          <div className="flex gap-2">
+            <Button onClick={syncNow} disabled={!online || pending === 0}>
+              <CloudUpload className="mr-1.5 h-4 w-4" /> Sync now
+            </Button>
+            <Button variant="outline" onClick={discardQueue} disabled={pending === 0}>
+              <Trash2 className="mr-1.5 h-4 w-4" /> Discard queue
+            </Button>
+          </div>
         </div>
       </div>
     </AppShell>

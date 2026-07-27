@@ -3,19 +3,19 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, Package, BarChart3, ShieldCheck } from "lucide-react";
+import { ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Stockwise POS — Point of Sale for Hardware & Electronics Shops" },
+      { title: "Stockwise — Cloud POS for Hardware & Electronics Shops" },
       {
         name: "description",
         content:
-          "Stockwise by Swafie Tech Ltd — a modern POS and inventory system built for hardware, electronics and retail shops.",
+          "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd.",
       },
-      { property: "og:title", content: "Stockwise POS — Hardware & Electronics" },
-      { property: "og:description", content: "POS + inventory for hardware and electronics shops. Built by Swafie Tech Ltd." },
+      { property: "og:title", content: "Stockwise — Cloud POS that works offline" },
+      { property: "og:description", content: "Multi-shop SaaS POS + inventory for hardware and electronics shops. Works offline, syncs later." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -56,15 +56,15 @@ function Landing() {
             <ShieldCheck className="h-3.5 w-3.5" /> By Swafie Tech Ltd
           </div>
           <h1 className="text-5xl font-bold tracking-tight text-foreground md:text-6xl">
-            The POS built for hardware &amp; electronics shops
+            Cloud POS for hardware &amp; electronics shops
           </h1>
           <p className="mt-5 text-lg text-muted-foreground">
-            Sell faster, track stock in real time, and know exactly where every shilling goes — all
-            from one clean, keyboard-friendly counter.
+            One account, your own shop. Ring up sales, track stock live and keep selling
+            even when the internet drops — everything syncs the moment you're back.
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <Button size="lg" asChild>
-              <Link to={signedIn ? "/pos" : "/auth"}>Open POS</Link>
+              <Link to={signedIn ? "/pos" : "/auth"}>{signedIn ? "Open POS" : "Start free"}</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
               <Link to={signedIn ? "/dashboard" : "/auth"}>View dashboard</Link>
@@ -72,10 +72,11 @@ function Landing() {
           </div>
         </div>
 
-        <div className="mt-20 grid gap-6 md:grid-cols-3">
+        <div className="mt-20 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: ShoppingCart, title: "Fast POS", body: "Categorised product grid, keyboard-friendly cart, cash/card/M-Pesa." },
-            { icon: Package, title: "Live inventory", body: "Stock ticks down with every sale. Low-stock alerts before you run out." },
+            { icon: Store, title: "Your own shop", body: "Sign up and get an isolated workspace — categories, products and sales stay private to your shop." },
+            { icon: WifiOff, title: "Works offline", body: "Keep selling when the internet drops. Sales queue on the device and sync automatically when you're back." },
+            { icon: Package, title: "Live inventory", body: "Stock ticks down with every sale, online or off. Low-stock alerts before you run out." },
             { icon: BarChart3, title: "Sales insights", body: "See daily totals, top items and cashier performance at a glance." },
           ].map((f) => (
             <div key={f.title} className="rounded-xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>

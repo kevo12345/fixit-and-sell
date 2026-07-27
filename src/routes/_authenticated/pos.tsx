@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
@@ -7,26 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Search,
-  Plus,
-  Minus,
-  Trash2,
-  X,
-  Banknote,
-  CreditCard,
-  Smartphone,
-  ShoppingCart,
-  Package,
-  LayoutGrid,
-  Loader2,
+  Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
+  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useOnline } from "@/hooks/use-online";
+import {
+  cacheCatalog, getCachedCategories, getCachedProducts, enqueueSale,
+  getQueue, decrementCachedStock, type CachedProduct, type CachedCategory,
+} from "@/lib/offline";
+import { syncQueuedSales } from "@/lib/sync-queue";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
     meta: [
       { title: "POS — Stockwise" },
-      { name: "description", content: "Ring up hardware & electronics sales fast." },
+      { name: "description", content: "Ring up hardware & electronics sales — works offline." },
     ],
   }),
   component: POS,
@@ -36,7 +32,7 @@ type CartItem = { product_id: string; name: string; unit_price: number; quantity
 type Payment = "cash" | "card" | "mpesa";
 
 function POS() {
-  const navigate = useNavigate();
+  const online = useOnline();
   const qc = useQueryClient();
   const [selectedCat, setSelectedCat] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -44,9 +40,24 @@ function POS() {
   const [payment, setPayment] = useState<Payment>("cash");
   const [customer, setCustomer] = useState("");
   const [busy, setBusy] = useState(false);
+  const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
+  const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ["cats-with-counts"],
+  const refreshPending = async () => setPendingCount((await getQueue()).length);
+  useEffect(() => { void refreshPending(); }, []);
+
+  // Load cached catalog immediately (used when offline).
+  useEffect(() => {
+    void (async () => {
+      setOfflineProducts(await getCachedProducts());
+      setOfflineCategories(await getCachedCategories());
+    })();
+  }, []);
+
+  const catQuery = useQuery({
+    queryKey: ["pos-cats"],
+    enabled: online,
     queryFn: async () => {
       const { data, error } = await supabase.from("categories").select("id, name").order("name");
       if (error) throw error;
@@ -54,8 +65,9 @@ function POS() {
     },
   });
 
-  const { data: products = [] } = useQuery({
+  const prodQuery = useQuery({
     queryKey: ["pos-products"],
+    enabled: online,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
@@ -66,6 +78,37 @@ function POS() {
       return data;
     },
   });
+
+  // Persist fresh catalog for offline use
+  useEffect(() => {
+    if (prodQuery.data && catQuery.data) {
+      const products: CachedProduct[] = prodQuery.data.map((p) => ({
+        id: p.id, name: p.name, sku: p.sku, price: Number(p.price),
+        stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
+      }));
+      const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
+      void cacheCatalog(products, categories);
+      setOfflineProducts(products);
+      setOfflineCategories(categories);
+    }
+  }, [prodQuery.data, catQuery.data]);
+
+  // Auto-sync on reconnect
+  useEffect(() => {
+    if (!online) return;
+    void (async () => {
+      const { synced, failed } = await syncQueuedSales();
+      if (synced > 0) toast.success(`Synced ${synced} offline sale${synced === 1 ? "" : "s"}`);
+      if (failed > 0) toast.warning(`${failed} sale${failed === 1 ? "" : "s"} still pending`);
+      await refreshPending();
+      qc.invalidateQueries();
+    })();
+  }, [online, qc]);
+
+  const products = online && prodQuery.data
+    ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
+    : offlineProducts;
+  const categories = online && catQuery.data ? catQuery.data : offlineCategories;
 
   const catCounts = useMemo(() => {
     const m = new Map<string, number>();
@@ -91,50 +134,68 @@ function POS() {
         }
         return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: c.quantity + 1 } : c));
       }
-      if (Number(p.stock) < 1) {
-        toast.error("Out of stock");
-        return prev;
-      }
+      if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
       return [...prev, { product_id: p.id, name: p.name, unit_price: Number(p.price), quantity: 1, unit: p.unit, stock: Number(p.stock) }];
     });
   };
-  const setQty = (id: string, q: number) => {
-    setCart((prev) =>
-      prev
-        .map((c) => (c.product_id === id ? { ...c, quantity: Math.max(0, Math.min(q, c.stock)) } : c))
-        .filter((c) => c.quantity > 0)
-    );
-  };
+  const setQty = (id: string, q: number) =>
+    setCart((prev) => prev.map((c) => (c.product_id === id ? { ...c, quantity: Math.max(0, Math.min(q, c.stock)) } : c)).filter((c) => c.quantity > 0));
   const remove = (id: string) => setCart((prev) => prev.filter((c) => c.product_id !== id));
   const clear = () => setCart([]);
 
   const subtotal = cart.reduce((s, c) => s + c.quantity * c.unit_price, 0);
-  const tax = 0;
-  const total = subtotal + tax;
+  const total = subtotal;
 
   const checkout = async () => {
     if (cart.length === 0) return;
     setBusy(true);
+    const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
     try {
-      const { data, error } = await supabase.rpc("checkout_sale", {
-        _items: cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity })),
-        _payment_method: payment,
-        _customer_name: customer,
-        _tax: 0,
-        _discount: 0,
-      });
-      if (error) throw error;
-      const row = Array.isArray(data) ? data[0] : data;
-      toast.success(`Sale ${row?.receipt_number ?? ""} recorded`);
+      if (online) {
+        const { data, error } = await supabase.rpc("checkout_sale", {
+          _items: items, _payment_method: payment, _customer_name: customer, _tax: 0, _discount: 0,
+        });
+        if (error) throw error;
+        const row = Array.isArray(data) ? data[0] : data;
+        toast.success(`Sale ${row?.receipt_number ?? ""} recorded`);
+        qc.invalidateQueries();
+      } else {
+        // Queue for later
+        await enqueueSale({
+          local_id: crypto.randomUUID(),
+          created_at: Date.now(),
+          payment_method: payment,
+          customer_name: customer,
+          items,
+          total,
+        });
+        await decrementCachedStock(items);
+        setOfflineProducts(await getCachedProducts());
+        await refreshPending();
+        toast.success("Sale queued — will sync when back online");
+      }
       setCart([]);
       setCustomer("");
-      qc.invalidateQueries();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Checkout failed");
     } finally {
       setBusy(false);
     }
   };
+
+  const syncNow = async () => {
+    if (!online) return toast.error("You're offline");
+    setBusy(true);
+    const { synced, failed } = await syncQueuedSales();
+    setBusy(false);
+    if (synced > 0) toast.success(`Synced ${synced} sale${synced === 1 ? "" : "s"}`);
+    if (failed > 0) toast.warning(`${failed} sale${failed === 1 ? "" : "s"} still pending`);
+    if (synced === 0 && failed === 0) toast("Queue is empty");
+    await refreshPending();
+    qc.invalidateQueries();
+  };
+
+  const catalogEmpty = products.length === 0;
 
   return (
     <div className="flex h-screen flex-col bg-background">
@@ -147,13 +208,28 @@ function POS() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" asChild><Link to="/sales">Orders &amp; Sales</Link></Button>
-          <Button variant="ghost" size="sm" asChild><Link to="/dashboard"><X className="mr-1 h-4 w-4" /> Close POS</Link></Button>
+          {online ? (
+            <Badge variant="outline" className="gap-1 text-green-700 border-green-300"><Wifi className="h-3 w-3" /> Online</Badge>
+          ) : (
+            <Badge variant="outline" className="gap-1 text-amber-700 border-amber-300 bg-amber-50"><WifiOff className="h-3 w-3" /> Offline mode</Badge>
+          )}
+          {pendingCount > 0 && (
+            <Button variant="outline" size="sm" onClick={syncNow} disabled={busy || !online}>
+              <CloudUpload className="mr-1 h-4 w-4" /> Sync {pendingCount}
+            </Button>
+          )}
+          <Button variant="outline" size="sm" asChild><Link to="/sales">Sales</Link></Button>
+          <Button variant="ghost" size="sm" asChild><Link to="/dashboard"><X className="mr-1 h-4 w-4" /> Close</Link></Button>
         </div>
       </header>
 
+      {catalogEmpty && !online && (
+        <div className="border-b bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          You're offline and no catalog is cached yet. Connect once to download your products for offline use.
+        </div>
+      )}
+
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_420px]">
-        {/* Products area */}
         <div className="overflow-y-auto p-4 md:p-6">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Categories</h2>
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -219,13 +295,12 @@ function POS() {
             })}
             {visible.length === 0 && (
               <div className="col-span-full rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                No products match your filter.
+                {catalogEmpty ? "No products yet. Add some from the Products page." : "No products match your filter."}
               </div>
             )}
           </div>
         </div>
 
-        {/* Cart panel */}
         <aside className="flex min-h-0 flex-col border-l bg-card">
           <div className="flex items-center justify-between border-b px-5 py-4">
             <div className="flex items-center gap-2">
@@ -234,7 +309,7 @@ function POS() {
             </div>
             {cart.length > 0 && (
               <Button variant="ghost" size="sm" onClick={clear}>
-                <X className="mr-1 h-4 w-4" /> Clear all
+                <X className="mr-1 h-4 w-4" /> Clear
               </Button>
             )}
           </div>
@@ -280,7 +355,6 @@ function POS() {
 
           <div className="border-t bg-muted/30 p-5 space-y-4">
             <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
-
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
               <div className="grid grid-cols-3 gap-2">
@@ -316,7 +390,7 @@ function POS() {
 
             <Button size="lg" className="w-full" disabled={cart.length === 0 || busy} onClick={checkout}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Charge Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {online ? "Charge" : "Queue offline"} Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Button>
           </div>
         </aside>
