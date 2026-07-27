@@ -1332,6 +1332,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      sync_my_employee_role: {
+        Args: never
+        Returns: {
+          linked: boolean
+          role: Database["public"]["Enums"]["app_role"]
+          shop_id: string
+        }[]
+      }
     }
     Enums: {
       app_role:
