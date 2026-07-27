@@ -23,11 +23,8 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [shopName, setShopName] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -42,50 +39,44 @@ function AuthPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      if (mode === "signin") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        try { await supabase.rpc("sync_my_employee_role"); } catch { /* ignore */ }
-        toast.success("Welcome back");
-        navigate({ to: "/dashboard" });
-
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: { full_name: fullName, shop_name: shopName || "My Shop" },
-          },
-        });
-        if (error) throw error;
-        toast.success("Shop created. You're signed in.");
-        navigate({ to: "/dashboard" });
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      try { await supabase.rpc("sync_my_employee_role"); } catch { /* ignore */ }
+      toast.success("Welcome back");
+      navigate({ to: "/dashboard" });
     } catch (err) {
       const anyErr = err as any;
       const raw =
         (anyErr && (anyErr.message || anyErr.error_description || anyErr.msg)) ||
         (typeof err === "string" ? err : "") ||
         "Something went wrong. Please try again.";
-      const code = anyErr?.code || anyErr?.status || "";
-      const friendly = /pwned|weak/i.test(raw)
-        ? "That password appears in known data breaches or is too weak. Please choose a stronger, unique password (mix letters, numbers, and symbols)."
-        : /already registered|already exists|user_already/i.test(raw)
-        ? "An account with this email already exists. Try signing in instead."
-        : /invalid.*email/i.test(raw)
-        ? "Please enter a valid email address."
-        : /invalid login|invalid credentials/i.test(raw)
+      const friendly = /invalid login|invalid credentials/i.test(raw)
         ? "Incorrect email or password."
+        : /signup.*disabled|signups?.*not allowed/i.test(raw)
+        ? "New sign-ups are disabled. Contact your shop admin for an account."
         : raw;
-      // eslint-disable-next-line no-console
-      console.error("[auth] submit failed", { code, raw, err });
+      console.error("[auth] submit failed", { raw, err });
       setErrorMsg(friendly);
       toast.error(friendly);
     } finally {
       setLoading(false);
     }
   };
+
+  const google = async () => {
+    setLoading(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) throw result.error;
+      if (!result.redirected) navigate({ to: "/dashboard" });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Google sign in failed");
+      setLoading(false);
+    }
+  };
+
 
   const google = async () => {
     setLoading(true);
