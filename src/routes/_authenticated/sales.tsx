@@ -9,6 +9,7 @@ import { Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
+import { loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   head: () => ({
