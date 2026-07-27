@@ -11,6 +11,8 @@ export type ReceiptSettings = {
   logo_path?: string | null;
   /** Data URL (base64) cached locally so receipts render offline & in print windows */
   logo_data_url?: string | null;
+  /** Admin-controlled: enable barcode scanner input on the POS */
+  barcode_scan_enabled: boolean;
 };
 
 export const defaultReceiptSettings: ReceiptSettings = {
@@ -22,6 +24,7 @@ export const defaultReceiptSettings: ReceiptSettings = {
   pending_order_title: "Pending Order",
   logo_path: null,
   logo_data_url: null,
+  barcode_scan_enabled: false,
 };
 
 const key = (shopId?: string | null) => `stockwise.receipt.${shopId ?? "default"}`;
