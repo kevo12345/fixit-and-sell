@@ -63,10 +63,23 @@ function AuthPage() {
         navigate({ to: "/dashboard" });
       }
     } catch (err) {
-      const raw = err instanceof Error ? err.message : "Something went wrong";
+      const anyErr = err as any;
+      const raw =
+        (anyErr && (anyErr.message || anyErr.error_description || anyErr.msg)) ||
+        (typeof err === "string" ? err : "") ||
+        "Something went wrong. Please try again.";
+      const code = anyErr?.code || anyErr?.status || "";
       const friendly = /pwned|weak/i.test(raw)
-        ? "That password appears in known data breaches. Please choose a stronger, unique password (mix letters, numbers, and symbols)."
+        ? "That password appears in known data breaches or is too weak. Please choose a stronger, unique password (mix letters, numbers, and symbols)."
+        : /already registered|already exists|user_already/i.test(raw)
+        ? "An account with this email already exists. Try signing in instead."
+        : /invalid.*email/i.test(raw)
+        ? "Please enter a valid email address."
+        : /invalid login|invalid credentials/i.test(raw)
+        ? "Incorrect email or password."
         : raw;
+      // eslint-disable-next-line no-console
+      console.error("[auth] submit failed", { code, raw, err });
       setErrorMsg(friendly);
       toast.error(friendly);
     } finally {
