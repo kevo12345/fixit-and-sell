@@ -127,11 +127,14 @@ export function downloadInvoicePdf(r: ReceiptData) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.text(r.shop_name || "Shop", W / 2, y, { align: "center" });
-  y += 18;
+  y += 16;
   doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  if (r.shop_phone) { doc.text(`Phone: ${r.shop_phone}`, W / 2, y, { align: "center" }); y += 11; }
+  if (r.shop_address) { doc.text(r.shop_address, W / 2, y, { align: "center" }); y += 11; }
   doc.setFontSize(10);
   doc.text("TAX INVOICE / SALES RECEIPT", W / 2, y, { align: "center" });
-  y += 20;
+  y += 16;
 
   doc.setDrawColor(180);
   doc.line(30, y, W - 30, y);
@@ -142,12 +145,21 @@ export function downloadInvoicePdf(r: ReceiptData) {
   doc.text(new Date(r.created_at).toLocaleString(), W - 30, y, { align: "right" });
   y += 12;
   if (r.cashier_name) {
-    doc.text(`Cashier: ${r.cashier_name}`, 30, y);
+    doc.text(`Served By: ${r.cashier_name}`, 30, y);
     y += 12;
   }
   doc.text(`Customer: ${r.customer_name || "Walk-in"}`, 30, y);
   doc.text(`Payment: ${r.payment_method.toUpperCase()}`, W - 30, y, { align: "right" });
   y += 8;
+
+  if (r.header_note) {
+    y += 8;
+    doc.setFont("helvetica", "italic");
+    const lines = doc.splitTextToSize(r.header_note, W - 60);
+    doc.text(lines, W / 2, y, { align: "center" });
+    y += 11 * lines.length;
+    doc.setFont("helvetica", "normal");
+  }
 
   // Table header
   y += 10;
