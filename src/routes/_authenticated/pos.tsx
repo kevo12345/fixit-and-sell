@@ -171,6 +171,37 @@ function POS() {
     })();
   }, [online, qc]);
 
+  // Barcode scanner: capture rapid keystrokes ending with Enter (typical HID scanner behavior)
+  useEffect(() => {
+    if (!scanEnabled) return;
+    let buffer = "";
+    let lastAt = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const tag = t?.tagName;
+      if (t && (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable)) return;
+      const now = Date.now();
+      if (now - lastAt > 300) buffer = "";
+      lastAt = now;
+      if (e.key === "Enter") {
+        const code = buffer.trim();
+        buffer = "";
+        if (code.length < 3) return;
+        const p = products.find(
+          (x) => (x.barcode && x.barcode === code) || (x.sku && x.sku === code),
+        );
+        if (!p) { toast.error(`No product for "${code}"`); return; }
+        addToCart(p);
+        toast.success(`Scanned: ${p.name}`);
+        e.preventDefault();
+        return;
+      }
+      if (e.key.length === 1) buffer += e.key;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [scanEnabled, products]);
+
   const products = online && prodQuery.data
     ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
     : offlineProducts;
