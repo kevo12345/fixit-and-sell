@@ -124,6 +124,7 @@ export async function saveReceiptSettings(
       show_tax: next.show_tax,
       pending_order_title: next.pending_order_title,
       logo_url: next.logo_path ?? null,
+      extra: { barcode_scan_enabled: !!next.barcode_scan_enabled },
     },
     { onConflict: "shop_id" },
   );
