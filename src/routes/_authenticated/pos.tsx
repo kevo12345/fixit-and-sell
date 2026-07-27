@@ -31,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/pos")({
 });
 
 type CartItem = { product_id: string; name: string; unit_price: number; quantity: number; unit: string; stock: number };
-type Payment = "cash" | "card" | "mpesa";
+type Payment = "cash" | "card" | "mpesa" | "credit";
+type CustomerLite = { id: string; name: string; phone: string | null; credit_limit: number; balance: number };
 
 function POS() {
   const online = useOnline();
@@ -41,6 +42,7 @@ function POS() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<Payment>("cash");
   const [customer, setCustomer] = useState("");
+  const [customerId, setCustomerId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
