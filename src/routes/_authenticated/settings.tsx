@@ -121,6 +121,107 @@ function Settings() {
           <Button onClick={saveProfile} disabled={loading}>{loading ? "Saving…" : "Save profile"}</Button>
         </div>
 
+        <div className="rounded-xl border bg-card p-6 space-y-5" style={{ boxShadow: "var(--shadow-card)" }}>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ReceiptIcon className="h-5 w-5 text-primary" />
+              <h2 className="font-semibold">Receipt settings</h2>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => {
+              printReceipt({
+                receipt_number: "PREVIEW-001",
+                created_at: new Date(),
+                shop_name: shopName || "Your Shop",
+                cashier_name: fullName || "Cashier",
+                customer_name: "Sample Customer",
+                payment_method: "cash",
+                items: [
+                  { name: "Red Nike Laser", quantity: 3, unit_price: 50, subtotal: 150 },
+                  { name: "iPhone 14", quantity: 2, unit_price: 50, subtotal: 100 },
+                  { name: "Apple Series 8", quantity: 3, unit_price: 50, subtotal: 150 },
+                ],
+                subtotal: 400, tax: 50, discount: 50, total: 400, status: "synced",
+                ...receiptCfg,
+              });
+            }}>
+              <Printer className="mr-1.5 h-4 w-4" /> Preview print
+            </Button>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between rounded-lg border p-3">
+                <div>
+                  <Label className="text-sm">Show tax on receipt</Label>
+                  <p className="text-xs text-muted-foreground">Hide the tax line for tax-inclusive pricing.</p>
+                </div>
+                <Switch checked={receiptCfg.show_tax} onCheckedChange={(v) => setCfg({ show_tax: v })} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Shop phone</Label>
+                <Input value={receiptCfg.shop_phone} onChange={(e) => setCfg({ shop_phone: e.target.value })} placeholder="e.g. 0114605572" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Shop address</Label>
+                <Input value={receiptCfg.shop_address} onChange={(e) => setCfg({ shop_address: e.target.value })} placeholder="e.g. Kirwara" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Pending order title</Label>
+                <Input value={receiptCfg.pending_order_title} onChange={(e) => setCfg({ pending_order_title: e.target.value })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Header content</Label>
+                <Textarea rows={3} value={receiptCfg.header_note} onChange={(e) => setCfg({ header_note: e.target.value })} placeholder="Shown under shop details" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Footer content</Label>
+                <Textarea rows={3} value={receiptCfg.footer_note} onChange={(e) => setCfg({ footer_note: e.target.value })} placeholder="e.g. Thank you — Welcome again" />
+              </div>
+
+              <Button onClick={() => { saveReceiptSettings(receiptCfg); toast.success("Receipt settings saved"); }}>
+                Save receipt settings
+              </Button>
+            </div>
+
+            <div className="rounded-lg border bg-muted/30 p-4 font-mono text-xs">
+              <div className="text-center">
+                <div className="text-sm font-bold">{shopName || "Your Shop"}</div>
+                {receiptCfg.shop_phone && <div className="text-muted-foreground">Phone: {receiptCfg.shop_phone}</div>}
+                {receiptCfg.shop_address && <div className="text-muted-foreground">Address: {receiptCfg.shop_address}</div>}
+              </div>
+              <div className="my-2 border-t border-dashed" />
+              <div>Served By: {fullName || "cashier@gmail.com"}</div>
+              <div>Date: {new Date().toLocaleDateString()}</div>
+              <div>Receipt No: ORD1014</div>
+              {receiptCfg.header_note && (
+                <>
+                  <div className="my-2 border-t border-dashed" />
+                  <div className="whitespace-pre-wrap text-center">{receiptCfg.header_note}</div>
+                </>
+              )}
+              <div className="my-2 border-t border-dashed" />
+              <div className="flex justify-between font-semibold"><span># Item</span><span>Total</span></div>
+              <div className="flex justify-between"><span>1. Red Nike Laser</span><span>Ksh 150</span></div>
+              <div className="flex justify-between"><span>2. iPhone 14</span><span>Ksh 100</span></div>
+              <div className="flex justify-between"><span>3. Apple Series 8</span><span>Ksh 150</span></div>
+              <div className="my-2 border-t border-dashed" />
+              <div className="flex justify-between"><span>Sub Total</span><span>Ksh 400.00</span></div>
+              {receiptCfg.show_tax && <div className="flex justify-between"><span>Tax</span><span>Ksh 50.00</span></div>}
+              <div className="flex justify-between"><span>Discount</span><span>Ksh 50.00</span></div>
+              <div className="mt-1 flex justify-between border-t pt-1 text-sm font-bold">
+                <span>Total Payable</span><span>Ksh 400.00</span>
+              </div>
+              {receiptCfg.footer_note && (
+                <>
+                  <div className="my-2 border-t border-dashed" />
+                  <div className="whitespace-pre-wrap text-center text-muted-foreground">{receiptCfg.footer_note}</div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
         <div className="rounded-xl border bg-card p-6 space-y-4" style={{ boxShadow: "var(--shadow-card)" }}>
           <h2 className="font-semibold">Offline sync</h2>
           <p className="text-sm text-muted-foreground">
