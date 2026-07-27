@@ -12,7 +12,15 @@ import { clearQueue, getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { useOnline } from "@/hooks/use-online";
 import { CloudUpload, Trash2, Printer, Receipt as ReceiptIcon } from "lucide-react";
-import { loadReceiptSettings, saveReceiptSettings, type ReceiptSettings } from "@/lib/receipt-settings";
+import {
+  defaultReceiptSettings,
+  fetchReceiptSettings,
+  loadReceiptSettings,
+  removeShopLogo,
+  saveReceiptSettings,
+  uploadShopLogo,
+  type ReceiptSettings,
+} from "@/lib/receipt-settings";
 import { printReceipt } from "@/lib/receipt";
 
 export const Route = createFileRoute("/_authenticated/settings")({
