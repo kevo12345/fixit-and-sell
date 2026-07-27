@@ -283,6 +283,9 @@ function Settings() {
 
             <div className="rounded-lg border bg-muted/30 p-4 font-mono text-xs">
               <div className="text-center">
+                {receiptCfg.logo_data_url && (
+                  <img src={receiptCfg.logo_data_url} alt="logo" className="mx-auto mb-1 max-h-14 object-contain" />
+                )}
                 <div className="text-sm font-bold">{shopName || "Your Shop"}</div>
                 {receiptCfg.shop_phone && <div className="text-muted-foreground">Phone: {receiptCfg.shop_phone}</div>}
                 {receiptCfg.shop_address && <div className="text-muted-foreground">Address: {receiptCfg.shop_address}</div>}
