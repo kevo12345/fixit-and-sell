@@ -10,6 +10,8 @@ export type CachedProduct = {
   stock: number;
   unit: string;
   category_id: string | null;
+  allow_price_edit?: boolean;
+  max_discount_percent?: number;
 };
 export type CachedCategory = { id: string; name: string };
 
