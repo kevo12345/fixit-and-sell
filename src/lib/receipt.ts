@@ -127,6 +127,17 @@ export function downloadInvoicePdf(r: ReceiptData) {
   const W = doc.internal.pageSize.getWidth();
   let y = 40;
 
+  if (r.logo_data_url) {
+    try {
+      const fmtGuess = /^data:image\/(png|jpe?g|webp)/i.exec(r.logo_data_url)?.[1]?.toUpperCase() || "PNG";
+      const imgFmt = fmtGuess === "JPG" ? "JPEG" : fmtGuess;
+      const h = 50;
+      const w = 80;
+      doc.addImage(r.logo_data_url, imgFmt, (W - w) / 2, y - 10, w, h, undefined, "FAST");
+      y += h - 4;
+    } catch { /* ignore malformed data url */ }
+  }
+
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   doc.text(r.shop_name || "Shop", W / 2, y, { align: "center" });
