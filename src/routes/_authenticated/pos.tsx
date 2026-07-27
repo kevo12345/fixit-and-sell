@@ -495,13 +495,13 @@ function POS() {
                   const minPrice = c.allow_price_edit ? 0 : c.base_price * (1 - c.max_discount_percent / 100);
                   const discountPct = c.base_price > 0 ? Math.round((1 - c.unit_price / c.base_price) * 1000) / 10 : 0;
                   return (
-                    <div key={c.product_id} className="flex flex-col gap-2 p-4">
-                      <div className="flex items-center gap-3">
+                    <div key={c.product_id} className="flex flex-col gap-2 p-3 sm:p-4">
+                      <div className="flex items-start gap-2 sm:gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted">
                           <Package className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="line-clamp-1 text-sm font-medium">{c.name}</div>
+                          <div className="line-clamp-2 text-sm font-medium">{c.name}</div>
                           <div className="text-xs text-muted-foreground">
                             Ksh {c.unit_price.toLocaleString()} / {c.unit}
                             {c.unit_price < c.base_price && (
@@ -509,6 +509,11 @@ function POS() {
                             )}
                           </div>
                         </div>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 text-muted-foreground" onClick={() => remove(c.product_id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 pl-12">
                         <div className="flex items-center gap-1">
                           <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - 1)}>
                             <Minus className="h-3 w-3" />
@@ -518,13 +523,11 @@ function POS() {
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
-                        <div className="w-20 text-right text-sm font-semibold">
+                        <div className="text-sm font-semibold">
                           Ksh {(c.quantity * c.unit_price).toLocaleString()}
                         </div>
-                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={() => remove(c.product_id)}>
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
                       </div>
+
                       {canEditPrice && (
                         <div className="ml-13 flex items-center gap-2 pl-13 text-xs text-muted-foreground">
                           <span>Price:</span>
