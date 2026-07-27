@@ -243,16 +243,16 @@ function StockReport() {
         <Card className="overflow-hidden">
           <div className="max-h-[65vh] overflow-auto">
             <table className="w-full text-sm">
-              <thead className="sticky top-0 bg-muted/60 text-xs uppercase text-muted-foreground">
+              <thead className="sticky top-0 z-10 bg-background text-xs uppercase text-muted-foreground shadow-[inset_0_-1px_0_hsl(var(--border))]">
                 <tr>
-                  <th className="px-4 py-2 text-left">Product</th>
-                  <th className="px-4 py-2 text-left">Category</th>
-                  <th className="px-4 py-2 text-right">Stock</th>
-                  <th className="px-4 py-2 text-right">Cost</th>
-                  <th className="px-4 py-2 text-right">Price</th>
-                  <th className="px-4 py-2 text-right">Value (cost)</th>
-                  <th className="px-4 py-2 text-right">Value (retail)</th>
-                  <th className="px-4 py-2 text-left">Status</th>
+                  <th className="bg-background px-4 py-2 text-left">Product</th>
+                  <th className="bg-background px-4 py-2 text-left">Category</th>
+                  <th className="bg-background px-4 py-2 text-right">Stock</th>
+                  <th className="bg-background px-4 py-2 text-right">Cost</th>
+                  <th className="bg-background px-4 py-2 text-right">Price</th>
+                  <th className="bg-background px-4 py-2 text-right">Value (cost)</th>
+                  <th className="bg-background px-4 py-2 text-right">Value (retail)</th>
+                  <th className="bg-background px-4 py-2 text-left">Status</th>
                 </tr>
               </thead>
               <tbody>
