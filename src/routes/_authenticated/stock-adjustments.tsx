@@ -47,7 +47,7 @@ function Adjustments() {
       if (!form.product_id) throw new Error("Choose a product");
       if (!form.qty) throw new Error("Enter a non-zero quantity change");
       const { error } = await supabase.rpc("record_stock_adjustment", {
-        _product_id: form.product_id, _qty_delta: form.qty, _reason: form.reason, _note: form.note || null,
+        _product_id: form.product_id, _qty_delta: form.qty, _reason: form.reason, _note: form.note || "",
       });
       if (error) throw error;
     },
