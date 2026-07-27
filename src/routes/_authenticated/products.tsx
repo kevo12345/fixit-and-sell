@@ -90,7 +90,7 @@ function Products() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, category:categories(name)")
+        .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, category:categories(name)")
         .order("name");
       if (error) throw error;
       return data as Product[];
