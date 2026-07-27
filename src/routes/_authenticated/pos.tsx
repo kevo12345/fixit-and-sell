@@ -204,6 +204,14 @@ function POS() {
 
   const checkout = async () => {
     if (cart.length === 0) return;
+    if (payment === "credit") {
+      if (!online) { toast.error("Credit sales require an internet connection"); return; }
+      if (!customerId || !selectedCustomer) { toast.error("Select a customer for credit sales"); return; }
+      if (selectedCustomer.credit_limit > 0 && (selectedCustomer.balance + total) > selectedCustomer.credit_limit) {
+        toast.error(`Credit limit exceeded (available Ksh ${(selectedCustomer.credit_limit - selectedCustomer.balance).toLocaleString()})`);
+        return;
+      }
+    }
     setBusy(true);
     const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
     const receiptItems = cart.map((c) => ({
@@ -216,8 +224,11 @@ function POS() {
     try {
       if (online) {
         const { data, error } = await supabase.rpc("checkout_sale", {
-          _items: items, _payment_method: payment, _customer_name: customer, _tax: 0, _discount: 0,
-        });
+          _items: items, _payment_method: payment,
+          _customer_name: selectedCustomer?.name ?? customer,
+          _tax: 0, _discount: 0,
+          _customer_id: customerId ?? undefined,
+        } as never);
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
         const receiptNumber = row?.receipt_number ?? `RCP-${Date.now()}`;
@@ -228,14 +239,10 @@ function POS() {
           created_at: new Date(),
           shop_name: shopName,
           cashier_name: cashierName || undefined,
-          customer_name: customer || null,
+          customer_name: selectedCustomer?.name ?? customer ?? null,
           payment_method: payment,
           items: receiptItems,
-          subtotal,
-          tax: 0,
-          discount: 0,
-          total,
-          status: "synced",
+          subtotal, tax: 0, discount: 0, total, status: "synced",
         });
       } else {
         const localReceipt = `OFFLINE-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;
@@ -244,8 +251,8 @@ function POS() {
           created_at: Date.now(),
           payment_method: payment,
           customer_name: customer,
-          items,
-          total,
+          customer_id: customerId,
+          items, total,
         });
         await decrementCachedStock(items);
         setOfflineProducts(await getCachedProducts());
@@ -259,15 +266,13 @@ function POS() {
           customer_name: customer || null,
           payment_method: payment,
           items: receiptItems,
-          subtotal,
-          tax: 0,
-          discount: 0,
-          total,
-          status: "queued",
+          subtotal, tax: 0, discount: 0, total, status: "queued",
         });
       }
       setCart([]);
       setCustomer("");
+      setCustomerId(null);
+      if (payment === "credit") setPayment("cash");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Checkout failed");
     } finally {
