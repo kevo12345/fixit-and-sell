@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Boxes, Download, PackagePlus, Search } from "lucide-react";
 import { toCsv } from "@/lib/export";
 import { toast } from "sonner";
+import { LowStockAlerts, type LowStockProduct } from "@/components/erp/low-stock-alerts";
 
 export const Route = createFileRoute("/_authenticated/stock-movements")({
   head: () => ({ meta: [{ title: "Stock Movements — Stockwise ERP" }, { name: "description", content: "Full history of every stock change." }] }),
