@@ -55,6 +55,7 @@ function POS() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [shopName, setShopName] = useState<string>("Your Shop");
   const [cashierName, setCashierName] = useState<string>("");
+  const [scanEnabled, setScanEnabled] = useState<boolean>(() => loadReceiptSettings().barcode_scan_enabled);
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
