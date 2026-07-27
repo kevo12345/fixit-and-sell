@@ -193,7 +193,7 @@ function Products() {
       min_stock: p.min_stock,
       unit: p.unit,
       tax_rate: p.tax_rate,
-    })));
+    })), "products.csv");
   };
 
   const downloadTemplate = () => {
