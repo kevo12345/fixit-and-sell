@@ -129,6 +129,47 @@ export type Database = {
           },
         ]
       }
+      customer_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          method: string
+          note: string | null
+          shop_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          method?: string
+          note?: string | null
+          shop_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          method?: string
+          note?: string | null
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_payments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           address: string | null
@@ -667,6 +708,7 @@ export type Database = {
         Row: {
           cashier_id: string | null
           created_at: string
+          customer_id: string | null
           customer_name: string | null
           discount: number
           id: string
@@ -682,6 +724,7 @@ export type Database = {
         Insert: {
           cashier_id?: string | null
           created_at?: string
+          customer_id?: string | null
           customer_name?: string | null
           discount?: number
           id?: string
@@ -697,6 +740,7 @@ export type Database = {
         Update: {
           cashier_id?: string | null
           created_at?: string
+          customer_id?: string | null
           customer_name?: string | null
           discount?: number
           id?: string
@@ -710,6 +754,13 @@ export type Database = {
           total?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "sales_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sales_shop_id_fkey"
             columns: ["shop_id"]
@@ -945,6 +996,7 @@ export type Database = {
     Functions: {
       checkout_sale: {
         Args: {
+          _customer_id?: string
           _customer_name: string
           _discount: number
           _items: Json
@@ -966,6 +1018,15 @@ export type Database = {
       }
       is_shop_manager: { Args: never; Returns: boolean }
       receive_purchase_order: { Args: { _po_id: string }; Returns: undefined }
+      record_customer_payment: {
+        Args: {
+          _amount: number
+          _customer_id: string
+          _method: string
+          _note: string
+        }
+        Returns: string
+      }
       record_stock_adjustment: {
         Args: {
           _note: string
