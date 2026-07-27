@@ -66,6 +66,7 @@ export function printReceipt(r: ReceiptData) {
   @media print { @page { margin: 6mm; } body{padding:0} .noprint{display:none} }
 </style></head>
 <body>
+  ${r.logo_data_url ? `<div class="center"><img src="${r.logo_data_url}" alt="logo" style="max-height:70px;max-width:70%;object-fit:contain;margin-bottom:6px"/></div>` : ""}
   <h1>${escapeHtml(r.shop_name)}</h1>
   ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
   ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
