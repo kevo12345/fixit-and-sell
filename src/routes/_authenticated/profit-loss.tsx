@@ -53,7 +53,7 @@ function PL() {
   return (
     <AppShell>
       <PageHeader icon={TrendingUp} title="Profit & Loss" description="Income statement for the selected period.">
-        <Button variant="outline" onClick={() => toCsv("profit-loss.csv", [...revenue, ...expenses].map(r => ({ code: r.code, name: r.name, type: r.type, balance: r.balance })))}>
+        <Button variant="outline" onClick={() => toCsv([...revenue, ...expenses].map(r => ({ code: r.code, name: r.name, type: r.type, balance: r.balance })), "profit-loss.csv")}>
           <Download className="mr-2 h-4 w-4" />Export
         </Button>
       </PageHeader>

@@ -59,7 +59,7 @@ function BS() {
   return (
     <AppShell>
       <PageHeader icon={Scale} title="Balance Sheet" description="Financial position snapshot.">
-        <Button variant="outline" onClick={() => toCsv("balance-sheet.csv", rows.map(r => ({ code: r.code, name: r.name, type: r.type, balance: r.balance })))}>
+        <Button variant="outline" onClick={() => toCsv(rows.map(r => ({ code: r.code, name: r.name, type: r.type, balance: r.balance })), "balance-sheet.csv")}>
           <Download className="mr-2 h-4 w-4" />Export
         </Button>
       </PageHeader>
