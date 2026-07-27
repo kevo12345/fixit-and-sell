@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Package, Search, Plus, Pencil, Trash2, Upload, Download, AlertTriangle } from "lucide-react";
 import { PageHeader } from "@/components/erp/page-header";
-import { exportToCsv } from "@/lib/export";
+import { toCsv } from "@/lib/export";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/products")({
