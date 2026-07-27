@@ -641,7 +641,18 @@ function POS() {
           </div>
       </aside>
       </div>
+      {cart.length > 0 && (
+        <button
+          onClick={() => document.getElementById("pos-cart")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg lg:hidden"
+          style={{ boxShadow: "var(--shadow-elegant, 0 10px 25px rgba(0,0,0,0.2))" }}
+        >
+          <ShoppingCart className="h-4 w-4" />
+          {cart.reduce((s, c) => s + c.quantity, 0)} · Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        </button>
+      )}
       <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
+
     </div>
   );
 }
