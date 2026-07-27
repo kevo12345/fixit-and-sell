@@ -12,6 +12,11 @@ export type ReceiptData = {
   receipt_number: string;
   created_at: string | number | Date;
   shop_name: string;
+  shop_phone?: string;
+  shop_address?: string;
+  header_note?: string;
+  footer_note?: string;
+  show_tax?: boolean;
   cashier_name?: string;
   customer_name?: string | null;
   payment_method: string;
