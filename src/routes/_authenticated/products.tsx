@@ -18,7 +18,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Package, Search, Plus, Pencil, Trash2, Upload, Download, AlertTriangle } from "lucide-react";
+import { Package, Search, Plus, Pencil, Trash2, Upload, Download, AlertTriangle, Tag } from "lucide-react";
 import { PageHeader } from "@/components/erp/page-header";
 import { toCsv } from "@/lib/export";
 import { toast } from "sonner";
