@@ -66,7 +66,7 @@ function RolePermissions() {
         });
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("role_modules").delete().eq("role", role).eq("module", module);
+        const { error } = await supabase.from("role_modules").delete().eq("role", role as (typeof ROLES)[number]).eq("module", module);
         if (error) throw error;
       }
     },
