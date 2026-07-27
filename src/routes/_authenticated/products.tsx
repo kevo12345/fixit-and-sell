@@ -141,6 +141,8 @@ function Products() {
       unit: p.unit,
       category_id: p.category_id ?? "",
       is_active: p.is_active,
+      allow_price_edit: !!p.allow_price_edit,
+      max_discount_percent: String(p.max_discount_percent ?? 0),
     });
     setOpen(true);
   };
