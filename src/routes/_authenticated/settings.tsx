@@ -195,8 +195,89 @@ function Settings() {
                 <Textarea rows={3} value={receiptCfg.footer_note} onChange={(e) => setCfg({ footer_note: e.target.value })} placeholder="e.g. Thank you — Welcome again" />
               </div>
 
-              <Button onClick={() => { saveReceiptSettings(receiptCfg); toast.success("Receipt settings saved"); }}>
-                Save receipt settings
+              <div className="space-y-1.5">
+                <Label>Shop logo</Label>
+                <div className="flex items-center gap-3">
+                  {receiptCfg.logo_data_url ? (
+                    <img src={receiptCfg.logo_data_url} alt="Shop logo" className="h-16 w-16 rounded border object-contain bg-white p-1" />
+                  ) : (
+                    <div className="flex h-16 w-16 items-center justify-center rounded border bg-muted text-xs text-muted-foreground">No logo</div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      id="shop-logo-input"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file || !shopId) return;
+                        if (file.size > 2 * 1024 * 1024) { toast.error("Logo must be ≤ 2MB"); return; }
+                        setLogoBusy(true);
+                        try {
+                          const path = await uploadShopLogo(shopId, file);
+                          const dataUrl = await new Promise<string>((res, rej) => {
+                            const r = new FileReader();
+                            r.onload = () => res(String(r.result));
+                            r.onerror = rej;
+                            r.readAsDataURL(file);
+                          });
+                          const next = await saveReceiptSettings(shopId, { logo_path: path, logo_data_url: dataUrl });
+                          setReceiptCfg(next);
+                          toast.success("Logo uploaded");
+                        } catch (err) {
+                          toast.error(err instanceof Error ? err.message : "Upload failed");
+                        } finally { setLogoBusy(false); }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={!shopId || logoBusy}
+                      onClick={() => document.getElementById("shop-logo-input")?.click()}
+                    >
+                      {logoBusy ? "Uploading…" : receiptCfg.logo_path ? "Replace logo" : "Upload logo"}
+                    </Button>
+                    {receiptCfg.logo_path && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        disabled={!shopId || logoBusy}
+                        onClick={async () => {
+                          if (!shopId) return;
+                          setLogoBusy(true);
+                          try {
+                            if (receiptCfg.logo_path) await removeShopLogo(receiptCfg.logo_path);
+                            const next = await saveReceiptSettings(shopId, { logo_path: null, logo_data_url: null });
+                            setReceiptCfg(next);
+                            toast.success("Logo removed");
+                          } catch (err) {
+                            toast.error(err instanceof Error ? err.message : "Failed to remove logo");
+                          } finally { setLogoBusy(false); }
+                        }}
+                      >Remove</Button>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">PNG/JPG/WebP, max 2MB. Shown at the top of every receipt & PDF invoice.</p>
+              </div>
+
+              <Button
+                disabled={!shopId || savingReceipt}
+                onClick={async () => {
+                  if (!shopId) { toast.error("No shop"); return; }
+                  setSavingReceipt(true);
+                  try {
+                    const next = await saveReceiptSettings(shopId, receiptCfg);
+                    setReceiptCfg(next);
+                    toast.success("Receipt settings saved & synced");
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "Failed to save");
+                  } finally { setSavingReceipt(false); }
+                }}
+              >
+                {savingReceipt ? "Saving…" : "Save receipt settings"}
               </Button>
             </div>
 
