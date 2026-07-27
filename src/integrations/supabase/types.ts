@@ -1332,6 +1332,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      shop_admins: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          phone: string
+          role: Database["public"]["Enums"]["app_role"]
+        }[]
+      }
       sync_my_employee_role: {
         Args: never
         Returns: {
