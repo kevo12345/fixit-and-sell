@@ -9,44 +9,49 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
-  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart,
+  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import { getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
+import { usePermissions } from "@/hooks/use-permissions";
 
-type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; module: string; highlight?: boolean };
 const NAV: { label: string; items: NavItem[] }[] = [
   { label: "Overview", items: [
-    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/pos", label: "Open POS", icon: ShoppingCart, highlight: true },
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, module: "dashboard" },
+    { to: "/pos", label: "Open POS", icon: ShoppingCart, module: "pos", highlight: true },
   ]},
   { label: "Inventory", items: [
-    { to: "/products", label: "Products", icon: Package },
-    { to: "/stock-movements", label: "Stock Movements", icon: Boxes },
-    { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal },
-    { to: "/stock-report", label: "Stock Report", icon: FileBarChart },
+    { to: "/products", label: "Products", icon: Package, module: "products" },
+    { to: "/stock-movements", label: "Stock Movements", icon: Boxes, module: "stock-movements" },
+    { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal, module: "stock-adjustments" },
+    { to: "/stock-report", label: "Stock Report", icon: FileBarChart, module: "stock-report" },
   ]},
   { label: "Purchasing", items: [
-    { to: "/suppliers", label: "Suppliers", icon: Truck },
-    { to: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
+    { to: "/suppliers", label: "Suppliers", icon: Truck, module: "suppliers" },
+    { to: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList, module: "purchase-orders" },
   ]},
   { label: "Sales & CRM", items: [
-    { to: "/sales", label: "Sales", icon: Receipt },
-    { to: "/customers", label: "Customers", icon: Users },
+    { to: "/sales", label: "Sales", icon: Receipt, module: "sales" },
+    { to: "/customers", label: "Customers", icon: Users, module: "customers" },
   ]},
   { label: "Finance", items: [
-    { to: "/expenses", label: "Expenses", icon: Wallet },
-    { to: "/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen },
-    { to: "/journal", label: "General Journal", icon: NotebookPen },
-    { to: "/profit-loss", label: "Profit & Loss", icon: TrendingUp },
-    { to: "/balance-sheet", label: "Balance Sheet", icon: Scale },
+    { to: "/expenses", label: "Expenses", icon: Wallet, module: "expenses" },
+    { to: "/chart-of-accounts", label: "Chart of Accounts", icon: BookOpen, module: "chart-of-accounts" },
+    { to: "/journal", label: "General Journal", icon: NotebookPen, module: "journal" },
+    { to: "/profit-loss", label: "Profit & Loss", icon: TrendingUp, module: "profit-loss" },
+    { to: "/balance-sheet", label: "Balance Sheet", icon: Scale, module: "balance-sheet" },
+  ]},
+  { label: "Human Resources", items: [
+    { to: "/employees", label: "Employees", icon: UserCog, module: "employees" },
+    { to: "/role-permissions", label: "Role Permissions", icon: ShieldCheck, module: "role-permissions" },
   ]},
   { label: "System", items: [
-    { to: "/branches", label: "Branches", icon: Building2 },
-    { to: "/audit-log", label: "Audit Log", icon: ScrollText },
-    { to: "/settings", label: "Settings", icon: Settings },
+    { to: "/branches", label: "Branches", icon: Building2, module: "branches" },
+    { to: "/audit-log", label: "Audit Log", icon: ScrollText, module: "audit-log" },
+    { to: "/settings", label: "Settings", icon: Settings, module: "settings" },
   ]},
 ];
 
@@ -54,6 +59,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const online = useOnline();
+  const perms = usePermissions();
+  const visibleNav = NAV.map((s) => ({ ...s, items: s.items.filter((i) => !perms.ready || perms.can(i.module)) }))
+    .filter((s) => s.items.length > 0);
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
@@ -100,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b p-4"><BrandLogo /></div>
         <nav className="flex-1 space-y-5 overflow-y-auto p-3">
-          {NAV.map((section) => (
+          {visibleNav.map((section) => (
             <div key={section.label}>
               <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {section.label}

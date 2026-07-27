@@ -262,6 +262,65 @@ export type Database = {
           },
         ]
       }
+      employees: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string
+          hired_at: string
+          id: string
+          is_active: boolean
+          notes: string | null
+          phone: string | null
+          position: string | null
+          role: Database["public"]["Enums"]["app_role"]
+          salary: number
+          shop_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name: string
+          hired_at?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          phone?: string | null
+          position?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          salary?: number
+          shop_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          hired_at?: string
+          id?: string
+          is_active?: boolean
+          notes?: string | null
+          phone?: string | null
+          position?: string | null
+          role?: Database["public"]["Enums"]["app_role"]
+          salary?: number
+          shop_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       expenses: {
         Row: {
           amount: number
@@ -788,6 +847,38 @@ export type Database = {
           },
         ]
       }
+      role_modules: {
+        Row: {
+          created_at: string
+          id: string
+          module: string
+          role: Database["public"]["Enums"]["app_role"]
+          shop_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          module: string
+          role: Database["public"]["Enums"]["app_role"]
+          shop_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          module?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          shop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "role_modules_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sale_items: {
         Row: {
           created_at: string
@@ -1212,6 +1303,7 @@ export type Database = {
         Returns: boolean
       }
       is_shop_manager: { Args: never; Returns: boolean }
+      my_modules: { Args: never; Returns: string[] }
       receive_purchase_order: { Args: { _po_id: string }; Returns: undefined }
       record_customer_payment: {
         Args: {
@@ -1232,6 +1324,14 @@ export type Database = {
         Returns: string
       }
       seed_default_accounts: { Args: { _shop: string }; Returns: undefined }
+      seed_default_role_modules: { Args: { _shop: string }; Returns: undefined }
+      set_user_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role:
