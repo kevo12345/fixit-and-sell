@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Boxes, Download, PackagePlus, Search } from "lucide-react";
 import { toCsv } from "@/lib/export";
 import { toast } from "sonner";
+import { LowStockAlerts, type LowStockProduct } from "@/components/erp/low-stock-alerts";
 
 export const Route = createFileRoute("/_authenticated/stock-movements")({
   head: () => ({ meta: [{ title: "Stock Movements — Stockwise ERP" }, { name: "description", content: "Full history of every stock change." }] }),
@@ -178,6 +179,17 @@ function Movements() {
             </div>
           }
         />
+
+        <LowStockAlerts onRestock={(p: LowStockProduct) => {
+          setForm({
+            product_id: p.id,
+            supplier_id: p.supplier_id ?? "",
+            quantity: p.reorder_qty > 0 ? p.reorder_qty : Math.max(p.min_stock - p.stock, 1),
+            unit_cost: p.cost || 0,
+            notes: `Reorder — ${p.name}`,
+          });
+          setOpen(true);
+        }} />
 
         <div className="relative max-w-sm">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
