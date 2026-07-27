@@ -1,27 +1,137 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/erp/page-header";
 import { Button } from "@/components/ui/button";
-import { Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Users, Plus, Search, Download } from "lucide-react";
+import { toast } from "sonner";
+import { toCsv } from "@/lib/export";
 
 export const Route = createFileRoute("/_authenticated/customers")({
-  head: () => ({
-    meta: [
-      { title: "Customers — Stockwise POS" },
-      { name: "description", content: "Manage your customer directory." },
-    ],
-  }),
-  component: () => (
+  head: () => ({ meta: [{ title: "Customers — Stockwise ERP" }, { name: "description", content: "Customer directory with credit limits and balances." }] }),
+  component: Customers,
+});
+
+type Customer = { id: string; name: string; phone: string | null; email: string | null; address: string | null; credit_limit: number; balance: number; is_active: boolean };
+
+function Customers() {
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", credit_limit: 0, notes: "" });
+
+  const { data: rows = [], isLoading } = useQuery({
+    queryKey: ["customers"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("customers").select("*").order("name");
+      if (error) throw error;
+      return data as Customer[];
+    },
+  });
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (!form.name.trim()) throw new Error("Name is required");
+      const { data: u } = await supabase.auth.getUser();
+      const { data: prof } = await supabase.from("profiles").select("shop_id").eq("id", u.user!.id).maybeSingle();
+      const { error } = await supabase.from("customers").insert({ ...form, shop_id: prof!.shop_id! });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Customer added");
+      setOpen(false); setForm({ name: "", phone: "", email: "", address: "", credit_limit: 0, notes: "" });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
+  });
+
+  const filtered = rows.filter((r) => !search || `${r.name} ${r.phone ?? ""} ${r.email ?? ""}`.toLowerCase().includes(search.toLowerCase()));
+  const totalOutstanding = rows.reduce((s, r) => s + Number(r.balance), 0);
+
+  return (
     <AppShell>
-      <div className="mx-auto max-w-2xl p-12 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-foreground">
-          <Users className="h-6 w-6" />
+      <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+        <PageHeader
+          title="Customers"
+          description={`${rows.length} customer${rows.length === 1 ? "" : "s"} • Ksh ${totalOutstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })} outstanding`}
+          actions={
+            <>
+              <Button variant="outline" onClick={() => toCsv(rows as unknown as Record<string, unknown>[], "customers.csv")}>
+                <Download className="mr-1.5 h-4 w-4" /> Export
+              </Button>
+              <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild><Button><Plus className="mr-1.5 h-4 w-4" /> New Customer</Button></DialogTrigger>
+                <DialogContent>
+                  <DialogHeader><DialogTitle>New Customer</DialogTitle></DialogHeader>
+                  <div className="space-y-3">
+                    <div><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
+                      <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
+                    </div>
+                    <div><Label>Address</Label><Textarea rows={2} value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></div>
+                    <div><Label>Credit limit (Ksh)</Label><Input type="number" min={0} step="0.01" value={form.credit_limit} onChange={(e) => setForm({ ...form, credit_limit: Number(e.target.value) })} /></div>
+                    <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                    <Button disabled={save.isPending} onClick={() => save.mutate()}>Save</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </>
+          }
+        />
+
+        <div className="relative max-w-sm">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customers…" className="pl-9" />
         </div>
-        <h1 className="text-2xl font-semibold">Customers</h1>
-        <p className="mt-2 text-muted-foreground">
-          A dedicated customer directory is coming. For now, add a customer name at checkout in the POS.
-        </p>
-        <Button className="mt-6" asChild><Link to="/pos">Go to POS</Link></Button>
+
+        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full text-sm">
+            <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-4 py-3">Name</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3 text-right">Credit limit</th><th className="px-4 py-3 text-right">Balance</th><th className="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {isLoading ? (
+                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
+              ) : filtered.length === 0 ? (
+                <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">
+                  <Users className="mx-auto mb-2 h-8 w-8 opacity-40" />No customers yet.
+                </td></tr>
+              ) : filtered.map((c) => {
+                const over = Number(c.balance) > Number(c.credit_limit) && Number(c.credit_limit) > 0;
+                return (
+                  <tr key={c.id} className="hover:bg-muted/40">
+                    <td className="px-4 py-3 font-medium">{c.name}</td>
+                    <td className="px-4 py-3">{c.phone ?? "—"}</td>
+                    <td className="px-4 py-3">{c.email ?? "—"}</td>
+                    <td className="px-4 py-3 text-right">Ksh {Number(c.credit_limit).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className={`px-4 py-3 text-right font-semibold ${over ? "text-destructive" : ""}`}>
+                      Ksh {Number(c.balance).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-4 py-3">
+                      {over ? <Badge variant="destructive">Over limit</Badge> :
+                        <Badge variant={c.is_active ? "outline" : "secondary"}>{c.is_active ? "Active" : "Inactive"}</Badge>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </AppShell>
-  ),
-});
+  );
+}
