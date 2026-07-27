@@ -143,7 +143,7 @@ export function downloadInvoicePdf(r: ReceiptData) {
 
   // Table header
   y += 10;
-  doc.setFillColor(240);
+  doc.setFillColor(240, 240, 240);
   doc.rect(30, y, W - 60, 18, "F");
   doc.setFont("helvetica", "bold");
   doc.text("Item", 34, y + 12);
