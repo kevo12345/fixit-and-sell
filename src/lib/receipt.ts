@@ -27,6 +27,8 @@ export type ReceiptData = {
   total: number;
   status?: "synced" | "queued";
   currency?: string;
+  /** Optional shop logo as a data URL (base64) so it renders offline & in print windows. */
+  logo_data_url?: string | null;
 };
 
 const fmt = (n: number, c = "Ksh") =>
@@ -64,6 +66,7 @@ export function printReceipt(r: ReceiptData) {
   @media print { @page { margin: 6mm; } body{padding:0} .noprint{display:none} }
 </style></head>
 <body>
+  ${r.logo_data_url ? `<div class="center"><img src="${r.logo_data_url}" alt="logo" style="max-height:70px;max-width:70%;object-fit:contain;margin-bottom:6px"/></div>` : ""}
   <h1>${escapeHtml(r.shop_name)}</h1>
   ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
   ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
@@ -123,6 +126,17 @@ export function downloadInvoicePdf(r: ReceiptData) {
   const doc = new jsPDF({ unit: "pt", format: "a5" });
   const W = doc.internal.pageSize.getWidth();
   let y = 40;
+
+  if (r.logo_data_url) {
+    try {
+      const fmtGuess = /^data:image\/(png|jpe?g|webp)/i.exec(r.logo_data_url)?.[1]?.toUpperCase() || "PNG";
+      const imgFmt = fmtGuess === "JPG" ? "JPEG" : fmtGuess;
+      const h = 50;
+      const w = 80;
+      doc.addImage(r.logo_data_url, imgFmt, (W - w) / 2, y - 10, w, h, undefined, "FAST");
+      y += h - 4;
+    } catch { /* ignore malformed data url */ }
+  }
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);

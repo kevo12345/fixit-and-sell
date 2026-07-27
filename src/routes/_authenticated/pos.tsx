@@ -21,7 +21,7 @@ import {
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
-import { loadReceiptSettings } from "@/lib/receipt-settings";
+import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -83,9 +83,11 @@ function POS() {
       if (!u.user) return;
       const { data: p } = await supabase
         .from("profiles")
-        .select("full_name, shops:shop_id(name)")
+        .select("full_name, shop_id, shops:shop_id(name)")
         .eq("id", u.user.id)
         .maybeSingle();
+      const sid = (p as { shop_id?: string | null } | null)?.shop_id ?? null;
+      if (sid) { try { await fetchReceiptSettings(sid); } catch { /* ignore */ } }
       const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
       const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
       if (sn) {

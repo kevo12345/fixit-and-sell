@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +9,7 @@ import { Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
-import { loadReceiptSettings } from "@/lib/receipt-settings";
+import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/sales")({
   head: () => ({
@@ -24,6 +24,15 @@ export const Route = createFileRoute("/_authenticated/sales")({
 function Sales() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase.from("profiles").select("shop_id").eq("id", u.user.id).maybeSingle();
+      if (p?.shop_id) { try { await fetchReceiptSettings(p.shop_id); } catch { /* ignore */ } }
+    })();
+  }, []);
 
   const { data: sales = [], isLoading } = useQuery({
     queryKey: ["sales-all"],
