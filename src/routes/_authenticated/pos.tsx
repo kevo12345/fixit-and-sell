@@ -119,6 +119,22 @@ function POS() {
     },
   });
 
+  const customersQuery = useQuery({
+    queryKey: ["pos-customers"],
+    enabled: online,
+    queryFn: async (): Promise<CustomerLite[]> => {
+      const { data, error } = await supabase
+        .from("customers")
+        .select("id, name, phone, credit_limit, balance")
+        .eq("is_active", true)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []).map((c) => ({ ...c, credit_limit: Number(c.credit_limit), balance: Number(c.balance) }));
+    },
+  });
+  const customers = customersQuery.data ?? [];
+  const selectedCustomer = customerId ? customers.find((c) => c.id === customerId) ?? null : null;
+
   // Persist fresh catalog for offline use
   useEffect(() => {
     if (prodQuery.data && catQuery.data) {
