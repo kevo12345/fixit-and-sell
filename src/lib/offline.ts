@@ -21,7 +21,7 @@ export type QueuedSale = {
   payment_method: "cash" | "card" | "mpesa" | "credit";
   customer_name: string;
   customer_id?: string | null;
-  items: { product_id: string; quantity: number }[];
+  items: { product_id: string; quantity: number; unit_price?: number }[];
   total: number;
 };
 
