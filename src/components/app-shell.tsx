@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
-  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale,
+  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
@@ -26,6 +26,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     { to: "/products", label: "Products", icon: Package },
     { to: "/stock-movements", label: "Stock Movements", icon: Boxes },
     { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal },
+    { to: "/stock-report", label: "Stock Report", icon: FileBarChart },
   ]},
   { label: "Purchasing", items: [
     { to: "/suppliers", label: "Suppliers", icon: Truck },

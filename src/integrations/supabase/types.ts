@@ -528,6 +528,7 @@ export type Database = {
       }
       products: {
         Row: {
+          allow_price_edit: boolean
           barcode: string | null
           brand: string | null
           category_id: string | null
@@ -537,6 +538,7 @@ export type Database = {
           id: string
           image_url: string | null
           is_active: boolean
+          max_discount_percent: number
           min_stock: number
           name: string
           price: number
@@ -549,6 +551,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
           category_id?: string | null
@@ -558,6 +561,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          max_discount_percent?: number
           min_stock?: number
           name: string
           price?: number
@@ -570,6 +574,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
           category_id?: string | null
@@ -579,6 +584,7 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          max_discount_percent?: number
           min_stock?: number
           name?: string
           price?: number

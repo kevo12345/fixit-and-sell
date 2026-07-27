@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedSuppliersRouteImport } from './routes/_authenticated/suppliers'
+import { Route as AuthenticatedStockReportRouteImport } from './routes/_authenticated/stock-report'
 import { Route as AuthenticatedStockMovementsRouteImport } from './routes/_authenticated/stock-movements'
 import { Route as AuthenticatedStockAdjustmentsRouteImport } from './routes/_authenticated/stock-adjustments'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -50,6 +51,12 @@ const AuthenticatedSuppliersRoute = AuthenticatedSuppliersRouteImport.update({
   path: '/suppliers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStockReportRoute =
+  AuthenticatedStockReportRouteImport.update({
+    id: '/stock-report',
+    path: '/stock-report',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedStockMovementsRoute =
   AuthenticatedStockMovementsRouteImport.update({
     id: '/stock-movements',
@@ -161,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/stock-adjustments': typeof AuthenticatedStockAdjustmentsRoute
   '/stock-movements': typeof AuthenticatedStockMovementsRoute
+  '/stock-report': typeof AuthenticatedStockReportRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
 }
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/stock-adjustments': typeof AuthenticatedStockAdjustmentsRoute
   '/stock-movements': typeof AuthenticatedStockMovementsRoute
+  '/stock-report': typeof AuthenticatedStockReportRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
 }
@@ -207,6 +216,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/stock-adjustments': typeof AuthenticatedStockAdjustmentsRoute
   '/_authenticated/stock-movements': typeof AuthenticatedStockMovementsRoute
+  '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/_authenticated/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
 }
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/stock-adjustments'
     | '/stock-movements'
+    | '/stock-report'
     | '/suppliers'
     | '/purchase-orders/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/stock-adjustments'
     | '/stock-movements'
+    | '/stock-report'
     | '/suppliers'
     | '/purchase-orders/$id'
   id:
@@ -276,6 +288,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/stock-adjustments'
     | '/_authenticated/stock-movements'
+    | '/_authenticated/stock-report'
     | '/_authenticated/suppliers'
     | '/_authenticated/purchase-orders/$id'
   fileRoutesById: FileRoutesById
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/suppliers'
       fullPath: '/suppliers'
       preLoaderRoute: typeof AuthenticatedSuppliersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/stock-report': {
+      id: '/_authenticated/stock-report'
+      path: '/stock-report'
+      fullPath: '/stock-report'
+      preLoaderRoute: typeof AuthenticatedStockReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/stock-movements': {
@@ -469,6 +489,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStockAdjustmentsRoute: typeof AuthenticatedStockAdjustmentsRoute
   AuthenticatedStockMovementsRoute: typeof AuthenticatedStockMovementsRoute
+  AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
 }
 
@@ -490,6 +511,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStockAdjustmentsRoute: AuthenticatedStockAdjustmentsRoute,
   AuthenticatedStockMovementsRoute: AuthenticatedStockMovementsRoute,
+  AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
 }
 

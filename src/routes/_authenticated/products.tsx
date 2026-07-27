@@ -50,6 +50,8 @@ type Product = {
   category_id: string | null;
   category?: { name: string } | null;
   is_active: boolean;
+  allow_price_edit: boolean;
+  max_discount_percent: number;
 };
 
 const emptyForm = {
@@ -67,6 +69,8 @@ const emptyForm = {
   unit: "pcs",
   category_id: "",
   is_active: true,
+  allow_price_edit: false,
+  max_discount_percent: "0",
 };
 
 function Products() {
@@ -86,7 +90,7 @@ function Products() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, category:categories(name)")
+        .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, category:categories(name)")
         .order("name");
       if (error) throw error;
       return data as Product[];
@@ -137,6 +141,8 @@ function Products() {
       unit: p.unit,
       category_id: p.category_id ?? "",
       is_active: p.is_active,
+      allow_price_edit: !!p.allow_price_edit,
+      max_discount_percent: String(p.max_discount_percent ?? 0),
     });
     setOpen(true);
   };
@@ -161,6 +167,8 @@ function Products() {
       unit: form.unit || "pcs",
       category_id: form.category_id || null,
       is_active: form.is_active,
+      allow_price_edit: form.allow_price_edit,
+      max_discount_percent: Math.max(0, Math.min(100, Number(form.max_discount_percent) || 0)),
     };
     const res = form.id
       ? await supabase.from("products").update(payload).eq("id", form.id)
@@ -425,6 +433,22 @@ function Products() {
             <div>
               <Label>Tax rate (%)</Label>
               <Input type="number" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
+            </div>
+            <div>
+              <Label>Max discount % at POS</Label>
+              <Input type="number" min={0} max={100} value={form.max_discount_percent} onChange={(e) => setForm({ ...form, max_discount_percent: e.target.value })} />
+            </div>
+            <div className="col-span-2 flex items-center gap-2 rounded-md border p-3">
+              <input
+                id="allow_price_edit"
+                type="checkbox"
+                className="h-4 w-4"
+                checked={form.allow_price_edit}
+                onChange={(e) => setForm({ ...form, allow_price_edit: e.target.checked })}
+              />
+              <Label htmlFor="allow_price_edit" className="cursor-pointer">
+                Allow cashier to edit price at POS
+              </Label>
             </div>
           </div>
           <DialogFooter>

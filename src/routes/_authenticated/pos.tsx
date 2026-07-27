@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/pos")({
   component: POS,
 });
 
-type CartItem = { product_id: string; name: string; unit_price: number; quantity: number; unit: string; stock: number };
+type CartItem = { product_id: string; name: string; unit_price: number; base_price: number; quantity: number; unit: string; stock: number; allow_price_edit: boolean; max_discount_percent: number };
 type Payment = "cash" | "card" | "mpesa" | "credit";
 type CustomerLite = { id: string; name: string; phone: string | null; credit_limit: number; balance: number };
 
@@ -115,7 +115,7 @@ function POS() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, sku, barcode, price, stock, unit, category_id")
+        .select("id, name, sku, barcode, price, stock, unit, category_id, allow_price_edit, max_discount_percent")
         .eq("is_active", true)
         .order("name");
       if (error) throw error;
@@ -145,6 +145,8 @@ function POS() {
       const products: CachedProduct[] = prodQuery.data.map((p) => ({
         id: p.id, name: p.name, sku: p.sku, barcode: p.barcode, price: Number(p.price),
         stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
+        allow_price_edit: !!p.allow_price_edit,
+        max_discount_percent: Number(p.max_discount_percent ?? 0),
       }));
       const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
       void cacheCatalog(products, categories);
@@ -195,11 +197,25 @@ function POS() {
         return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: c.quantity + 1 } : c));
       }
       if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
-      return [...prev, { product_id: p.id, name: p.name, unit_price: Number(p.price), quantity: 1, unit: p.unit, stock: Number(p.stock) }];
+      return [...prev, {
+        product_id: p.id, name: p.name,
+        unit_price: Number(p.price), base_price: Number(p.price),
+        quantity: 1, unit: p.unit, stock: Number(p.stock),
+        allow_price_edit: !!p.allow_price_edit,
+        max_discount_percent: Number(p.max_discount_percent ?? 0),
+      }];
     });
   };
   const setQty = (id: string, q: number) =>
     setCart((prev) => prev.map((c) => (c.product_id === id ? { ...c, quantity: Math.max(0, Math.min(q, c.stock)) } : c)).filter((c) => c.quantity > 0));
+  const setUnitPrice = (id: string, newPrice: number) =>
+    setCart((prev) => prev.map((c) => {
+      if (c.product_id !== id) return c;
+      const minAllowed = c.max_discount_percent > 0 ? c.base_price * (1 - c.max_discount_percent / 100) : 0;
+      const floor = c.allow_price_edit ? 0 : minAllowed;
+      const capped = Math.max(floor, Math.min(newPrice, c.base_price));
+      return { ...c, unit_price: capped };
+    }));
   const remove = (id: string) => setCart((prev) => prev.filter((c) => c.product_id !== id));
   const clear = () => setCart([]);
 
@@ -217,7 +233,7 @@ function POS() {
       }
     }
     setBusy(true);
-    const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
+    const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity, unit_price: c.unit_price }));
     const receiptItems = cart.map((c) => ({
       name: c.name,
       quantity: c.quantity,
@@ -462,32 +478,62 @@ function POS() {
               </div>
             ) : (
               <div className="divide-y">
-                {cart.map((c) => (
-                  <div key={c.product_id} className="flex items-center gap-3 p-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted">
-                      <Package className="h-4 w-4 text-muted-foreground" />
+                {cart.map((c) => {
+                  const canEditPrice = c.allow_price_edit || c.max_discount_percent > 0;
+                  const minPrice = c.allow_price_edit ? 0 : c.base_price * (1 - c.max_discount_percent / 100);
+                  const discountPct = c.base_price > 0 ? Math.round((1 - c.unit_price / c.base_price) * 1000) / 10 : 0;
+                  return (
+                    <div key={c.product_id} className="flex flex-col gap-2 p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-muted">
+                          <Package className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="line-clamp-1 text-sm font-medium">{c.name}</div>
+                          <div className="text-xs text-muted-foreground">
+                            Ksh {c.unit_price.toLocaleString()} / {c.unit}
+                            {c.unit_price < c.base_price && (
+                              <span className="ml-1 text-green-700">(-{discountPct}%)</span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - 1)}>
+                            <Minus className="h-3 w-3" />
+                          </Button>
+                          <span className="w-8 text-center text-sm font-medium">{c.quantity}</span>
+                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity + 1)}>
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <div className="w-20 text-right text-sm font-semibold">
+                          Ksh {(c.quantity * c.unit_price).toLocaleString()}
+                        </div>
+                        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={() => remove(c.product_id)}>
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                      {canEditPrice && (
+                        <div className="ml-13 flex items-center gap-2 pl-13 text-xs text-muted-foreground">
+                          <span>Price:</span>
+                          <Input
+                            type="number"
+                            min={minPrice}
+                            max={c.base_price}
+                            step="0.01"
+                            value={c.unit_price}
+                            onChange={(e) => setUnitPrice(c.product_id, Number(e.target.value))}
+                            className="h-7 w-24 text-xs"
+                          />
+                          <span className="text-[10px]">
+                            (base Ksh {c.base_price.toLocaleString()}
+                            {c.max_discount_percent > 0 && !c.allow_price_edit && ` · max ${c.max_discount_percent}% off`})
+                          </span>
+                        </div>
+                      )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="line-clamp-1 text-sm font-medium">{c.name}</div>
-                      <div className="text-xs text-muted-foreground">Ksh {c.unit_price.toLocaleString()} / {c.unit}</div>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - 1)}>
-                        <Minus className="h-3 w-3" />
-                      </Button>
-                      <span className="w-8 text-center text-sm font-medium">{c.quantity}</span>
-                      <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity + 1)}>
-                        <Plus className="h-3 w-3" />
-                      </Button>
-                    </div>
-                    <div className="w-20 text-right text-sm font-semibold">
-                      Ksh {(c.quantity * c.unit_price).toLocaleString()}
-                    </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={() => remove(c.product_id)}>
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

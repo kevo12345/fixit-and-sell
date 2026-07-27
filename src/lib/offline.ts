@@ -10,6 +10,8 @@ export type CachedProduct = {
   stock: number;
   unit: string;
   category_id: string | null;
+  allow_price_edit?: boolean;
+  max_discount_percent?: number;
 };
 export type CachedCategory = { id: string; name: string };
 
@@ -19,7 +21,7 @@ export type QueuedSale = {
   payment_method: "cash" | "card" | "mpesa" | "credit";
   customer_name: string;
   customer_id?: string | null;
-  items: { product_id: string; quantity: number }[];
+  items: { product_id: string; quantity: number; unit_price?: number }[];
   total: number;
 };
 
