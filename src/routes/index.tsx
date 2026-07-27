@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store } from "lucide-react";
+import {
+  ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store,
+  Boxes, Truck, Users, Wallet, Receipt, ScanLine, Building2, UserCog,
+  Utensils, Pill, ShoppingBasket, Wrench, Warehouse, Briefcase, CheckCircle2,
+} from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
