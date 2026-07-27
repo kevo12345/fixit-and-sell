@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
-  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet, AlertTriangle,
+  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet, AlertTriangle, ScanLine,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLowStockProducts } from "@/components/erp/low-stock-alerts";
@@ -55,6 +55,7 @@ function POS() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [shopName, setShopName] = useState<string>("Your Shop");
   const [cashierName, setCashierName] = useState<string>("");
+  const [scanEnabled, setScanEnabled] = useState<boolean>(() => loadReceiptSettings().barcode_scan_enabled);
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
@@ -87,7 +88,7 @@ function POS() {
         .eq("id", u.user.id)
         .maybeSingle();
       const sid = (p as { shop_id?: string | null } | null)?.shop_id ?? null;
-      if (sid) { try { await fetchReceiptSettings(sid); } catch { /* ignore */ } }
+      if (sid) { try { const cfg = await fetchReceiptSettings(sid); setScanEnabled(!!cfg.barcode_scan_enabled); } catch { /* ignore */ } }
       const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
       const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
       if (sn) {
@@ -180,6 +181,39 @@ function POS() {
     for (const p of products) if (p.category_id) m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1);
     return m;
   }, [products]);
+
+  // Barcode scanner: capture rapid keystrokes ending with Enter (typical HID scanner behavior)
+  useEffect(() => {
+    if (!scanEnabled) return;
+    let buffer = "";
+    let lastAt = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const tag = t?.tagName;
+      if (t && (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t.isContentEditable)) return;
+      const now = Date.now();
+      if (now - lastAt > 300) buffer = "";
+      lastAt = now;
+      if (e.key === "Enter") {
+        const code = buffer.trim();
+        buffer = "";
+        if (code.length < 3) return;
+        const p = products.find(
+          (x) => (x.barcode && x.barcode === code) || (x.sku && x.sku === code),
+        );
+        if (!p) { toast.error(`No product for "${code}"`); return; }
+        addToCart(p);
+        toast.success(`Scanned: ${p.name}`);
+        e.preventDefault();
+        return;
+      }
+      if (e.key.length === 1) buffer += e.key;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scanEnabled, products]);
+
 
   const visible = useMemo(() => {
     return products.filter((p) => {
@@ -332,6 +366,11 @@ function POS() {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
+            {scanEnabled && (
+              <Badge variant="outline" className="hidden gap-1 border-primary/40 text-primary sm:inline-flex" title="Barcode scanner active — scan any product">
+                <ScanLine className="h-3 w-3" /> Scanner
+              </Badge>
+            )}
             {lowStock.length > 0 && (
               <Popover>
                 <PopoverTrigger asChild>

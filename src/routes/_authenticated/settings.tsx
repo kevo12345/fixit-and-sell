@@ -174,6 +174,21 @@ function Settings() {
                 <Switch checked={receiptCfg.show_tax} onCheckedChange={(v) => setCfg({ show_tax: v })} />
               </div>
 
+              {isOwner && (
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div>
+                    <Label className="text-sm">Enable barcode scanner on POS</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Admins only. When on, scanning a product barcode (or SKU) auto-adds it to the cart.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={!!receiptCfg.barcode_scan_enabled}
+                    onCheckedChange={(v) => setCfg({ barcode_scan_enabled: v })}
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label>Shop phone</Label>
                 <Input value={receiptCfg.shop_phone} onChange={(e) => setCfg({ shop_phone: e.target.value })} placeholder="e.g. 0114605572" />

@@ -11,6 +11,8 @@ export type ReceiptSettings = {
   logo_path?: string | null;
   /** Data URL (base64) cached locally so receipts render offline & in print windows */
   logo_data_url?: string | null;
+  /** Admin-controlled: enable barcode scanner input on the POS */
+  barcode_scan_enabled: boolean;
 };
 
 export const defaultReceiptSettings: ReceiptSettings = {
@@ -22,6 +24,7 @@ export const defaultReceiptSettings: ReceiptSettings = {
   pending_order_title: "Pending Order",
   logo_path: null,
   logo_data_url: null,
+  barcode_scan_enabled: false,
 };
 
 const key = (shopId?: string | null) => `stockwise.receipt.${shopId ?? "default"}`;
@@ -67,11 +70,12 @@ async function resolveLogoDataUrl(logoPath?: string | null): Promise<string | nu
 export async function fetchReceiptSettings(shopId: string): Promise<ReceiptSettings> {
   const { data } = await supabase
     .from("shop_settings")
-    .select("shop_phone,shop_address,header_note,footer_note,show_tax,pending_order_title,logo_url")
+    .select("shop_phone,shop_address,header_note,footer_note,show_tax,pending_order_title,logo_url,extra")
     .eq("shop_id", shopId)
     .maybeSingle();
 
   const cached = loadReceiptSettings(shopId);
+  const extra = (data?.extra ?? {}) as { barcode_scan_enabled?: boolean };
   const merged: ReceiptSettings = {
     ...defaultReceiptSettings,
     ...cached,
@@ -84,6 +88,7 @@ export async function fetchReceiptSettings(shopId: string): Promise<ReceiptSetti
           show_tax: data.show_tax ?? true,
           pending_order_title: data.pending_order_title ?? defaultReceiptSettings.pending_order_title,
           logo_path: data.logo_url ?? null,
+          barcode_scan_enabled: !!extra.barcode_scan_enabled,
         }
       : {}),
   };
@@ -119,6 +124,7 @@ export async function saveReceiptSettings(
       show_tax: next.show_tax,
       pending_order_title: next.pending_order_title,
       logo_url: next.logo_path ?? null,
+      extra: { barcode_scan_enabled: !!next.barcode_scan_enabled },
     },
     { onConflict: "shop_id" },
   );
