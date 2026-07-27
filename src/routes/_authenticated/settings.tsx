@@ -4,12 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { clearQueue, getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { useOnline } from "@/hooks/use-online";
-import { CloudUpload, Trash2 } from "lucide-react";
+import { CloudUpload, Trash2, Printer, Receipt as ReceiptIcon } from "lucide-react";
+import { loadReceiptSettings, saveReceiptSettings, type ReceiptSettings } from "@/lib/receipt-settings";
+import { printReceipt } from "@/lib/receipt";
 
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
