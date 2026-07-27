@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
@@ -259,8 +259,11 @@ function POS() {
   const subtotal = cart.reduce((s, c) => s + c.quantity * c.unit_price, 0);
   const total = subtotal;
 
+  const submittingRef = useRef(false);
   const checkout = async () => {
     if (cart.length === 0) return;
+    if (submittingRef.current || busy) return; // prevent duplicate sale from double-click
+    submittingRef.current = true;
     if (payment === "credit") {
       if (!online) { toast.error("Credit sales require an internet connection"); return; }
       if (!customerId || !selectedCustomer) { toast.error("Select a customer for credit sales"); return; }
@@ -336,6 +339,7 @@ function POS() {
       toast.error(e instanceof Error ? e.message : "Checkout failed");
     } finally {
       setBusy(false);
+      submittingRef.current = false;
     }
   };
 
