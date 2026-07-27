@@ -16,8 +16,9 @@ export type CachedCategory = { id: string; name: string };
 export type QueuedSale = {
   local_id: string;
   created_at: number;
-  payment_method: "cash" | "card" | "mpesa";
+  payment_method: "cash" | "card" | "mpesa" | "credit";
   customer_name: string;
+  customer_id?: string | null;
   items: { product_id: string; quantity: number }[];
   total: number;
 };

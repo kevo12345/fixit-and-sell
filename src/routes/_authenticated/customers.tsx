@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Plus, Search, Download } from "lucide-react";
+import { Users, Plus, Search, Download, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { toCsv } from "@/lib/export";
 
@@ -26,6 +26,9 @@ function Customers() {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", credit_limit: 0, notes: "" });
+  const [payOpen, setPayOpen] = useState(false);
+  const [payTarget, setPayTarget] = useState<Customer | null>(null);
+  const [payForm, setPayForm] = useState({ amount: 0, method: "cash", note: "" });
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customers"],
@@ -51,6 +54,32 @@ function Customers() {
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
+
+  const recordPayment = useMutation({
+    mutationFn: async () => {
+      if (!payTarget) throw new Error("No customer");
+      if (!payForm.amount || payForm.amount <= 0) throw new Error("Enter an amount");
+      const { error } = await supabase.rpc("record_customer_payment", {
+        _customer_id: payTarget.id,
+        _amount: payForm.amount,
+        _method: payForm.method,
+        _note: payForm.note || null,
+      } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Payment recorded");
+      setPayOpen(false); setPayTarget(null); setPayForm({ amount: 0, method: "cash", note: "" });
+      qc.invalidateQueries({ queryKey: ["customers"] });
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
+  });
+
+  const openPayment = (c: Customer) => {
+    setPayTarget(c);
+    setPayForm({ amount: Number(c.balance) || 0, method: "cash", note: "" });
+    setPayOpen(true);
+  };
 
   const filtered = rows.filter((r) => !search || `${r.name} ${r.phone ?? ""} ${r.email ?? ""}`.toLowerCase().includes(search.toLowerCase()));
   const totalOutstanding = rows.reduce((s, r) => s + Number(r.balance), 0);
@@ -101,17 +130,19 @@ function Customers() {
               <tr>
                 <th className="px-4 py-3">Name</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3 text-right">Credit limit</th><th className="px-4 py-3 text-right">Balance</th><th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3"></th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {isLoading ? (
-                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
+                <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
               ) : filtered.length === 0 ? (
-                <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">
+                <tr><td colSpan={7} className="p-10 text-center text-muted-foreground">
                   <Users className="mx-auto mb-2 h-8 w-8 opacity-40" />No customers yet.
                 </td></tr>
               ) : filtered.map((c) => {
                 const over = Number(c.balance) > Number(c.credit_limit) && Number(c.credit_limit) > 0;
+                const hasBalance = Number(c.balance) > 0;
                 return (
                   <tr key={c.id} className="hover:bg-muted/40">
                     <td className="px-4 py-3 font-medium">{c.name}</td>
@@ -125,12 +156,54 @@ function Customers() {
                       {over ? <Badge variant="destructive">Over limit</Badge> :
                         <Badge variant={c.is_active ? "outline" : "secondary"}>{c.is_active ? "Active" : "Inactive"}</Badge>}
                     </td>
+                    <td className="px-4 py-3 text-right">
+                      <Button size="sm" variant="outline" disabled={!hasBalance} onClick={() => openPayment(c)}>
+                        <Wallet className="mr-1.5 h-3.5 w-3.5" /> Payment
+                      </Button>
+                    </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+
+        <Dialog open={payOpen} onOpenChange={(v) => { setPayOpen(v); if (!v) setPayTarget(null); }}>
+          <DialogContent>
+            <DialogHeader><DialogTitle>Record payment{payTarget ? ` — ${payTarget.name}` : ""}</DialogTitle></DialogHeader>
+            {payTarget && (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Outstanding balance: <span className="font-semibold text-foreground">Ksh {Number(payTarget.balance).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                </p>
+                <div>
+                  <Label>Amount (Ksh) *</Label>
+                  <Input type="number" min={0} step="0.01" value={payForm.amount}
+                    onChange={(e) => setPayForm({ ...payForm, amount: Number(e.target.value) })} />
+                </div>
+                <div>
+                  <Label>Method</Label>
+                  <select value={payForm.method}
+                    onChange={(e) => setPayForm({ ...payForm, method: e.target.value })}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="mpesa">M-Pesa</option>
+                    <option value="bank">Bank transfer</option>
+                  </select>
+                </div>
+                <div>
+                  <Label>Note</Label>
+                  <Textarea rows={2} value={payForm.note} onChange={(e) => setPayForm({ ...payForm, note: e.target.value })} />
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setPayOpen(false)}>Cancel</Button>
+              <Button disabled={recordPayment.isPending} onClick={() => recordPayment.mutate()}>Record payment</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </AppShell>
   );

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
-  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi,
+  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
@@ -31,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/pos")({
 });
 
 type CartItem = { product_id: string; name: string; unit_price: number; quantity: number; unit: string; stock: number };
-type Payment = "cash" | "card" | "mpesa";
+type Payment = "cash" | "card" | "mpesa" | "credit";
+type CustomerLite = { id: string; name: string; phone: string | null; credit_limit: number; balance: number };
 
 function POS() {
   const online = useOnline();
@@ -41,6 +42,7 @@ function POS() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [payment, setPayment] = useState<Payment>("cash");
   const [customer, setCustomer] = useState("");
+  const [customerId, setCustomerId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
@@ -117,6 +119,22 @@ function POS() {
     },
   });
 
+  const customersQuery = useQuery({
+    queryKey: ["pos-customers"],
+    enabled: online,
+    queryFn: async (): Promise<CustomerLite[]> => {
+      const { data, error } = await supabase
+        .from("customers")
+        .select("id, name, phone, credit_limit, balance")
+        .eq("is_active", true)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []).map((c) => ({ ...c, credit_limit: Number(c.credit_limit), balance: Number(c.balance) }));
+    },
+  });
+  const customers = customersQuery.data ?? [];
+  const selectedCustomer = customerId ? customers.find((c) => c.id === customerId) ?? null : null;
+
   // Persist fresh catalog for offline use
   useEffect(() => {
     if (prodQuery.data && catQuery.data) {
@@ -186,6 +204,14 @@ function POS() {
 
   const checkout = async () => {
     if (cart.length === 0) return;
+    if (payment === "credit") {
+      if (!online) { toast.error("Credit sales require an internet connection"); return; }
+      if (!customerId || !selectedCustomer) { toast.error("Select a customer for credit sales"); return; }
+      if (selectedCustomer.credit_limit > 0 && (selectedCustomer.balance + total) > selectedCustomer.credit_limit) {
+        toast.error(`Credit limit exceeded (available Ksh ${(selectedCustomer.credit_limit - selectedCustomer.balance).toLocaleString()})`);
+        return;
+      }
+    }
     setBusy(true);
     const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
     const receiptItems = cart.map((c) => ({
@@ -198,8 +224,11 @@ function POS() {
     try {
       if (online) {
         const { data, error } = await supabase.rpc("checkout_sale", {
-          _items: items, _payment_method: payment, _customer_name: customer, _tax: 0, _discount: 0,
-        });
+          _items: items, _payment_method: payment,
+          _customer_name: selectedCustomer?.name ?? customer,
+          _tax: 0, _discount: 0,
+          _customer_id: customerId ?? undefined,
+        } as never);
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
         const receiptNumber = row?.receipt_number ?? `RCP-${Date.now()}`;
@@ -210,14 +239,10 @@ function POS() {
           created_at: new Date(),
           shop_name: shopName,
           cashier_name: cashierName || undefined,
-          customer_name: customer || null,
+          customer_name: selectedCustomer?.name ?? customer ?? null,
           payment_method: payment,
           items: receiptItems,
-          subtotal,
-          tax: 0,
-          discount: 0,
-          total,
-          status: "synced",
+          subtotal, tax: 0, discount: 0, total, status: "synced",
         });
       } else {
         const localReceipt = `OFFLINE-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;
@@ -226,8 +251,8 @@ function POS() {
           created_at: Date.now(),
           payment_method: payment,
           customer_name: customer,
-          items,
-          total,
+          customer_id: customerId,
+          items, total,
         });
         await decrementCachedStock(items);
         setOfflineProducts(await getCachedProducts());
@@ -241,15 +266,13 @@ function POS() {
           customer_name: customer || null,
           payment_method: payment,
           items: receiptItems,
-          subtotal,
-          tax: 0,
-          discount: 0,
-          total,
-          status: "queued",
+          subtotal, tax: 0, discount: 0, total, status: "queued",
         });
       }
       setCart([]);
       setCustomer("");
+      setCustomerId(null);
+      if (payment === "credit") setPayment("cash");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Checkout failed");
     } finally {
@@ -429,27 +452,72 @@ function POS() {
           </div>
 
           <div className="border-t bg-muted/30 p-5 space-y-4">
-            <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <UserPlus className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Customer</span>
+              </div>
+              {online && customers.length > 0 ? (
+                <select
+                  value={customerId ?? ""}
+                  onChange={(e) => {
+                    const id = e.target.value || null;
+                    setCustomerId(id);
+                    const c = id ? customers.find((x) => x.id === id) : null;
+                    setCustomer(c?.name ?? "");
+                  }}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">Walk-in / no customer</option>
+                  {customers.map((c) => {
+                    const avail = c.credit_limit > 0 ? c.credit_limit - c.balance : null;
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name}{c.phone ? ` — ${c.phone}` : ""}{avail !== null ? ` (credit avail Ksh ${avail.toLocaleString()})` : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+              )}
+              {selectedCustomer && (
+                <p className="text-xs text-muted-foreground">
+                  Balance: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {selectedCustomer.credit_limit > 0 && (
+                    <> / Limit: Ksh {selectedCustomer.credit_limit.toLocaleString(undefined, { minimumFractionDigits: 2 })}</>
+                  )}
+                </p>
+              )}
+            </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {([
                   { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },
                   { id: "mpesa", label: "M-Pesa", icon: Smartphone },
-                ] as const).map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setPayment(m.id)}
-                    className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
-                      payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
-                    }`}
-                  >
-                    <m.icon className="h-4 w-4" />
-                    {m.label}
-                  </button>
-                ))}
+                  { id: "credit", label: "Credit", icon: Wallet },
+                ] as const).map((m) => {
+                  const disabled = m.id === "credit" && !online;
+                  return (
+                    <button
+                      key={m.id}
+                      disabled={disabled}
+                      onClick={() => setPayment(m.id)}
+                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
+                        payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
+                      } ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                    >
+                      <m.icon className="h-4 w-4" />
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
+              {payment === "credit" && !customerId && (
+                <p className="mt-2 text-xs text-amber-600">Select a customer to charge on credit.</p>
+              )}
             </div>
 
             <div className="space-y-1 text-sm">
@@ -465,7 +533,8 @@ function POS() {
 
             <Button size="lg" className="w-full" disabled={cart.length === 0 || busy} onClick={checkout}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {online ? "Charge" : "Queue offline"} Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {payment === "credit" ? "Charge to account " : online ? "Charge " : "Queue offline "}
+              Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Button>
           </div>
       </aside>
