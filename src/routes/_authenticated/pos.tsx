@@ -21,6 +21,7 @@ import {
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
+import { loadReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
