@@ -15,6 +15,8 @@ import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import { getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
+import { AccessDenied } from "@/components/erp/access-denied";
+
 import { usePermissions } from "@/hooks/use-permissions";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; module: string; highlight?: boolean };
