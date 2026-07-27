@@ -171,6 +171,17 @@ function POS() {
     })();
   }, [online, qc]);
 
+  const products = online && prodQuery.data
+    ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
+    : offlineProducts;
+  const categories = online && catQuery.data ? catQuery.data : offlineCategories;
+
+  const catCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const p of products) if (p.category_id) m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1);
+    return m;
+  }, [products]);
+
   // Barcode scanner: capture rapid keystrokes ending with Enter (typical HID scanner behavior)
   useEffect(() => {
     if (!scanEnabled) return;
@@ -200,18 +211,9 @@ function POS() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scanEnabled, products]);
 
-  const products = online && prodQuery.data
-    ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
-    : offlineProducts;
-  const categories = online && catQuery.data ? catQuery.data : offlineCategories;
-
-  const catCounts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const p of products) if (p.category_id) m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1);
-    return m;
-  }, [products]);
 
   const visible = useMemo(() => {
     return products.filter((p) => {
