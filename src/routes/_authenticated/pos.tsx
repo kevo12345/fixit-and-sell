@@ -366,6 +366,11 @@ function POS() {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
+            {scanEnabled && (
+              <Badge variant="outline" className="hidden gap-1 border-primary/40 text-primary sm:inline-flex" title="Barcode scanner active — scan any product">
+                <ScanLine className="h-3 w-3" /> Scanner
+              </Badge>
+            )}
             {lowStock.length > 0 && (
               <Popover>
                 <PopoverTrigger asChild>
