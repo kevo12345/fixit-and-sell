@@ -25,6 +25,15 @@ function Sales() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
+  useEffect(() => {
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase.from("profiles").select("shop_id").eq("id", u.user.id).maybeSingle();
+      if (p?.shop_id) { try { await fetchReceiptSettings(p.shop_id); } catch { /* ignore */ } }
+    })();
+  }, []);
+
   const { data: sales = [], isLoading } = useQuery({
     queryKey: ["sales-all"],
     queryFn: async () => {
