@@ -59,6 +59,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const online = useOnline();
+  const perms = usePermissions();
+  const visibleNav = NAV.map((s) => ({ ...s, items: s.items.filter((i) => !perms.ready || perms.can(i.module)) }))
+    .filter((s) => s.items.length > 0);
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
