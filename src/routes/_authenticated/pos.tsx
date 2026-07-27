@@ -121,7 +121,7 @@ function POS() {
   useEffect(() => {
     if (prodQuery.data && catQuery.data) {
       const products: CachedProduct[] = prodQuery.data.map((p) => ({
-        id: p.id, name: p.name, sku: p.sku, price: Number(p.price),
+        id: p.id, name: p.name, sku: p.sku, barcode: p.barcode, price: Number(p.price),
         stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
       }));
       const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
