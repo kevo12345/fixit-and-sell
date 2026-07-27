@@ -266,7 +266,15 @@ function Products() {
 
     if (!payload.length) { toast.error("No valid rows"); return; }
     const { error } = await supabase.from("products").insert(payload);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      const msg = error.message || "";
+      if (error.code === "23505" || /duplicate key|unique/i.test(msg)) {
+        toast.error("Import blocked: one or more rows duplicate an existing product name, SKU, or barcode");
+      } else {
+        toast.error(msg);
+      }
+      return;
+    }
     toast.success(`Imported ${payload.length} products`);
     qc.invalidateQueries({ queryKey: ["products-all"] });
     if (fileRef.current) fileRef.current.value = "";
