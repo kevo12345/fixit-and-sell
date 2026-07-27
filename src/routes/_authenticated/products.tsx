@@ -110,7 +110,10 @@ function Products() {
   const filtered = useMemo(() => {
     const s = q.toLowerCase();
     return products.filter((p) => {
-      if (catFilter !== "all" && (p.category_id ?? "") !== catFilter) return false;
+      if (catFilter !== "all") {
+        if (catFilter === "__none") { if (p.category_id) return false; }
+        else if (p.category_id !== catFilter) return false;
+      }
       const match = !s
         || p.name.toLowerCase().includes(s)
         || (p.sku ?? "").toLowerCase().includes(s)
