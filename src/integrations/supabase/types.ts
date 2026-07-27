@@ -303,8 +303,66 @@ export type Database = {
           },
         ]
       }
+      product_variants: {
+        Row: {
+          attributes: Json | null
+          barcode: string | null
+          cost: number | null
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          price: number | null
+          product_id: string
+          shop_id: string
+          sku: string | null
+          stock: number
+          updated_at: string
+        }
+        Insert: {
+          attributes?: Json | null
+          barcode?: string | null
+          cost?: number | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          price?: number | null
+          product_id: string
+          shop_id: string
+          sku?: string | null
+          stock?: number
+          updated_at?: string
+        }
+        Update: {
+          attributes?: Json | null
+          barcode?: string | null
+          cost?: number | null
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          price?: number | null
+          product_id?: string
+          shop_id?: string
+          sku?: string | null
+          stock?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
+          barcode: string | null
+          brand: string | null
           category_id: string | null
           cost: number
           created_at: string
@@ -312,15 +370,20 @@ export type Database = {
           id: string
           image_url: string | null
           is_active: boolean
+          min_stock: number
           name: string
           price: number
+          reorder_qty: number
           shop_id: string
           sku: string | null
           stock: number
+          tax_rate: number
           unit: string
           updated_at: string
         }
         Insert: {
+          barcode?: string | null
+          brand?: string | null
           category_id?: string | null
           cost?: number
           created_at?: string
@@ -328,15 +391,20 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          min_stock?: number
           name: string
           price?: number
+          reorder_qty?: number
           shop_id: string
           sku?: string | null
           stock?: number
+          tax_rate?: number
           unit?: string
           updated_at?: string
         }
         Update: {
+          barcode?: string | null
+          brand?: string | null
           category_id?: string | null
           cost?: number
           created_at?: string
@@ -344,11 +412,14 @@ export type Database = {
           id?: string
           image_url?: string | null
           is_active?: boolean
+          min_stock?: number
           name?: string
           price?: number
+          reorder_qty?: number
           shop_id?: string
           sku?: string | null
           stock?: number
+          tax_rate?: number
           unit?: string
           updated_at?: string
         }

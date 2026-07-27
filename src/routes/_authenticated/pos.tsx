@@ -109,7 +109,7 @@ function POS() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, sku, price, stock, unit, category_id")
+        .select("id, name, sku, barcode, price, stock, unit, category_id")
         .eq("is_active", true)
         .order("name");
       if (error) throw error;
@@ -121,7 +121,7 @@ function POS() {
   useEffect(() => {
     if (prodQuery.data && catQuery.data) {
       const products: CachedProduct[] = prodQuery.data.map((p) => ({
-        id: p.id, name: p.name, sku: p.sku, price: Number(p.price),
+        id: p.id, name: p.name, sku: p.sku, barcode: p.barcode, price: Number(p.price),
         stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
       }));
       const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
@@ -157,7 +157,7 @@ function POS() {
   const visible = useMemo(() => {
     return products.filter((p) => {
       if (selectedCat && p.category_id !== selectedCat) return false;
-      if (search && !`${p.name} ${p.sku ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
+      if (search && !`${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
       return true;
     });
   }, [products, selectedCat, search]);

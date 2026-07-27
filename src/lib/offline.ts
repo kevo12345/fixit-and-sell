@@ -5,6 +5,7 @@ export type CachedProduct = {
   id: string;
   name: string;
   sku: string | null;
+  barcode?: string | null;
   price: number;
   stock: number;
   unit: string;
