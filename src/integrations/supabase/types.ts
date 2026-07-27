@@ -902,6 +902,56 @@ export type Database = {
           },
         ]
       }
+      shop_settings: {
+        Row: {
+          created_at: string
+          extra: Json
+          footer_note: string
+          header_note: string
+          logo_url: string | null
+          pending_order_title: string
+          shop_address: string
+          shop_id: string
+          shop_phone: string
+          show_tax: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          extra?: Json
+          footer_note?: string
+          header_note?: string
+          logo_url?: string | null
+          pending_order_title?: string
+          shop_address?: string
+          shop_id: string
+          shop_phone?: string
+          show_tax?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          extra?: Json
+          footer_note?: string
+          header_note?: string
+          logo_url?: string | null
+          pending_order_title?: string
+          shop_address?: string
+          shop_id?: string
+          shop_phone?: string
+          show_tax?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shop_settings_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shops: {
         Row: {
           created_at: string
