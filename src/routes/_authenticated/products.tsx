@@ -167,6 +167,8 @@ function Products() {
       unit: form.unit || "pcs",
       category_id: form.category_id || null,
       is_active: form.is_active,
+      allow_price_edit: form.allow_price_edit,
+      max_discount_percent: Math.max(0, Math.min(100, Number(form.max_discount_percent) || 0)),
     };
     const res = form.id
       ? await supabase.from("products").update(payload).eq("id", form.id)
