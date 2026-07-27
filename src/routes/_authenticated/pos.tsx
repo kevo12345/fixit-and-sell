@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
   Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
-  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi,
+  ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
@@ -452,27 +452,72 @@ function POS() {
           </div>
 
           <div className="border-t bg-muted/30 p-5 space-y-4">
-            <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <UserPlus className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Customer</span>
+              </div>
+              {online && customers.length > 0 ? (
+                <select
+                  value={customerId ?? ""}
+                  onChange={(e) => {
+                    const id = e.target.value || null;
+                    setCustomerId(id);
+                    const c = id ? customers.find((x) => x.id === id) : null;
+                    setCustomer(c?.name ?? "");
+                  }}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">Walk-in / no customer</option>
+                  {customers.map((c) => {
+                    const avail = c.credit_limit > 0 ? c.credit_limit - c.balance : null;
+                    return (
+                      <option key={c.id} value={c.id}>
+                        {c.name}{c.phone ? ` — ${c.phone}` : ""}{avail !== null ? ` (credit avail Ksh ${avail.toLocaleString()})` : ""}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+              )}
+              {selectedCustomer && (
+                <p className="text-xs text-muted-foreground">
+                  Balance: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {selectedCustomer.credit_limit > 0 && (
+                    <> / Limit: Ksh {selectedCustomer.credit_limit.toLocaleString(undefined, { minimumFractionDigits: 2 })}</>
+                  )}
+                </p>
+              )}
+            </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {([
                   { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },
                   { id: "mpesa", label: "M-Pesa", icon: Smartphone },
-                ] as const).map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setPayment(m.id)}
-                    className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
-                      payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
-                    }`}
-                  >
-                    <m.icon className="h-4 w-4" />
-                    {m.label}
-                  </button>
-                ))}
+                  { id: "credit", label: "Credit", icon: Wallet },
+                ] as const).map((m) => {
+                  const disabled = m.id === "credit" && !online;
+                  return (
+                    <button
+                      key={m.id}
+                      disabled={disabled}
+                      onClick={() => setPayment(m.id)}
+                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
+                        payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
+                      } ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
+                    >
+                      <m.icon className="h-4 w-4" />
+                      {m.label}
+                    </button>
+                  );
+                })}
               </div>
+              {payment === "credit" && !customerId && (
+                <p className="mt-2 text-xs text-amber-600">Select a customer to charge on credit.</p>
+              )}
             </div>
 
             <div className="space-y-1 text-sm">
@@ -488,7 +533,8 @@ function POS() {
 
             <Button size="lg" className="w-full" disabled={cart.length === 0 || busy} onClick={checkout}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {online ? "Charge" : "Queue offline"} Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              {payment === "credit" ? "Charge to account " : online ? "Charge " : "Queue offline "}
+              Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Button>
           </div>
       </aside>
