@@ -17,7 +17,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-const NAV = [
+type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
+const NAV: { label: string; items: NavItem[] }[] = [
   { label: "Management", items: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { to: "/products", label: "Products", icon: Package },
@@ -28,7 +29,7 @@ const NAV = [
     { to: "/customers", label: "Customers", icon: Users },
     { to: "/settings", label: "Settings", icon: Settings },
   ]},
-] as const;
+];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
