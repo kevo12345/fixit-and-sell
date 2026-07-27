@@ -181,7 +181,7 @@ function Products() {
   };
 
   const exportCsv = () => {
-    exportToCsv("products.csv", filtered.map((p) => ({
+    toCsv(filtered.map((p) => ({
       name: p.name,
       sku: p.sku ?? "",
       barcode: p.barcode ?? "",
