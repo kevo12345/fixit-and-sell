@@ -258,6 +258,7 @@ function POS() {
           receipt_number: receiptNumber,
           created_at: new Date(),
           shop_name: shopName,
+          ...loadReceiptSettings(),
           cashier_name: cashierName || undefined,
           customer_name: selectedCustomer?.name ?? customer ?? null,
           payment_method: payment,
