@@ -233,7 +233,7 @@ function POS() {
       }
     }
     setBusy(true);
-    const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
+    const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity, unit_price: c.unit_price }));
     const receiptItems = cart.map((c) => ({
       name: c.name,
       quantity: c.quantity,
