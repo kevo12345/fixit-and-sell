@@ -22,7 +22,7 @@ function BS() {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["bs", asOf],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("account_balances", { _from: null, _to: asOf });
+      const { data, error } = await supabase.rpc("account_balances", { _from: null as unknown as string, _to: asOf });
       if (error) throw error;
       return (data ?? []) as Row[];
     },
