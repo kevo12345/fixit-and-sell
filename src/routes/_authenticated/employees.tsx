@@ -60,6 +60,14 @@ function EmployeesPage() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Employee | null>(null);
   const [form, setForm] = useState({ ...empty });
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginMode, setLoginMode] = useState<"create" | "reset">("create");
+  const [loginTarget, setLoginTarget] = useState<Employee | null>(null);
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const createAccount = useServerFn(createEmployeeAccount);
+  const resetPassword = useServerFn(resetEmployeePassword);
+
 
   const { data: employees = [], isLoading } = useQuery({
     queryKey: ["employees"],
