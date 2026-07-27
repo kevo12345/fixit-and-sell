@@ -43,8 +43,10 @@ function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        await supabase.rpc("sync_my_employee_role").catch(() => {});
         toast.success("Welcome back");
         navigate({ to: "/dashboard" });
+
       } else {
         const { error } = await supabase.auth.signUp({
           email,
