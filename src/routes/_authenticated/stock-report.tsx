@@ -11,8 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { FileBarChart, Download, Package } from "lucide-react";
+import { FileBarChart, Download, FileText, Package } from "lucide-react";
 import { toCsv } from "@/lib/export";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export const Route = createFileRoute("/_authenticated/stock-report")({
   head: () => ({
