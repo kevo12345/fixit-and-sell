@@ -310,6 +310,43 @@ function POS() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {lowStock.length > 0 && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+                  <AlertTriangle className="h-4 w-4" /> {lowStock.length} low
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-80 p-0">
+                <div className="border-b p-3">
+                  <div className="text-sm font-semibold">Low stock</div>
+                  <div className="text-xs text-muted-foreground">Products at or below reorder point</div>
+                </div>
+                <div className="max-h-72 divide-y overflow-y-auto">
+                  {lowStock.slice(0, 20).map((p) => (
+                    <div key={p.id} className="p-3 text-sm">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 flex-1 truncate font-medium">{p.name}</div>
+                        <Badge variant="outline" className={p.stock <= 0 ? "border-destructive text-destructive" : "border-amber-300 text-amber-700"}>
+                          {p.stock} / {p.min_stock}
+                        </Badge>
+                      </div>
+                      {p.supplier_name && (
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          Suggested supplier: {p.supplier_name} · reorder {p.reorder_qty || p.min_stock}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t p-2">
+                  <Button size="sm" variant="ghost" className="w-full" asChild>
+                    <Link to="/stock-movements">Manage restocks</Link>
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
+          )}
           {online ? (
             <Badge variant="outline" className="gap-1 text-green-700 border-green-300"><Wifi className="h-3 w-3" /> Online</Badge>
           ) : (
