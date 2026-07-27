@@ -321,65 +321,71 @@ function POS() {
   const catalogEmpty = products.length === 0;
 
   return (
-    <div className="flex h-screen flex-col bg-background">
-      <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card px-4 md:px-6">
-        <div className="flex items-center gap-4">
-          <BrandLogo />
-          <div className="relative hidden md:block">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="w-80 pl-9" />
+    <div className="flex min-h-screen flex-col bg-background lg:h-screen">
+      <header className="shrink-0 border-b bg-card px-3 py-2 md:px-6 md:py-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 md:flex md:h-16 md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-3 md:gap-4">
+            <BrandLogo />
+            <div className="relative hidden md:block">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="w-80 pl-9" />
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
+            {lowStock.length > 0 && (
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
+                    <AlertTriangle className="h-4 w-4" /> <span className="hidden sm:inline">{lowStock.length} low</span><span className="sm:hidden">{lowStock.length}</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1rem)] p-0">
+                  <div className="border-b p-3">
+                    <div className="text-sm font-semibold">Low stock</div>
+                    <div className="text-xs text-muted-foreground">Products at or below reorder point</div>
+                  </div>
+                  <div className="max-h-72 divide-y overflow-y-auto">
+                    {lowStock.slice(0, 20).map((p) => (
+                      <div key={p.id} className="p-3 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1 truncate font-medium">{p.name}</div>
+                          <Badge variant="outline" className={p.stock <= 0 ? "border-destructive text-destructive" : "border-amber-300 text-amber-700"}>
+                            {p.stock} / {p.min_stock}
+                          </Badge>
+                        </div>
+                        {p.supplier_name && (
+                          <div className="mt-0.5 text-xs text-muted-foreground">
+                            Suggested supplier: {p.supplier_name} · reorder {p.reorder_qty || p.min_stock}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="border-t p-2">
+                    <Button size="sm" variant="ghost" className="w-full" asChild>
+                      <Link to="/stock-movements">Manage restocks</Link>
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+            {online ? (
+              <Badge variant="outline" className="hidden gap-1 border-green-300 text-green-700 sm:inline-flex"><Wifi className="h-3 w-3" /> Online</Badge>
+            ) : (
+              <Badge variant="outline" className="gap-1 border-amber-300 bg-amber-50 text-amber-700"><WifiOff className="h-3 w-3" /> <span className="hidden sm:inline">Offline mode</span><span className="sm:hidden">Offline</span></Badge>
+            )}
+            {pendingCount > 0 && (
+              <Button variant="outline" size="sm" onClick={syncNow} disabled={busy || !online}>
+                <CloudUpload className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Sync </span>{pendingCount}
+              </Button>
+            )}
+            <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex"><Link to="/sales">Sales</Link></Button>
+            <Button variant="ghost" size="sm" asChild><Link to="/dashboard"><X className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Close</span></Link></Button>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          {lowStock.length > 0 && (
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-1 border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100">
-                  <AlertTriangle className="h-4 w-4" /> {lowStock.length} low
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-0">
-                <div className="border-b p-3">
-                  <div className="text-sm font-semibold">Low stock</div>
-                  <div className="text-xs text-muted-foreground">Products at or below reorder point</div>
-                </div>
-                <div className="max-h-72 divide-y overflow-y-auto">
-                  {lowStock.slice(0, 20).map((p) => (
-                    <div key={p.id} className="p-3 text-sm">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="min-w-0 flex-1 truncate font-medium">{p.name}</div>
-                        <Badge variant="outline" className={p.stock <= 0 ? "border-destructive text-destructive" : "border-amber-300 text-amber-700"}>
-                          {p.stock} / {p.min_stock}
-                        </Badge>
-                      </div>
-                      {p.supplier_name && (
-                        <div className="mt-0.5 text-xs text-muted-foreground">
-                          Suggested supplier: {p.supplier_name} · reorder {p.reorder_qty || p.min_stock}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="border-t p-2">
-                  <Button size="sm" variant="ghost" className="w-full" asChild>
-                    <Link to="/stock-movements">Manage restocks</Link>
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-          )}
-          {online ? (
-            <Badge variant="outline" className="gap-1 text-green-700 border-green-300"><Wifi className="h-3 w-3" /> Online</Badge>
-          ) : (
-            <Badge variant="outline" className="gap-1 text-amber-700 border-amber-300 bg-amber-50"><WifiOff className="h-3 w-3" /> Offline mode</Badge>
-          )}
-          {pendingCount > 0 && (
-            <Button variant="outline" size="sm" onClick={syncNow} disabled={busy || !online}>
-              <CloudUpload className="mr-1 h-4 w-4" /> Sync {pendingCount}
-            </Button>
-          )}
-          <Button variant="outline" size="sm" asChild><Link to="/sales">Sales</Link></Button>
-          <Button variant="ghost" size="sm" asChild><Link to="/dashboard"><X className="mr-1 h-4 w-4" /> Close</Link></Button>
+        <div className="relative mt-2 md:hidden">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="pl-9" />
         </div>
       </header>
 
@@ -390,7 +396,8 @@ function POS() {
       )}
 
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_420px]">
-        <div className="overflow-y-auto p-4 md:p-6">
+        <div className="p-4 md:p-6 lg:overflow-y-auto">
+
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Categories</h2>
           <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             <button
