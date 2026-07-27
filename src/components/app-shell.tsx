@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
-  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale,
+  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
