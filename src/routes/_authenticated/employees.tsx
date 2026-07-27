@@ -109,6 +109,48 @@ function EmployeesPage() {
     setOpen(true);
   };
 
+  const openCreateLogin = (e: Employee) => {
+    setLoginMode("create");
+    setLoginTarget(e);
+    setLoginEmail(e.email ?? "");
+    setLoginPassword("");
+    setLoginOpen(true);
+  };
+  const openReset = (e: Employee) => {
+    setLoginMode("reset");
+    setLoginTarget(e);
+    setLoginEmail(e.email ?? "");
+    setLoginPassword("");
+    setLoginOpen(true);
+  };
+
+  const submitLogin = useMutation({
+    mutationFn: async () => {
+      if (!loginTarget) throw new Error("No employee selected");
+      if (loginMode === "create") {
+        await createAccount({
+          data: {
+            email: loginEmail.trim(),
+            password: loginPassword,
+            full_name: loginTarget.full_name,
+            role: loginTarget.role,
+            employee_id: loginTarget.id,
+          },
+        });
+      } else {
+        if (!loginTarget.user_id) throw new Error("Employee has no linked account");
+        await resetPassword({ data: { user_id: loginTarget.user_id, password: loginPassword } });
+      }
+    },
+    onSuccess: () => {
+      toast.success(loginMode === "create" ? "Login account created" : "Password reset");
+      setLoginOpen(false);
+      qc.invalidateQueries({ queryKey: ["employees"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+
   const save = useMutation({
     mutationFn: async () => {
       const { data: userData } = await supabase.auth.getUser();
