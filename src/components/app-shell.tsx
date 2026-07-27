@@ -108,7 +108,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b p-4"><BrandLogo /></div>
         <nav className="flex-1 space-y-5 overflow-y-auto p-3">
-          {NAV.map((section) => (
+          {visibleNav.map((section) => (
             <div key={section.label}>
               <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {section.label}
