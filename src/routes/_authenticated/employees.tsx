@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/employees")({
   component: EmployeesPage,
 });
 
-const ROLES = ["admin", "manager", "accountant", "seller", "cashier", "viewer"] as const;
+const ROLES = ["super_admin", "admin", "manager", "accountant", "seller", "cashier", "viewer"] as const;
 type Role = (typeof ROLES)[number];
 
 type Employee = {

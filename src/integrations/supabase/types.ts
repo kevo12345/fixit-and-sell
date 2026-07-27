@@ -847,6 +847,21 @@ export type Database = {
           },
         ]
       }
+      reserved_super_admins: {
+        Row: {
+          created_at: string
+          email: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
       role_modules: {
         Row: {
           created_at: string
@@ -1303,6 +1318,7 @@ export type Database = {
         Returns: boolean
       }
       is_shop_manager: { Args: never; Returns: boolean }
+      is_super_admin: { Args: never; Returns: boolean }
       my_modules: { Args: never; Returns: string[] }
       receive_purchase_order: { Args: { _po_id: string }; Returns: undefined }
       record_customer_payment: {
@@ -1358,6 +1374,7 @@ export type Database = {
         | "cashier"
         | "accountant"
         | "viewer"
+        | "super_admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1492,6 +1509,7 @@ export const Constants = {
         "cashier",
         "accountant",
         "viewer",
+        "super_admin",
       ],
     },
   },
