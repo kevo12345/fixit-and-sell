@@ -58,7 +58,40 @@ function POS() {
       setOfflineProducts(await getCachedProducts());
       setOfflineCategories(await getCachedCategories());
     })();
+    try {
+      const s = localStorage.getItem("sw:shop:name");
+      const u = localStorage.getItem("sw:cashier:name");
+      if (s) setShopName(s);
+      if (u) setCashierName(u);
+    } catch {
+      /* ignore */
+    }
   }, []);
+
+  // Fetch shop + cashier name when online (and cache for offline receipts)
+  useEffect(() => {
+    if (!online) return;
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("full_name, shops:shop_id(name)")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
+      const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
+      if (sn) {
+        setShopName(sn);
+        try { localStorage.setItem("sw:shop:name", sn); } catch { /* ignore */ }
+      }
+      if (cn) {
+        setCashierName(cn);
+        try { localStorage.setItem("sw:cashier:name", cn); } catch { /* ignore */ }
+      }
+    })();
+  }, [online]);
+
 
   const catQuery = useQuery({
     queryKey: ["pos-cats"],
