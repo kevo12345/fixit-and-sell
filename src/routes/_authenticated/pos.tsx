@@ -188,6 +188,13 @@ function POS() {
     if (cart.length === 0) return;
     setBusy(true);
     const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
+    const receiptItems = cart.map((c) => ({
+      name: c.name,
+      quantity: c.quantity,
+      unit_price: c.unit_price,
+      subtotal: c.quantity * c.unit_price,
+      unit: c.unit,
+    }));
     try {
       if (online) {
         const { data, error } = await supabase.rpc("checkout_sale", {
@@ -195,10 +202,25 @@ function POS() {
         });
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
-        toast.success(`Sale ${row?.receipt_number ?? ""} recorded`);
+        const receiptNumber = row?.receipt_number ?? `RCP-${Date.now()}`;
+        toast.success(`Sale ${receiptNumber} recorded`);
         qc.invalidateQueries();
+        setReceipt({
+          receipt_number: receiptNumber,
+          created_at: new Date(),
+          shop_name: shopName,
+          cashier_name: cashierName || undefined,
+          customer_name: customer || null,
+          payment_method: payment,
+          items: receiptItems,
+          subtotal,
+          tax: 0,
+          discount: 0,
+          total,
+          status: "synced",
+        });
       } else {
-        // Queue for later
+        const localReceipt = `OFFLINE-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;
         await enqueueSale({
           local_id: crypto.randomUUID(),
           created_at: Date.now(),
@@ -211,6 +233,20 @@ function POS() {
         setOfflineProducts(await getCachedProducts());
         await refreshPending();
         toast.success("Sale queued — will sync when back online");
+        setReceipt({
+          receipt_number: localReceipt,
+          created_at: new Date(),
+          shop_name: shopName,
+          cashier_name: cashierName || undefined,
+          customer_name: customer || null,
+          payment_method: payment,
+          items: receiptItems,
+          subtotal,
+          tax: 0,
+          discount: 0,
+          total,
+          status: "queued",
+        });
       }
       setCart([]);
       setCustomer("");
@@ -220,6 +256,7 @@ function POS() {
       setBusy(false);
     }
   };
+
 
   const syncNow = async () => {
     if (!online) return toast.error("You're offline");
