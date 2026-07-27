@@ -29,6 +29,7 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [shopName, setShopName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
