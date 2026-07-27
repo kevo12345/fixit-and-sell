@@ -145,6 +145,8 @@ function POS() {
       const products: CachedProduct[] = prodQuery.data.map((p) => ({
         id: p.id, name: p.name, sku: p.sku, barcode: p.barcode, price: Number(p.price),
         stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
+        allow_price_edit: !!p.allow_price_edit,
+        max_discount_percent: Number(p.max_discount_percent ?? 0),
       }));
       const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
       void cacheCatalog(products, categories);
