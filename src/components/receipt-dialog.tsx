@@ -35,13 +35,22 @@ export function ReceiptDialog({
         <div className="rounded-lg border bg-muted/30 p-4 font-mono text-xs">
           <div className="text-center">
             <div className="text-sm font-bold">{data.shop_name}</div>
+            {data.shop_phone && <div className="text-muted-foreground">Phone: {data.shop_phone}</div>}
+            {data.shop_address && <div className="text-muted-foreground">{data.shop_address}</div>}
             <div className="text-muted-foreground">SALES RECEIPT</div>
           </div>
           <div className="my-2 border-t border-dashed" />
           <div>Receipt: <b>{data.receipt_number}</b></div>
           <div>Date: {new Date(data.created_at).toLocaleString()}</div>
+          {data.cashier_name && <div>Served By: {data.cashier_name}</div>}
           {data.customer_name && <div>Customer: {data.customer_name}</div>}
           <div>Payment: {data.payment_method.toUpperCase()}</div>
+          {data.header_note && (
+            <>
+              <div className="my-2 border-t border-dashed" />
+              <div className="whitespace-pre-wrap text-center">{data.header_note}</div>
+            </>
+          )}
           <div className="my-2 border-t border-dashed" />
           <div className="space-y-1">
             {data.items.map((i, idx) => (
@@ -58,11 +67,17 @@ export function ReceiptDialog({
           </div>
           <div className="my-2 border-t border-dashed" />
           <div className="flex justify-between"><span>Subtotal</span><span>{fmt(data.subtotal)}</span></div>
-          {!!data.tax && <div className="flex justify-between"><span>Tax</span><span>{fmt(data.tax)}</span></div>}
+          {!!data.tax && data.show_tax !== false && <div className="flex justify-between"><span>Tax</span><span>{fmt(data.tax)}</span></div>}
           {!!data.discount && <div className="flex justify-between"><span>Discount</span><span>- {fmt(data.discount)}</span></div>}
           <div className="mt-1 flex justify-between border-t pt-1 text-sm font-bold">
             <span>TOTAL</span><span>{fmt(data.total)}</span>
           </div>
+          {data.footer_note && (
+            <>
+              <div className="my-2 border-t border-dashed" />
+              <div className="whitespace-pre-wrap text-center text-muted-foreground">{data.footer_note}</div>
+            </>
+          )}
         </div>
 
         <DialogFooter className="gap-2 sm:gap-2">
