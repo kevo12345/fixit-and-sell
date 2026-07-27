@@ -62,6 +62,12 @@ function Settings() {
     setShopName(shop?.name ?? "");
     setIsOwner(shop?.owner_id === u.user.id);
     setPending((await getQueue()).length);
+    if (shop?.id) {
+      try {
+        const cfg = await fetchReceiptSettings(shop.id);
+        setReceiptCfg(cfg);
+      } catch { /* keep local cache */ }
+    }
   };
   useEffect(() => { void load(); }, []);
 
