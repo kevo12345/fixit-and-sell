@@ -17,6 +17,8 @@ import {
   getQueue, decrementCachedStock, type CachedProduct, type CachedCategory,
 } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
+import { ReceiptDialog } from "@/components/receipt-dialog";
+import type { ReceiptData } from "@/lib/receipt";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -43,6 +45,9 @@ function POS() {
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
   const [pendingCount, setPendingCount] = useState(0);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
+  const [shopName, setShopName] = useState<string>("Your Shop");
+  const [cashierName, setCashierName] = useState<string>("");
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
@@ -53,7 +58,40 @@ function POS() {
       setOfflineProducts(await getCachedProducts());
       setOfflineCategories(await getCachedCategories());
     })();
+    try {
+      const s = localStorage.getItem("sw:shop:name");
+      const u = localStorage.getItem("sw:cashier:name");
+      if (s) setShopName(s);
+      if (u) setCashierName(u);
+    } catch {
+      /* ignore */
+    }
   }, []);
+
+  // Fetch shop + cashier name when online (and cache for offline receipts)
+  useEffect(() => {
+    if (!online) return;
+    void (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("full_name, shops:shop_id(name)")
+        .eq("id", u.user.id)
+        .maybeSingle();
+      const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
+      const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
+      if (sn) {
+        setShopName(sn);
+        try { localStorage.setItem("sw:shop:name", sn); } catch { /* ignore */ }
+      }
+      if (cn) {
+        setCashierName(cn);
+        try { localStorage.setItem("sw:cashier:name", cn); } catch { /* ignore */ }
+      }
+    })();
+  }, [online]);
+
 
   const catQuery = useQuery({
     queryKey: ["pos-cats"],
@@ -150,6 +188,13 @@ function POS() {
     if (cart.length === 0) return;
     setBusy(true);
     const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
+    const receiptItems = cart.map((c) => ({
+      name: c.name,
+      quantity: c.quantity,
+      unit_price: c.unit_price,
+      subtotal: c.quantity * c.unit_price,
+      unit: c.unit,
+    }));
     try {
       if (online) {
         const { data, error } = await supabase.rpc("checkout_sale", {
@@ -157,10 +202,25 @@ function POS() {
         });
         if (error) throw error;
         const row = Array.isArray(data) ? data[0] : data;
-        toast.success(`Sale ${row?.receipt_number ?? ""} recorded`);
+        const receiptNumber = row?.receipt_number ?? `RCP-${Date.now()}`;
+        toast.success(`Sale ${receiptNumber} recorded`);
         qc.invalidateQueries();
+        setReceipt({
+          receipt_number: receiptNumber,
+          created_at: new Date(),
+          shop_name: shopName,
+          cashier_name: cashierName || undefined,
+          customer_name: customer || null,
+          payment_method: payment,
+          items: receiptItems,
+          subtotal,
+          tax: 0,
+          discount: 0,
+          total,
+          status: "synced",
+        });
       } else {
-        // Queue for later
+        const localReceipt = `OFFLINE-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;
         await enqueueSale({
           local_id: crypto.randomUUID(),
           created_at: Date.now(),
@@ -173,6 +233,20 @@ function POS() {
         setOfflineProducts(await getCachedProducts());
         await refreshPending();
         toast.success("Sale queued — will sync when back online");
+        setReceipt({
+          receipt_number: localReceipt,
+          created_at: new Date(),
+          shop_name: shopName,
+          cashier_name: cashierName || undefined,
+          customer_name: customer || null,
+          payment_method: payment,
+          items: receiptItems,
+          subtotal,
+          tax: 0,
+          discount: 0,
+          total,
+          status: "queued",
+        });
       }
       setCart([]);
       setCustomer("");
@@ -182,6 +256,7 @@ function POS() {
       setBusy(false);
     }
   };
+
 
   const syncNow = async () => {
     if (!online) return toast.error("You're offline");
@@ -393,8 +468,10 @@ function POS() {
               {online ? "Charge" : "Queue offline"} Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </Button>
           </div>
-        </aside>
+      </aside>
       </div>
+      <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
     </div>
   );
 }
+
