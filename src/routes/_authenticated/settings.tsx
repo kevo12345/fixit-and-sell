@@ -34,6 +34,8 @@ function Settings() {
   const [isOwner, setIsOwner] = useState(false);
   const [loading, setLoading] = useState(false);
   const [pending, setPending] = useState(0);
+  const [receiptCfg, setReceiptCfg] = useState<ReceiptSettings>(loadReceiptSettings());
+  const setCfg = (patch: Partial<ReceiptSettings>) => setReceiptCfg((c) => ({ ...c, ...patch }));
 
   const load = async () => {
     const { data: u } = await supabase.auth.getUser();
