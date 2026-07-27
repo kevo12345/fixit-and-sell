@@ -109,7 +109,7 @@ function POS() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, name, sku, price, stock, unit, category_id")
+        .select("id, name, sku, barcode, price, stock, unit, category_id")
         .eq("is_active", true)
         .order("name");
       if (error) throw error;
