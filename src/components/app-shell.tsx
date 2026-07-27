@@ -5,19 +5,11 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  Receipt,
-  Users,
-  Settings,
-  LogOut,
-  Search,
-  Store,
-  Wifi,
-  WifiOff,
-  CloudUpload,
+  LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
+  Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
+  ScrollText, Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
@@ -26,14 +18,29 @@ import { syncQueuedSales } from "@/lib/sync-queue";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
 const NAV: { label: string; items: NavItem[] }[] = [
-  { label: "Management", items: [
+  { label: "Overview", items: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/products", label: "Products", icon: Package },
-    { to: "/sales", label: "Sales", icon: Receipt },
     { to: "/pos", label: "Open POS", icon: ShoppingCart, highlight: true },
   ]},
-  { label: "More", items: [
+  { label: "Inventory", items: [
+    { to: "/products", label: "Products", icon: Package },
+    { to: "/stock-movements", label: "Stock Movements", icon: Boxes },
+    { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal },
+  ]},
+  { label: "Purchasing", items: [
+    { to: "/suppliers", label: "Suppliers", icon: Truck },
+    { to: "/purchase-orders", label: "Purchase Orders", icon: ClipboardList },
+  ]},
+  { label: "Sales & CRM", items: [
+    { to: "/sales", label: "Sales", icon: Receipt },
     { to: "/customers", label: "Customers", icon: Users },
+  ]},
+  { label: "Finance", items: [
+    { to: "/expenses", label: "Expenses", icon: Wallet },
+  ]},
+  { label: "System", items: [
+    { to: "/branches", label: "Branches", icon: Building2 },
+    { to: "/audit-log", label: "Audit Log", icon: ScrollText },
     { to: "/settings", label: "Settings", icon: Settings },
   ]},
 ];
@@ -65,7 +72,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     void refreshPending();
   }, []);
 
-  // When we come back online, sync queued sales
   useEffect(() => {
     if (!online) return;
     void (async () => {
@@ -88,10 +94,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen bg-background">
       <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b p-4"><BrandLogo /></div>
-        <nav className="flex-1 space-y-6 overflow-y-auto p-3">
+        <nav className="flex-1 space-y-5 overflow-y-auto p-3">
           {NAV.map((section) => (
             <div key={section.label}>
-              <p className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {section.label}
               </p>
               {section.items.map((item) => {
@@ -145,6 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <CloudUpload className="h-3 w-3" /> {pending} to sync
             </Badge>
           )}
+          <ThemeToggle />
           <Button variant="outline" size="sm" asChild>
             <Link to="/pos"><ShoppingCart className="mr-1.5 h-4 w-4" /> Open POS</Link>
           </Button>
