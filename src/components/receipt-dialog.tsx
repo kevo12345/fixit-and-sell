@@ -34,6 +34,9 @@ export function ReceiptDialog({
 
         <div className="rounded-lg border bg-muted/30 p-4 font-mono text-xs">
           <div className="text-center">
+            {data.logo_data_url && (
+              <img src={data.logo_data_url} alt="logo" className="mx-auto mb-1 max-h-16 object-contain" />
+            )}
             <div className="text-sm font-bold">{data.shop_name}</div>
             {data.shop_phone && <div className="text-muted-foreground">Phone: {data.shop_phone}</div>}
             {data.shop_address && <div className="text-muted-foreground">{data.shop_address}</div>}
