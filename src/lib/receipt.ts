@@ -27,6 +27,8 @@ export type ReceiptData = {
   total: number;
   status?: "synced" | "queued";
   currency?: string;
+  /** Optional shop logo as a data URL (base64) so it renders offline & in print windows. */
+  logo_data_url?: string | null;
 };
 
 const fmt = (n: number, c = "Ksh") =>
