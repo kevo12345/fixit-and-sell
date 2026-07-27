@@ -21,6 +21,7 @@ export type Database = {
           icon: string | null
           id: string
           name: string
+          shop_id: string
         }
         Insert: {
           created_at?: string
@@ -28,6 +29,7 @@ export type Database = {
           icon?: string | null
           id?: string
           name: string
+          shop_id: string
         }
         Update: {
           created_at?: string
@@ -35,8 +37,17 @@ export type Database = {
           icon?: string | null
           id?: string
           name?: string
+          shop_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "categories_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -49,6 +60,7 @@ export type Database = {
           is_active: boolean
           name: string
           price: number
+          shop_id: string
           sku: string | null
           stock: number
           unit: string
@@ -64,6 +76,7 @@ export type Database = {
           is_active?: boolean
           name: string
           price?: number
+          shop_id: string
           sku?: string | null
           stock?: number
           unit?: string
@@ -79,6 +92,7 @@ export type Database = {
           is_active?: boolean
           name?: string
           price?: number
+          shop_id?: string
           sku?: string | null
           stock?: number
           unit?: string
@@ -92,6 +106,13 @@ export type Database = {
             referencedRelation: "categories"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "products_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
         ]
       }
       profiles: {
@@ -100,6 +121,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          shop_id: string | null
           updated_at: string
         }
         Insert: {
@@ -107,6 +129,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          shop_id?: string | null
           updated_at?: string
         }
         Update: {
@@ -114,9 +137,18 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          shop_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       sale_items: {
         Row: {
@@ -176,6 +208,7 @@ export type Database = {
           notes: string | null
           payment_method: string
           receipt_number: string
+          shop_id: string
           status: string
           subtotal: number
           tax: number
@@ -190,6 +223,7 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           receipt_number?: string
+          shop_id: string
           status?: string
           subtotal?: number
           tax?: number
@@ -204,10 +238,43 @@ export type Database = {
           notes?: string | null
           payment_method?: string
           receipt_number?: string
+          shop_id?: string
           status?: string
           subtotal?: number
           tax?: number
           total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shops: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -250,6 +317,7 @@ export type Database = {
           sale_id: string
         }[]
       }
+      current_shop_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
