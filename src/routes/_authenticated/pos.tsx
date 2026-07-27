@@ -468,7 +468,7 @@ function POS() {
           </div>
         </div>
 
-        <aside className="flex min-h-0 flex-col border-l bg-card">
+        <aside id="pos-cart" className="flex min-h-0 flex-col border-t bg-card lg:border-l lg:border-t-0">
           <div className="flex items-center justify-between border-b px-5 py-4">
             <div className="flex items-center gap-2">
               <span className="font-semibold">Cart</span>
