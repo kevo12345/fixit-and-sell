@@ -180,7 +180,18 @@ function Products() {
       ? await supabase.from("products").update(payload).eq("id", form.id)
       : await supabase.from("products").insert(payload);
     setSaving(false);
-    if (res.error) { toast.error(res.error.message); return; }
+    if (res.error) {
+      const msg = res.error.message || "";
+      if (res.error.code === "23505" || /duplicate key|unique/i.test(msg)) {
+        if (/name/i.test(msg)) toast.error("A product with this name already exists in your shop");
+        else if (/barcode/i.test(msg)) toast.error("Another product already uses this barcode");
+        else if (/sku/i.test(msg)) toast.error("Another product already uses this SKU");
+        else toast.error("Duplicate product — name, SKU, or barcode already in use");
+      } else {
+        toast.error(msg);
+      }
+      return;
+    }
     toast.success(form.id ? "Product updated" : "Product created");
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["products-all"] });
