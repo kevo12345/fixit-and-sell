@@ -18,8 +18,8 @@ export async function syncQueuedSales(): Promise<{ synced: number; failed: numbe
           _customer_name: sale.customer_name,
           _tax: 0,
           _discount: 0,
-          _customer_id: sale.customer_id ?? null,
-        });
+          _customer_id: sale.customer_id ?? undefined,
+        } as never);
         if (error) {
           failed++;
           // Keep in queue for retry — unless it's a permanent product-not-found error.
