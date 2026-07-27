@@ -110,6 +110,7 @@ function Products() {
   const filtered = useMemo(() => {
     const s = q.toLowerCase();
     return products.filter((p) => {
+      if (catFilter !== "all" && (p.category_id ?? "") !== catFilter) return false;
       const match = !s
         || p.name.toLowerCase().includes(s)
         || (p.sku ?? "").toLowerCase().includes(s)
@@ -120,7 +121,8 @@ function Products() {
       if (filter === "out") return Number(p.stock) <= 0;
       return true;
     });
-  }, [products, q, filter]);
+  }, [products, q, filter, catFilter]);
+
 
   const lowCount = products.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= Number(p.min_stock ?? 0)).length;
   const outCount = products.filter((p) => Number(p.stock) <= 0).length;
