@@ -1,0 +1,9 @@
+# Stockwise POS
+
+> Stockwise is a SaaS point-of-sale and ERP for hardware, electronics, and general retail shops — inventory, sales, purchasing, accounting, and offline-capable checkout in one system.
+
+Stockwise (by Swafie Tech Ltd) helps small and mid-size shops run their day-to-day: ring up sales with printable thermal receipts and PDF invoices, manage stock across branches and warehouses, track suppliers and purchase orders, record expenses, extend customer credit, and produce financial reports (P&L, balance sheet) from an automatic double-entry ledger. It works offline and syncs when back online.
+
+## Pages
+
+- [Home](/): Product overview and sign-in entry point for Stockwise POS.
