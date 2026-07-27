@@ -38,7 +38,8 @@ function ChartOfAccounts() {
   const create = useMutation({
     mutationFn: async () => {
       const { data: prof } = await supabase.from("profiles").select("shop_id").maybeSingle();
-      const { error } = await supabase.from("accounts").insert({ ...form, shop_id: prof?.shop_id, subtype: form.subtype || null });
+      if (!prof?.shop_id) throw new Error("No shop");
+      const { error } = await supabase.from("accounts").insert({ ...form, shop_id: prof.shop_id, subtype: form.subtype || null });
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Account created"); setOpen(false); setForm({ code: "", name: "", type: "expense", subtype: "" }); qc.invalidateQueries({ queryKey: ["accounts"] }); },
