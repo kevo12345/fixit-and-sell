@@ -237,6 +237,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      checkout_sale: {
+        Args: {
+          _customer_name: string
+          _discount: number
+          _items: Json
+          _payment_method: string
+          _tax: number
+        }
+        Returns: {
+          receipt_number: string
+          sale_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
