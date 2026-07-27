@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /auth
+
+Sitemap: https://fixit-and-sell.lovable.app/sitemap.xml
