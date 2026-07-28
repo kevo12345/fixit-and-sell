@@ -37,6 +37,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
   ]},
   { label: "Sales & CRM", items: [
     { to: "/sales", label: "Sales", icon: Receipt, module: "sales" },
+    { to: "/quotations", label: "Quotations", icon: FileBarChart, module: "quotations" },
     { to: "/customers", label: "Customers", icon: Users, module: "customers" },
   ]},
   { label: "Finance", items: [

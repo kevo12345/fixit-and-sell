@@ -20,6 +20,7 @@ import { Route as AuthenticatedStockAdjustmentsRouteImport } from './routes/_aut
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedRolePermissionsRouteImport } from './routes/_authenticated/role-permissions'
+import { Route as AuthenticatedQuotationsRouteImport } from './routes/_authenticated/quotations'
 import { Route as AuthenticatedPurchaseOrdersRouteImport } from './routes/_authenticated/purchase-orders'
 import { Route as AuthenticatedProfitLossRouteImport } from './routes/_authenticated/profit-loss'
 import { Route as AuthenticatedProductsRouteImport } from './routes/_authenticated/products'
@@ -93,6 +94,11 @@ const AuthenticatedRolePermissionsRoute =
     path: '/role-permissions',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedQuotationsRoute = AuthenticatedQuotationsRouteImport.update({
+  id: '/quotations',
+  path: '/quotations',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPurchaseOrdersRoute =
   AuthenticatedPurchaseOrdersRouteImport.update({
     id: '/purchase-orders',
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof AuthenticatedProductsRoute
   '/profit-loss': typeof AuthenticatedProfitLossRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
+  '/quotations': typeof AuthenticatedQuotationsRoute
   '/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/products': typeof AuthenticatedProductsRoute
   '/profit-loss': typeof AuthenticatedProfitLossRoute
   '/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
+  '/quotations': typeof AuthenticatedQuotationsRoute
   '/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/sales': typeof AuthenticatedSalesRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_authenticated/products': typeof AuthenticatedProductsRoute
   '/_authenticated/profit-loss': typeof AuthenticatedProfitLossRoute
   '/_authenticated/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
+  '/_authenticated/quotations': typeof AuthenticatedQuotationsRoute
   '/_authenticated/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profit-loss'
     | '/purchase-orders'
+    | '/quotations'
     | '/role-permissions'
     | '/sales'
     | '/settings'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profit-loss'
     | '/purchase-orders'
+    | '/quotations'
     | '/role-permissions'
     | '/sales'
     | '/settings'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/_authenticated/products'
     | '/_authenticated/profit-loss'
     | '/_authenticated/purchase-orders'
+    | '/_authenticated/quotations'
     | '/_authenticated/role-permissions'
     | '/_authenticated/sales'
     | '/_authenticated/settings'
@@ -414,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/role-permissions'
       fullPath: '/role-permissions'
       preLoaderRoute: typeof AuthenticatedRolePermissionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/quotations': {
+      id: '/_authenticated/quotations'
+      path: '/quotations'
+      fullPath: '/quotations'
+      preLoaderRoute: typeof AuthenticatedQuotationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/purchase-orders': {
@@ -545,6 +564,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProductsRoute: typeof AuthenticatedProductsRoute
   AuthenticatedProfitLossRoute: typeof AuthenticatedProfitLossRoute
   AuthenticatedPurchaseOrdersRoute: typeof AuthenticatedPurchaseOrdersRouteWithChildren
+  AuthenticatedQuotationsRoute: typeof AuthenticatedQuotationsRoute
   AuthenticatedRolePermissionsRoute: typeof AuthenticatedRolePermissionsRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -569,6 +589,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfitLossRoute: AuthenticatedProfitLossRoute,
   AuthenticatedPurchaseOrdersRoute:
     AuthenticatedPurchaseOrdersRouteWithChildren,
+  AuthenticatedQuotationsRoute: AuthenticatedQuotationsRoute,
   AuthenticatedRolePermissionsRoute: AuthenticatedRolePermissionsRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
