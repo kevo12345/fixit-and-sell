@@ -79,6 +79,12 @@ function StockReport() {
     });
   }, [rows, q, filter, productId]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(pageStart, pageStart + pageSize);
+  const resetPage = () => setPage(1);
+
   const totals = useMemo(() => {
     let units = 0, cost = 0, retail = 0;
     for (const r of filtered) {
