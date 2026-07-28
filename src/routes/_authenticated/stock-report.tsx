@@ -44,6 +44,8 @@ function StockReport() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "in" | "low" | "out">("all");
   const [productId, setProductId] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["stock-report"],
