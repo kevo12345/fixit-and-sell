@@ -278,7 +278,7 @@ function StockReport() {
                 {!isLoading && filtered.length === 0 && (
                   <tr><td className="px-4 py-6 text-center text-muted-foreground" colSpan={8}>No products match.</td></tr>
                 )}
-                {filtered.map((r) => {
+                {pageItems.map((r) => {
                   const stock = Number(r.stock);
                   const min = Number(r.min_stock ?? 0);
                   const status =
