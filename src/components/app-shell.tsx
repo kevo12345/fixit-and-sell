@@ -117,7 +117,7 @@ export function AppShell({ children, module: requiredModule }: { children: React
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-64 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-hidden border-r bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b p-4"><BrandLogo /></div>
         <nav className="flex-1 space-y-5 overflow-y-auto p-3">
           {visibleNav.map((section) => (
