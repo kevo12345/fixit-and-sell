@@ -445,8 +445,9 @@ function QuotationsPage() {
                   </Select>
                 </TableCell>
                 <TableCell className="text-right space-x-1 whitespace-nowrap">
-                  <Button size="sm" variant="outline" onClick={() => onPrint(q)}><Printer className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="outline" onClick={() => onPdf(q)}><Download className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPrint(q)} title="Print A4"><Printer className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPrintThermal(q)} title="Print thermal (80mm)"><Receipt className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPdf(q)} title="Download PDF"><Download className="h-4 w-4" /></Button>
                   <Button
                     size="sm"
                     variant="outline"
