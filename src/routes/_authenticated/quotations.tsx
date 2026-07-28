@@ -166,6 +166,7 @@ function QuotationsPage() {
       const { data: prof } = await supabase.from("profiles").select("shop_id").eq("id", u.user!.id).maybeSingle();
       const { data: q, error } = await supabase.from("quotations").insert({
         shop_id: prof!.shop_id!,
+        quote_number: "",
         customer_id: customerId === "walkin" ? null : customerId,
         customer_name: custName || null,
         customer_phone: custPhone || null,
