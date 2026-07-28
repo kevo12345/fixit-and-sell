@@ -84,6 +84,8 @@ function Products() {
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [catOpen, setCatOpen] = useState(false);
   const [newCat, setNewCat] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const { data: products = [], isLoading } = useQuery({
@@ -125,6 +127,12 @@ function Products() {
       return true;
     });
   }, [products, q, filter, catFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(pageStart, pageStart + pageSize);
+  const resetPage = () => setPage(1);
 
 
   const lowCount = products.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= Number(p.min_stock ?? 0)).length;
@@ -317,9 +325,9 @@ function Products() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search name, SKU, barcode, brand…" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+            <Input placeholder="Search name, SKU, barcode, brand…" value={q} onChange={(e) => { setQ(e.target.value); resetPage(); }} className="pl-9" />
           </div>
-          <Select value={catFilter} onValueChange={setCatFilter}>
+          <Select value={catFilter} onValueChange={(v) => { setCatFilter(v); resetPage(); }}>
             <SelectTrigger className="w-52"><SelectValue placeholder="All categories" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All categories</SelectItem>
@@ -331,12 +339,21 @@ function Products() {
           </Select>
           <div className="flex gap-1 rounded-md border p-1">
             {(["all", "low", "out"] as const).map((f) => (
-              <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => setFilter(f)} className="h-7 px-3 text-xs capitalize">
+              <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => { setFilter(f); resetPage(); }} className="h-7 px-3 text-xs capitalize">
                 {f === "all" ? "All" : f === "low" ? "Low stock" : "Out of stock"}
               </Button>
             ))}
           </div>
+          <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); resetPage(); }}>
+            <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="50">50 / page</SelectItem>
+              <SelectItem value="100">100 / page</SelectItem>
+              <SelectItem value="200">200 / page</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+
 
         <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
           <div className="overflow-x-auto">
@@ -358,7 +375,7 @@ function Products() {
                 ) : filtered.length === 0 ? (
                   <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No products found</td></tr>
                 ) : (
-                  filtered.map((p) => {
+                  pageItems.map((p) => {
                     const isOut = Number(p.stock) <= 0;
                     const isLow = !isOut && Number(p.stock) <= Number(p.min_stock ?? 0);
                     return (
@@ -397,7 +414,22 @@ function Products() {
                             <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => setToDelete(p)}>
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
-                          </div>
+        </div>
+
+        {filtered.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <div>
+              Showing {pageStart + 1}–{Math.min(pageStart + pageSize, filtered.length)} of {filtered.length}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(1)}>First</Button>
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Prev</Button>
+              <span className="px-2">Page {currentPage} / {totalPages}</span>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>Next</Button>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(totalPages)}>Last</Button>
+            </div>
+          </div>
+        )}
                         </td>
                       </tr>
                     );
