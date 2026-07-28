@@ -34,6 +34,18 @@ export type ReceiptData = {
 const fmt = (n: number, c = "Ksh") =>
   `${c} ${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+export function formatPaymentMethod(method: string) {
+  switch (method.toLowerCase()) {
+    case "cash": return "Cash";
+    case "card": return "Card";
+    case "mpesa": return "M-Pesa";
+    case "mobile": return "Mobile";
+    case "bank": return "Bank";
+    case "credit": return "Credit";
+    default: return method.charAt(0).toUpperCase() + method.slice(1).toLowerCase();
+  }
+}
+
 /** Open a print window with a thermal-style receipt. Works offline. */
 export function printReceipt(r: ReceiptData) {
   const c = r.currency ?? "Ksh";
