@@ -325,9 +325,9 @@ function Products() {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[240px] max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search name, SKU, barcode, brand…" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+            <Input placeholder="Search name, SKU, barcode, brand…" value={q} onChange={(e) => { setQ(e.target.value); resetPage(); }} className="pl-9" />
           </div>
-          <Select value={catFilter} onValueChange={setCatFilter}>
+          <Select value={catFilter} onValueChange={(v) => { setCatFilter(v); resetPage(); }}>
             <SelectTrigger className="w-52"><SelectValue placeholder="All categories" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All categories</SelectItem>
@@ -339,12 +339,21 @@ function Products() {
           </Select>
           <div className="flex gap-1 rounded-md border p-1">
             {(["all", "low", "out"] as const).map((f) => (
-              <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => setFilter(f)} className="h-7 px-3 text-xs capitalize">
+              <Button key={f} size="sm" variant={filter === f ? "secondary" : "ghost"} onClick={() => { setFilter(f); resetPage(); }} className="h-7 px-3 text-xs capitalize">
                 {f === "all" ? "All" : f === "low" ? "Low stock" : "Out of stock"}
               </Button>
             ))}
           </div>
+          <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); resetPage(); }}>
+            <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="50">50 / page</SelectItem>
+              <SelectItem value="100">100 / page</SelectItem>
+              <SelectItem value="200">200 / page</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+
 
         <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
           <div className="overflow-x-auto">
