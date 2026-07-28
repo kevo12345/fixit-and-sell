@@ -128,6 +128,12 @@ function Products() {
     });
   }, [products, q, filter, catFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(pageStart, pageStart + pageSize);
+  const resetPage = () => setPage(1);
+
 
   const lowCount = products.filter((p) => Number(p.stock) > 0 && Number(p.stock) <= Number(p.min_stock ?? 0)).length;
   const outCount = products.filter((p) => Number(p.stock) <= 0).length;
