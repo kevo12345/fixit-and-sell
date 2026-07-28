@@ -44,6 +44,8 @@ function StockReport() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "in" | "low" | "out">("all");
   const [productId, setProductId] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["stock-report"],
@@ -76,6 +78,12 @@ function StockReport() {
       return true;
     });
   }, [rows, q, filter, productId]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageStart = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(pageStart, pageStart + pageSize);
+  const resetPage = () => setPage(1);
 
   const totals = useMemo(() => {
     let units = 0, cost = 0, retail = 0;
@@ -213,10 +221,10 @@ function StockReport() {
             <Input
               placeholder="Search name, SKU, brand…"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => { setQ(e.target.value); resetPage(); }}
               className="max-w-xs"
             />
-            <Select value={productId} onValueChange={setProductId}>
+            <Select value={productId} onValueChange={(v) => { setProductId(v); resetPage(); }}>
               <SelectTrigger className="w-56"><SelectValue placeholder="All products" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All products</SelectItem>
@@ -231,12 +239,20 @@ function StockReport() {
                   key={k}
                   size="sm"
                   variant={filter === k ? "default" : "outline"}
-                  onClick={() => setFilter(k)}
+                  onClick={() => { setFilter(k); resetPage(); }}
                 >
                   {k === "all" ? "All" : k === "in" ? "In stock" : k === "low" ? "Low stock" : "Out of stock"}
                 </Button>
               ))}
             </div>
+            <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); resetPage(); }}>
+              <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="50">50 / page</SelectItem>
+                <SelectItem value="100">100 / page</SelectItem>
+                <SelectItem value="200">200 / page</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </Card>
 
@@ -262,7 +278,7 @@ function StockReport() {
                 {!isLoading && filtered.length === 0 && (
                   <tr><td className="px-4 py-6 text-center text-muted-foreground" colSpan={8}>No products match.</td></tr>
                 )}
-                {filtered.map((r) => {
+                {pageItems.map((r) => {
                   const stock = Number(r.stock);
                   const min = Number(r.min_stock ?? 0);
                   const status =
@@ -298,6 +314,21 @@ function StockReport() {
             </table>
           </div>
         </Card>
+
+        {filtered.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <div>
+              Showing {pageStart + 1}–{Math.min(pageStart + pageSize, filtered.length)} of {filtered.length}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(1)}>First</Button>
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Prev</Button>
+              <span className="px-2">Page {currentPage} / {totalPages}</span>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>Next</Button>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(totalPages)}>Last</Button>
+            </div>
+          </div>
+        )}
       </div>
     </AppShell>
   );
