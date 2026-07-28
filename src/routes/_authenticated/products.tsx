@@ -414,7 +414,22 @@ function Products() {
                             <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive" onClick={() => setToDelete(p)}>
                               <Trash2 className="h-3.5 w-3.5" />
                             </Button>
-                          </div>
+        </div>
+
+        {filtered.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+            <div>
+              Showing {pageStart + 1}–{Math.min(pageStart + pageSize, filtered.length)} of {filtered.length}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(1)}>First</Button>
+              <Button size="sm" variant="outline" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Prev</Button>
+              <span className="px-2">Page {currentPage} / {totalPages}</span>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(currentPage + 1)}>Next</Button>
+              <Button size="sm" variant="outline" disabled={currentPage >= totalPages} onClick={() => setPage(totalPages)}>Last</Button>
+            </div>
+          </div>
+        )}
                         </td>
                       </tr>
                     );
