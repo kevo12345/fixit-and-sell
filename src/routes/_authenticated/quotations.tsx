@@ -18,9 +18,9 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { FileBarChart, Plus, Printer, Download, Trash2, ArrowRightLeft, Search } from "lucide-react";
+import { FileBarChart, Plus, Printer, Download, Trash2, ArrowRightLeft, Search, Receipt } from "lucide-react";
 import { toast } from "sonner";
-import { printQuotation, downloadQuotationPdf, type QuotationDoc } from "@/lib/quotation-doc";
+import { printQuotation, printQuotationThermal, downloadQuotationPdf, type QuotationDoc } from "@/lib/quotation-doc";
 import { fetchReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
