@@ -18,9 +18,9 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { FileBarChart, Plus, Printer, Download, Trash2, ArrowRightLeft, Search } from "lucide-react";
+import { FileBarChart, Plus, Printer, Download, Trash2, ArrowRightLeft, Search, Receipt } from "lucide-react";
 import { toast } from "sonner";
-import { printQuotation, downloadQuotationPdf, type QuotationDoc } from "@/lib/quotation-doc";
+import { printQuotation, printQuotationThermal, downloadQuotationPdf, type QuotationDoc } from "@/lib/quotation-doc";
 import { fetchReceiptSettings } from "@/lib/receipt-settings";
 
 export const Route = createFileRoute("/_authenticated/quotations")({
@@ -260,6 +260,7 @@ function QuotationsPage() {
   }
 
   async function onPrint(q: Quotation) { printQuotation(await buildDoc(q)); }
+  async function onPrintThermal(q: Quotation) { printQuotationThermal(await buildDoc(q)); }
   async function onPdf(q: Quotation) { downloadQuotationPdf(await buildDoc(q)); }
 
   return (
@@ -444,8 +445,9 @@ function QuotationsPage() {
                   </Select>
                 </TableCell>
                 <TableCell className="text-right space-x-1 whitespace-nowrap">
-                  <Button size="sm" variant="outline" onClick={() => onPrint(q)}><Printer className="h-4 w-4" /></Button>
-                  <Button size="sm" variant="outline" onClick={() => onPdf(q)}><Download className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPrint(q)} title="Print A4"><Printer className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPrintThermal(q)} title="Print thermal (80mm)"><Receipt className="h-4 w-4" /></Button>
+                  <Button size="sm" variant="outline" onClick={() => onPdf(q)} title="Download PDF"><Download className="h-4 w-4" /></Button>
                   <Button
                     size="sm"
                     variant="outline"
