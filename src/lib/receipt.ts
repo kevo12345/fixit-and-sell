@@ -34,6 +34,18 @@ export type ReceiptData = {
 const fmt = (n: number, c = "Ksh") =>
   `${c} ${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+export function formatPaymentMethod(method: string) {
+  switch (method.toLowerCase()) {
+    case "cash": return "Cash";
+    case "card": return "Card";
+    case "mpesa": return "M-Pesa";
+    case "mobile": return "Mobile";
+    case "bank": return "Bank";
+    case "credit": return "Credit";
+    default: return method.charAt(0).toUpperCase() + method.slice(1).toLowerCase();
+  }
+}
+
 /** Open a print window with a thermal-style receipt. Works offline. */
 export function printReceipt(r: ReceiptData) {
   const c = r.currency ?? "Ksh";
@@ -76,7 +88,7 @@ export function printReceipt(r: ReceiptData) {
   <div class="muted">Date: ${new Date(r.created_at).toLocaleString()}</div>
   ${r.cashier_name ? `<div class="muted">Served By: ${escapeHtml(r.cashier_name)}</div>` : ""}
   ${r.customer_name ? `<div class="muted">Customer: ${escapeHtml(r.customer_name)}</div>` : ""}
-  <div class="muted">Payment: ${escapeHtml(r.payment_method.toUpperCase())}${r.status === "queued" ? ` &nbsp; <span class="badge">Queued offline</span>` : ""}</div>
+  <div class="muted">Payment: ${escapeHtml(formatPaymentMethod(r.payment_method))}${r.status === "queued" ? ` &nbsp; <span class="badge">Queued offline</span>` : ""}</div>
   ${r.header_note ? `<hr/><div class="center">${escapeHtml(r.header_note).replace(/\n/g, "<br/>")}</div>` : ""}
   <hr/>
   <table>
@@ -163,7 +175,7 @@ export function downloadInvoicePdf(r: ReceiptData) {
     y += 12;
   }
   doc.text(`Customer: ${r.customer_name || "Walk-in"}`, 30, y);
-  doc.text(`Payment: ${r.payment_method.toUpperCase()}`, W - 30, y, { align: "right" });
+  doc.text(`Payment: ${formatPaymentMethod(r.payment_method)}`, W - 30, y, { align: "right" });
   y += 8;
 
   if (r.header_note) {
