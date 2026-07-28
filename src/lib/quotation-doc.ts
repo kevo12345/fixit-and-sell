@@ -36,6 +36,83 @@ function escapeHtml(s: string) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/** Thermal (80mm) printable quotation — for receipt/thermal printers. */
+export function printQuotationThermal(q: QuotationDoc) {
+  const c = q.currency ?? "Ksh";
+  const rows = q.items
+    .map(
+      (i) => `
+      <tr>
+        <td colspan="4">${escapeHtml(i.name)}</td>
+      </tr>
+      <tr>
+        <td class="muted">${i.quantity} × ${fmt(i.unit_price, c)}</td>
+        <td colspan="3" class="r">${fmt(i.subtotal, c)}</td>
+      </tr>`,
+    )
+    .join("");
+  const html = `<!doctype html><html><head><meta charset="utf-8"/>
+<title>Quotation ${escapeHtml(q.quote_number)}</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#111;padding:10px;max-width:320px;margin:0 auto;font-size:12px}
+  h1{font-size:15px;margin:0 0 2px;text-align:center}
+  .muted{color:#666;font-size:11px}
+  .center{text-align:center}
+  .r{text-align:right}
+  hr{border:none;border-top:1px dashed #999;margin:8px 0}
+  table{width:100%;border-collapse:collapse}
+  td{padding:2px 0;vertical-align:top}
+  .tot td{font-weight:700;font-size:13px;padding-top:6px;border-top:1px solid #000}
+  .badge{display:inline-block;padding:2px 6px;border:1px solid #999;border-radius:4px;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+  @media print { @page { margin: 4mm; } body{padding:0} }
+</style></head>
+<body>
+  ${q.logo_data_url ? `<div class="center"><img src="${q.logo_data_url}" alt="logo" style="max-height:60px;max-width:70%;object-fit:contain;margin-bottom:4px"/></div>` : ""}
+  <h1>${escapeHtml(q.shop_name)}</h1>
+  ${q.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(q.shop_phone)}</div>` : ""}
+  ${q.shop_address ? `<div class="center muted">${escapeHtml(q.shop_address)}</div>` : ""}
+  <div class="center" style="margin-top:4px"><span class="badge">Quotation</span></div>
+  <hr/>
+  <div class="muted">Quote: <b>${escapeHtml(q.quote_number)}</b></div>
+  <div class="muted">Date: ${new Date(q.created_at).toLocaleString()}</div>
+  ${q.valid_until ? `<div class="muted">Valid until: ${new Date(q.valid_until).toLocaleDateString()}</div>` : ""}
+  <div class="muted">Customer: ${escapeHtml(q.customer_name || "Walk-in")}</div>
+  ${q.customer_phone ? `<div class="muted">Phone: ${escapeHtml(q.customer_phone)}</div>` : ""}
+  ${q.customer_email ? `<div class="muted">Email: ${escapeHtml(q.customer_email)}</div>` : ""}
+  ${q.header_note ? `<hr/><div class="center">${escapeHtml(q.header_note).replace(/\n/g, "<br/>")}</div>` : ""}
+  <hr/>
+  <table>
+    <tbody>${rows}</tbody>
+    <tfoot>
+      <tr><td colspan="3" class="r muted">Subtotal</td><td class="r">${fmt(q.subtotal, c)}</td></tr>
+      ${q.tax ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(q.tax, c)}</td></tr>` : ""}
+      ${q.discount ? `<tr><td colspan="3" class="r muted">Discount</td><td class="r">- ${fmt(q.discount, c)}</td></tr>` : ""}
+      <tr class="tot"><td colspan="3" class="r">TOTAL</td><td class="r">${fmt(q.total, c)}</td></tr>
+    </tfoot>
+  </table>
+  ${q.notes ? `<hr/><div class="muted"><b>Notes</b><br/>${escapeHtml(q.notes).replace(/\n/g, "<br/>")}</div>` : ""}
+  <hr/>
+  <div class="center muted">${escapeHtml(q.footer_note || "This quotation is valid until the date above.")}</div>
+  <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
+  <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};</script>
+</body></html>`;
+  const w = window.open("", "_blank", "width=380,height=640");
+  if (!w) {
+    const iframe = document.createElement("iframe");
+    iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(iframe);
+    iframe.srcdoc = html;
+    setTimeout(() => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => document.body.removeChild(iframe), 1000);
+    }, 300);
+    return;
+  }
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
 export function printQuotation(q: QuotationDoc) {
   const c = q.currency ?? "Ksh";
   const rows = q.items.map((i) => `
