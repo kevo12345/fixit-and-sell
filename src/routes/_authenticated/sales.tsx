@@ -1,11 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, Printer } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
+import { Loader2, Printer, X } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
@@ -21,9 +27,31 @@ export const Route = createFileRoute("/_authenticated/sales")({
   component: Sales,
 });
 
+type SaleRow = {
+  id: string;
+  receipt_number: string;
+  customer_name: string | null;
+  subtotal: number;
+  tax: number;
+  discount: number;
+  total: number;
+  payment_method: string;
+  status: string;
+  created_at: string;
+  cashier_id: string | null;
+  cashier: { full_name: string | null } | null;
+};
+
 function Sales() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  // Filters
+  const [from, setFrom] = useState<string>(""); // datetime-local
+  const [to, setTo] = useState<string>("");
+  const [cashierId, setCashierId] = useState<string>("all");
+  const [productId, setProductId] = useState<string>("all");
+  const [method, setMethod] = useState<string>("all");
 
   useEffect(() => {
     void (async () => {
@@ -34,20 +62,56 @@ function Sales() {
     })();
   }, []);
 
-  const { data: sales = [], isLoading } = useQuery({
-    queryKey: ["sales-all"],
+  const { data: cashiers = [] } = useQuery({
+    queryKey: ["sales-cashiers"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("sales")
-        .select("id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at")
-        .order("created_at", { ascending: false })
-        .limit(200);
+      const { data, error } = await supabase.from("profiles").select("id, full_name").order("full_name");
       if (error) throw error;
-      return data;
+      return (data ?? []) as { id: string; full_name: string | null }[];
     },
   });
 
-  const openReceipt = async (s: (typeof sales)[number]) => {
+  const { data: products = [] } = useQuery({
+    queryKey: ["sales-products"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("products").select("id, name").order("name");
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+
+  const { data: sales = [], isLoading } = useQuery({
+    queryKey: ["sales-all", from, to, cashierId, productId, method],
+    queryFn: async () => {
+      const sel = (s: string): string => s;
+      const base = productId !== "all"
+        ? "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id, cashier:profiles!sales_cashier_id_fkey(full_name), sale_items!inner(product_id)"
+        : "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id, cashier:profiles!sales_cashier_id_fkey(full_name)";
+      let q = supabase.from("sales").select(sel(base)).order("created_at", { ascending: false }).limit(500);
+      if (from) q = q.gte("created_at", new Date(from).toISOString());
+      if (to) q = q.lte("created_at", new Date(to).toISOString());
+      if (cashierId !== "all") q = q.eq("cashier_id", cashierId);
+      if (method !== "all") q = q.eq("payment_method", method);
+      if (productId !== "all") q = q.eq("sale_items.product_id", productId);
+      const { data, error } = await q.returns<SaleRow[]>();
+      if (error) throw error;
+      // dedupe (inner join can duplicate when multiple sale_items match)
+      const seen = new Set<string>();
+      return (data ?? []).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+    },
+  });
+
+  const totals = useMemo(() => {
+    let count = sales.length, total = 0;
+    for (const s of sales) total += Number(s.total);
+    return { count, total };
+  }, [sales]);
+
+  const clearFilters = () => {
+    setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all");
+  };
+
+  const openReceipt = async (s: SaleRow) => {
     setLoadingId(s.id);
     try {
       const [{ data: items, error }, { data: shopRow }] = await Promise.all([
@@ -73,7 +137,7 @@ function Sales() {
         created_at: s.created_at,
         shop_name: shopName,
         ...loadReceiptSettings(),
-        cashier_name: shopRow?.full_name ?? undefined,
+        cashier_name: s.cashier?.full_name ?? shopRow?.full_name ?? undefined,
         customer_name: s.customer_name,
         payment_method: s.payment_method,
         items: (items ?? []).map((i) => ({
@@ -100,8 +164,67 @@ function Sales() {
       <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
-          <p className="mt-1 text-muted-foreground">Latest {sales.length} sale{sales.length === 1 ? "" : "s"}</p>
+          <p className="mt-1 text-muted-foreground">
+            {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </p>
         </div>
+
+        <Card className="p-4">
+          <div className="grid gap-3 md:grid-cols-5">
+            <div>
+              <Label className="text-xs">From</Label>
+              <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">To</Label>
+              <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Cashier</Label>
+              <Select value={cashierId} onValueChange={setCashierId}>
+                <SelectTrigger><SelectValue placeholder="All users" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All users</SelectItem>
+                  {cashiers.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.full_name || "Unnamed"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Product</Label>
+              <Select value={productId} onValueChange={setProductId}>
+                <SelectTrigger><SelectValue placeholder="All products" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All products</SelectItem>
+                  {products.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label className="text-xs">Payment method</Label>
+              <Select value={method} onValueChange={setMethod}>
+                <SelectTrigger><SelectValue placeholder="All methods" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All methods</SelectItem>
+                  <SelectItem value="cash">Cash</SelectItem>
+                  <SelectItem value="card">Card</SelectItem>
+                  <SelectItem value="mpesa">M-Pesa</SelectItem>
+                  <SelectItem value="mobile">Mobile</SelectItem>
+                  <SelectItem value="bank">Bank</SelectItem>
+                  <SelectItem value="credit">Credit</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <div className="mt-3 flex justify-end">
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              <X className="mr-1 h-3.5 w-3.5" /> Clear filters
+            </Button>
+          </div>
+        </Card>
 
         <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
           <table className="w-full text-sm">
@@ -109,6 +232,7 @@ function Sales() {
               <tr>
                 <th className="px-4 py-3">Receipt</th>
                 <th className="px-4 py-3">Customer</th>
+                <th className="px-4 py-3">Cashier</th>
                 <th className="px-4 py-3">When</th>
                 <th className="px-4 py-3">Payment</th>
                 <th className="px-4 py-3 text-right">Total</th>
@@ -117,14 +241,15 @@ function Sales() {
             </thead>
             <tbody className="divide-y">
               {isLoading ? (
-                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
+                <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
               ) : sales.length === 0 ? (
-                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No sales yet.</td></tr>
+                <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No sales match your filters.</td></tr>
               ) : (
                 sales.map((s) => (
                   <tr key={s.id} className="hover:bg-muted/40">
                     <td className="px-4 py-3 font-mono text-xs">{s.receipt_number}</td>
                     <td className="px-4 py-3">{s.customer_name || <span className="text-muted-foreground">Walk-in</span>}</td>
+                    <td className="px-4 py-3">{s.cashier?.full_name || <span className="text-muted-foreground">—</span>}</td>
                     <td className="px-4 py-3 text-muted-foreground">{new Date(s.created_at).toLocaleString()}</td>
                     <td className="px-4 py-3"><Badge variant="outline" className="capitalize">{s.payment_method}</Badge></td>
                     <td className="px-4 py-3 text-right font-semibold">Ksh {Number(s.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
