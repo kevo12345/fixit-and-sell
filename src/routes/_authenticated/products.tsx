@@ -375,7 +375,7 @@ function Products() {
                 ) : filtered.length === 0 ? (
                   <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No products found</td></tr>
                 ) : (
-                  filtered.map((p) => {
+                  pageItems.map((p) => {
                     const isOut = Number(p.stock) <= 0;
                     const isLow = !isOut && Number(p.stock) <= Number(p.min_stock ?? 0);
                     return (
