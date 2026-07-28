@@ -260,6 +260,7 @@ function QuotationsPage() {
   }
 
   async function onPrint(q: Quotation) { printQuotation(await buildDoc(q)); }
+  async function onPrintThermal(q: Quotation) { printQuotationThermal(await buildDoc(q)); }
   async function onPdf(q: Quotation) { downloadQuotationPdf(await buildDoc(q)); }
 
   return (
