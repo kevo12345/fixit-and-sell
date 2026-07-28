@@ -221,10 +221,10 @@ function StockReport() {
             <Input
               placeholder="Search name, SKU, brand…"
               value={q}
-              onChange={(e) => setQ(e.target.value)}
+              onChange={(e) => { setQ(e.target.value); resetPage(); }}
               className="max-w-xs"
             />
-            <Select value={productId} onValueChange={setProductId}>
+            <Select value={productId} onValueChange={(v) => { setProductId(v); resetPage(); }}>
               <SelectTrigger className="w-56"><SelectValue placeholder="All products" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All products</SelectItem>
@@ -239,12 +239,20 @@ function StockReport() {
                   key={k}
                   size="sm"
                   variant={filter === k ? "default" : "outline"}
-                  onClick={() => setFilter(k)}
+                  onClick={() => { setFilter(k); resetPage(); }}
                 >
                   {k === "all" ? "All" : k === "in" ? "In stock" : k === "low" ? "Low stock" : "Out of stock"}
                 </Button>
               ))}
             </div>
+            <Select value={String(pageSize)} onValueChange={(v) => { setPageSize(Number(v)); resetPage(); }}>
+              <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="50">50 / page</SelectItem>
+                <SelectItem value="100">100 / page</SelectItem>
+                <SelectItem value="200">200 / page</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </Card>
 
