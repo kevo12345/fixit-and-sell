@@ -235,7 +235,7 @@ function QuotationsPage() {
     const { data: prof } = await supabase.from("profiles").select("shop_id, shops:shop_id(name)").eq("id", u.user!.id).maybeSingle();
     const shopId = (prof as { shop_id?: string } | null)?.shop_id;
     const shopName = (prof as { shops?: { name?: string } | null } | null)?.shops?.name ?? "Shop";
-    const settings = await fetchReceiptSettings(shopId ?? undefined).catch(() => null);
+    const settings = shopId ? await fetchReceiptSettings(shopId).catch(() => null) : null;
     return {
       quote_number: q.quote_number,
       created_at: q.created_at,
