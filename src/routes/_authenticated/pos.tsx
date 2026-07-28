@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import {
-  Search, Plus, Minus, Trash2, X, Printer, CreditCard, Smartphone,
+  Search, Plus, Minus, Trash2, X, Banknote, CreditCard, Smartphone,
   ShoppingCart, Package, LayoutGrid, Loader2, WifiOff, CloudUpload, Wifi, UserPlus, Wallet, AlertTriangle, ScanLine,
 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -639,7 +639,7 @@ function POS() {
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
               <div className="grid grid-cols-4 gap-2">
                 {([
-                  { id: "cash", label: "Print", icon: Printer },
+                  { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },
                   { id: "mpesa", label: "M-Pesa", icon: Smartphone },
                   { id: "credit", label: "Credit", icon: Wallet },
