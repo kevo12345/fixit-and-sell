@@ -2,7 +2,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Printer, Download } from "lucide-react";
-import { downloadInvoicePdf, printReceipt, type ReceiptData } from "@/lib/receipt";
+import { downloadInvoicePdf, printReceipt, formatPaymentMethod, type ReceiptData } from "@/lib/receipt";
 
 export function ReceiptDialog({
   data,
@@ -47,7 +47,7 @@ export function ReceiptDialog({
           <div>Date: {new Date(data.created_at).toLocaleString()}</div>
           {data.cashier_name && <div>Served By: {data.cashier_name}</div>}
           {data.customer_name && <div>Customer: {data.customer_name}</div>}
-          <div>Payment: {data.payment_method.toUpperCase()}</div>
+          <div>Payment: {formatPaymentMethod(data.payment_method)}</div>
           {data.header_note && (
             <>
               <div className="my-2 border-t border-dashed" />
