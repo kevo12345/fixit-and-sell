@@ -1,0 +1,208 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { AppShell } from "@/components/app-shell";
+import { PageHeader } from "@/components/erp/page-header";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ShieldCheck, ShuffleIcon } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/_authenticated/platform-admins")({
+  head: () => ({ meta: [
+    { title: "Platform Admin — Stockwise ERP" },
+    { name: "description", content: "Super admin tools: assign users to shops and set roles." },
+  ] }),
+  component: PlatformAdmins,
+});
+
+type Shop = { id: string; name: string; owner_id: string; created_at: string };
+type Role = "admin" | "manager" | "cashier" | "accountant" | "seller" | "viewer";
+type UserRow = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  shop_id: string | null;
+  shop_name: string | null;
+  roles: Role[] | null;
+};
+
+const ROLES: Role[] = ["admin", "manager", "accountant", "cashier", "seller", "viewer"];
+
+function PlatformAdmins() {
+  const qc = useQueryClient();
+  const [q, setQ] = useState("");
+  const [target, setTarget] = useState<UserRow | null>(null);
+  const [shopId, setShopId] = useState<string>("");
+  const [role, setRole] = useState<Role>("viewer");
+
+  const users = useQuery({
+    queryKey: ["super-users"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("super_list_users");
+      if (error) throw error;
+      return (data ?? []) as UserRow[];
+    },
+  });
+  const shops = useQuery({
+    queryKey: ["super-shops"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("super_list_shops");
+      if (error) throw error;
+      return (data ?? []) as Shop[];
+    },
+  });
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return users.data ?? [];
+    return (users.data ?? []).filter((u) =>
+      [u.email, u.full_name, u.shop_name].filter(Boolean).some((v) => v!.toLowerCase().includes(term)),
+    );
+  }, [users.data, q]);
+
+  const assign = useMutation({
+    mutationFn: async () => {
+      if (!target || !shopId) throw new Error("Select user and shop");
+      const { error } = await supabase.rpc("super_assign_user_shop", {
+        _user_id: target.id,
+        _shop_id: shopId,
+        _role: role,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("User assigned");
+      qc.invalidateQueries({ queryKey: ["super-users"] });
+      setTarget(null);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const openAssign = (u: UserRow) => {
+    setTarget(u);
+    setShopId(u.shop_id ?? "");
+    const current = (u.roles ?? []).find((r) => r !== ("super_admin" as unknown as Role));
+    setRole((current as Role) ?? "viewer");
+  };
+
+  return (
+    <AppShell module="platform-admins">
+      <PageHeader
+        icon={ShieldCheck}
+        title="Platform Admin"
+        description="Super admin tools — assign users to a shop and set their role."
+      />
+
+
+      <div className="mb-4 flex items-center gap-3">
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search by email, name, or shop…"
+          className="max-w-sm"
+        />
+        <div className="text-sm text-muted-foreground">
+          {filtered.length} user{filtered.length === 1 ? "" : "s"} · {shops.data?.length ?? 0} shops
+        </div>
+      </div>
+
+      <div className="rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>User</TableHead>
+              <TableHead>Email</TableHead>
+              <TableHead>Current shop</TableHead>
+              <TableHead>Roles</TableHead>
+              <TableHead className="text-right">Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {users.isLoading && (
+              <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-6">Loading…</TableCell></TableRow>
+            )}
+            {!users.isLoading && filtered.length === 0 && (
+              <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-6">No users found.</TableCell></TableRow>
+            )}
+            {filtered.map((u) => (
+              <TableRow key={u.id}>
+                <TableCell className="font-medium">{u.full_name || "—"}</TableCell>
+                <TableCell>{u.email}</TableCell>
+                <TableCell>{u.shop_name || <span className="text-muted-foreground">— unassigned —</span>}</TableCell>
+                <TableCell className="space-x-1">
+                  {(u.roles ?? []).map((r) => (
+                    <Badge key={r} variant={r === ("super_admin" as unknown as Role) ? "default" : "secondary"}>{r}</Badge>
+                  ))}
+                  {(!u.roles || u.roles.length === 0) && <span className="text-muted-foreground">—</span>}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button size="sm" variant="outline" onClick={() => openAssign(u)}>
+                    <ShuffleIcon className="mr-1 h-4 w-4" /> Assign shop
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <Dialog open={!!target} onOpenChange={(v) => !v && setTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign user to a shop</DialogTitle>
+          </DialogHeader>
+          {target && (
+            <div className="space-y-4">
+              <div className="rounded-md border bg-muted/40 p-3 text-sm">
+                <div className="font-medium">{target.full_name || target.email}</div>
+                <div className="text-muted-foreground">{target.email}</div>
+              </div>
+              <div className="space-y-2">
+                <Label>Shop</Label>
+                <Select value={shopId} onValueChange={setShopId}>
+                  <SelectTrigger><SelectValue placeholder="Choose a shop" /></SelectTrigger>
+                  <SelectContent>
+                    {(shops.data ?? []).map((s) => (
+                      <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Role in this shop</Label>
+                <Select value={role} onValueChange={(v) => setRole(v as Role)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {ROLES.map((r) => (
+                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Super admin role is protected and cannot be assigned or removed here.
+                </p>
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setTarget(null)}>Cancel</Button>
+            <Button onClick={() => assign.mutate()} disabled={!shopId || assign.isPending}>
+              {assign.isPending ? "Assigning…" : "Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </AppShell>
+  );
+}

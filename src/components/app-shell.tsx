@@ -54,8 +54,10 @@ const NAV: { label: string; items: NavItem[] }[] = [
   { label: "System", items: [
     { to: "/branches", label: "Branches", icon: Building2, module: "branches" },
     { to: "/audit-log", label: "Audit Log", icon: ScrollText, module: "audit-log" },
+    { to: "/platform-admins", label: "Platform Admin", icon: ShieldCheck, module: "platform-admins" },
     { to: "/settings", label: "Settings", icon: Settings, module: "settings" },
   ]},
+
 ];
 
 export function AppShell({ children, module: requiredModule }: { children: ReactNode; module?: string }) {

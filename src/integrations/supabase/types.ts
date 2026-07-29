@@ -1497,6 +1497,34 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
         }[]
       }
+      super_assign_user_shop: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _shop_id: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      super_list_shops: {
+        Args: never
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }[]
+      }
+      super_list_users: {
+        Args: never
+        Returns: {
+          email: string
+          full_name: string
+          id: string
+          roles: Database["public"]["Enums"]["app_role"][]
+          shop_id: string
+          shop_name: string
+        }[]
+      }
       sync_my_employee_role: {
         Args: never
         Returns: {
