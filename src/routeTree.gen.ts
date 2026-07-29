@@ -21,7 +21,6 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedSalesRouteImport } from './routes/_authenticated/sales'
 import { Route as AuthenticatedRolePermissionsRouteImport } from './routes/_authenticated/role-permissions'
 import { Route as AuthenticatedQuotationsRouteImport } from './routes/_authenticated/quotations'
-import { Route as AuthenticatedPurchaseOrdersRouteImport } from './routes/_authenticated/purchase-orders'
 import { Route as AuthenticatedProfitLossRouteImport } from './routes/_authenticated/profit-loss'
 import { Route as AuthenticatedProductsRouteImport } from './routes/_authenticated/products'
 import { Route as AuthenticatedPosRouteImport } from './routes/_authenticated/pos'
@@ -35,6 +34,7 @@ import { Route as AuthenticatedChartOfAccountsRouteImport } from './routes/_auth
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
 import { Route as AuthenticatedBalanceSheetRouteImport } from './routes/_authenticated/balance-sheet'
 import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticated/audit-log'
+import { Route as AuthenticatedPurchaseOrdersIndexRouteImport } from './routes/_authenticated/purchase-orders.index'
 import { Route as AuthenticatedPurchaseOrdersIdRouteImport } from './routes/_authenticated/purchase-orders.$id'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -100,12 +100,6 @@ const AuthenticatedQuotationsRoute = AuthenticatedQuotationsRouteImport.update({
   path: '/quotations',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPurchaseOrdersRoute =
-  AuthenticatedPurchaseOrdersRouteImport.update({
-    id: '/purchase-orders',
-    path: '/purchase-orders',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedProfitLossRoute = AuthenticatedProfitLossRouteImport.update({
   id: '/profit-loss',
   path: '/profit-loss',
@@ -174,11 +168,17 @@ const AuthenticatedAuditLogRoute = AuthenticatedAuditLogRouteImport.update({
   path: '/audit-log',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPurchaseOrdersIndexRoute =
+  AuthenticatedPurchaseOrdersIndexRouteImport.update({
+    id: '/purchase-orders/',
+    path: '/purchase-orders/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPurchaseOrdersIdRoute =
   AuthenticatedPurchaseOrdersIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedPurchaseOrdersRoute,
+    id: '/purchase-orders/$id',
+    path: '/purchase-orders/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -198,7 +198,6 @@ export interface FileRoutesByFullPath {
   '/pos': typeof AuthenticatedPosRoute
   '/products': typeof AuthenticatedProductsRoute
   '/profit-loss': typeof AuthenticatedProfitLossRoute
-  '/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
   '/quotations': typeof AuthenticatedQuotationsRoute
   '/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/sales': typeof AuthenticatedSalesRoute
@@ -208,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
+  '/purchase-orders/': typeof AuthenticatedPurchaseOrdersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -226,7 +226,6 @@ export interface FileRoutesByTo {
   '/pos': typeof AuthenticatedPosRoute
   '/products': typeof AuthenticatedProductsRoute
   '/profit-loss': typeof AuthenticatedProfitLossRoute
-  '/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
   '/quotations': typeof AuthenticatedQuotationsRoute
   '/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/sales': typeof AuthenticatedSalesRoute
@@ -236,6 +235,7 @@ export interface FileRoutesByTo {
   '/stock-report': typeof AuthenticatedStockReportRoute
   '/suppliers': typeof AuthenticatedSuppliersRoute
   '/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
+  '/purchase-orders': typeof AuthenticatedPurchaseOrdersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -256,7 +256,6 @@ export interface FileRoutesById {
   '/_authenticated/pos': typeof AuthenticatedPosRoute
   '/_authenticated/products': typeof AuthenticatedProductsRoute
   '/_authenticated/profit-loss': typeof AuthenticatedProfitLossRoute
-  '/_authenticated/purchase-orders': typeof AuthenticatedPurchaseOrdersRouteWithChildren
   '/_authenticated/quotations': typeof AuthenticatedQuotationsRoute
   '/_authenticated/role-permissions': typeof AuthenticatedRolePermissionsRoute
   '/_authenticated/sales': typeof AuthenticatedSalesRoute
@@ -266,6 +265,7 @@ export interface FileRoutesById {
   '/_authenticated/stock-report': typeof AuthenticatedStockReportRoute
   '/_authenticated/suppliers': typeof AuthenticatedSuppliersRoute
   '/_authenticated/purchase-orders/$id': typeof AuthenticatedPurchaseOrdersIdRoute
+  '/_authenticated/purchase-orders/': typeof AuthenticatedPurchaseOrdersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,7 +286,6 @@ export interface FileRouteTypes {
     | '/pos'
     | '/products'
     | '/profit-loss'
-    | '/purchase-orders'
     | '/quotations'
     | '/role-permissions'
     | '/sales'
@@ -296,6 +295,7 @@ export interface FileRouteTypes {
     | '/stock-report'
     | '/suppliers'
     | '/purchase-orders/$id'
+    | '/purchase-orders/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -314,7 +314,6 @@ export interface FileRouteTypes {
     | '/pos'
     | '/products'
     | '/profit-loss'
-    | '/purchase-orders'
     | '/quotations'
     | '/role-permissions'
     | '/sales'
@@ -324,6 +323,7 @@ export interface FileRouteTypes {
     | '/stock-report'
     | '/suppliers'
     | '/purchase-orders/$id'
+    | '/purchase-orders'
   id:
     | '__root__'
     | '/'
@@ -343,7 +343,6 @@ export interface FileRouteTypes {
     | '/_authenticated/pos'
     | '/_authenticated/products'
     | '/_authenticated/profit-loss'
-    | '/_authenticated/purchase-orders'
     | '/_authenticated/quotations'
     | '/_authenticated/role-permissions'
     | '/_authenticated/sales'
@@ -353,6 +352,7 @@ export interface FileRouteTypes {
     | '/_authenticated/stock-report'
     | '/_authenticated/suppliers'
     | '/_authenticated/purchase-orders/$id'
+    | '/_authenticated/purchase-orders/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -448,13 +448,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuotationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/purchase-orders': {
-      id: '/_authenticated/purchase-orders'
-      path: '/purchase-orders'
-      fullPath: '/purchase-orders'
-      preLoaderRoute: typeof AuthenticatedPurchaseOrdersRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/profit-loss': {
       id: '/_authenticated/profit-loss'
       path: '/profit-loss'
@@ -546,29 +539,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAuditLogRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/purchase-orders/': {
+      id: '/_authenticated/purchase-orders/'
+      path: '/purchase-orders'
+      fullPath: '/purchase-orders/'
+      preLoaderRoute: typeof AuthenticatedPurchaseOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/purchase-orders/$id': {
       id: '/_authenticated/purchase-orders/$id'
-      path: '/$id'
+      path: '/purchase-orders/$id'
       fullPath: '/purchase-orders/$id'
       preLoaderRoute: typeof AuthenticatedPurchaseOrdersIdRouteImport
-      parentRoute: typeof AuthenticatedPurchaseOrdersRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
-
-interface AuthenticatedPurchaseOrdersRouteChildren {
-  AuthenticatedPurchaseOrdersIdRoute: typeof AuthenticatedPurchaseOrdersIdRoute
-}
-
-const AuthenticatedPurchaseOrdersRouteChildren: AuthenticatedPurchaseOrdersRouteChildren =
-  {
-    AuthenticatedPurchaseOrdersIdRoute: AuthenticatedPurchaseOrdersIdRoute,
-  }
-
-const AuthenticatedPurchaseOrdersRouteWithChildren =
-  AuthenticatedPurchaseOrdersRoute._addFileChildren(
-    AuthenticatedPurchaseOrdersRouteChildren,
-  )
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditLogRoute: typeof AuthenticatedAuditLogRoute
@@ -584,7 +570,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPosRoute: typeof AuthenticatedPosRoute
   AuthenticatedProductsRoute: typeof AuthenticatedProductsRoute
   AuthenticatedProfitLossRoute: typeof AuthenticatedProfitLossRoute
-  AuthenticatedPurchaseOrdersRoute: typeof AuthenticatedPurchaseOrdersRouteWithChildren
   AuthenticatedQuotationsRoute: typeof AuthenticatedQuotationsRoute
   AuthenticatedRolePermissionsRoute: typeof AuthenticatedRolePermissionsRoute
   AuthenticatedSalesRoute: typeof AuthenticatedSalesRoute
@@ -593,6 +578,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedStockMovementsRoute: typeof AuthenticatedStockMovementsRoute
   AuthenticatedStockReportRoute: typeof AuthenticatedStockReportRoute
   AuthenticatedSuppliersRoute: typeof AuthenticatedSuppliersRoute
+  AuthenticatedPurchaseOrdersIdRoute: typeof AuthenticatedPurchaseOrdersIdRoute
+  AuthenticatedPurchaseOrdersIndexRoute: typeof AuthenticatedPurchaseOrdersIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -609,8 +596,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPosRoute: AuthenticatedPosRoute,
   AuthenticatedProductsRoute: AuthenticatedProductsRoute,
   AuthenticatedProfitLossRoute: AuthenticatedProfitLossRoute,
-  AuthenticatedPurchaseOrdersRoute:
-    AuthenticatedPurchaseOrdersRouteWithChildren,
   AuthenticatedQuotationsRoute: AuthenticatedQuotationsRoute,
   AuthenticatedRolePermissionsRoute: AuthenticatedRolePermissionsRoute,
   AuthenticatedSalesRoute: AuthenticatedSalesRoute,
@@ -619,6 +604,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedStockMovementsRoute: AuthenticatedStockMovementsRoute,
   AuthenticatedStockReportRoute: AuthenticatedStockReportRoute,
   AuthenticatedSuppliersRoute: AuthenticatedSuppliersRoute,
+  AuthenticatedPurchaseOrdersIdRoute: AuthenticatedPurchaseOrdersIdRoute,
+  AuthenticatedPurchaseOrdersIndexRoute: AuthenticatedPurchaseOrdersIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

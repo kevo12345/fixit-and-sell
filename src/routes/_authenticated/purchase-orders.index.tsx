@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ClipboardList, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated/purchase-orders")({
+export const Route = createFileRoute("/_authenticated/purchase-orders/")({
   head: () => ({ meta: [{ title: "Purchase Orders — Stockwise ERP" }, { name: "description", content: "Create and receive purchase orders." }] }),
   component: PurchaseOrders,
 });
