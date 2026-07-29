@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +24,7 @@ type Line = { product_id: string; product_name: string; quantity: number; unit_c
 
 function PurchaseOrders() {
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [supplierId, setSupplierId] = useState<string>("");
   const [notes, setNotes] = useState("");
@@ -180,7 +181,14 @@ function PurchaseOrders() {
                   <td className="px-4 py-3"><Badge variant="outline" className={`capitalize ${statusColor(p.status)}`}>{p.status}</Badge></td>
                   <td className="px-4 py-3 text-right font-semibold">Ksh {Number(p.total).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="px-4 py-3 text-right">
-                    <Button size="sm" variant="outline" asChild><Link to="/purchase-orders/$id" params={{ id: p.id }}>Open</Link></Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      type="button"
+                      onClick={() => navigate({ to: "/purchase-orders/$id", params: { id: p.id } })}
+                    >
+                      Open
+                    </Button>
                   </td>
                 </tr>
               ))}
