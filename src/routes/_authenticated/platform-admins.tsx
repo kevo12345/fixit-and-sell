@@ -101,8 +101,9 @@ function PlatformAdmins() {
       <PageHeader
         icon={ShieldCheck}
         title="Platform Admin"
-        subtitle="Super admin tools — assign users to a shop and set their role."
+        description="Super admin tools — assign users to a shop and set their role."
       />
+
 
       <div className="mb-4 flex items-center gap-3">
         <Input
