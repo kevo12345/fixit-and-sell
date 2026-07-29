@@ -442,83 +442,85 @@ function Products() {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-2">
             <DialogTitle>{form.id ? "Edit product" : "New product"}</DialogTitle>
           </DialogHeader>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="col-span-2">
-              <Label>Name *</Label>
-              <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-            </div>
-            <div>
-              <Label>SKU</Label>
-              <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
-            </div>
-            <div>
-              <Label>Barcode</Label>
-              <Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} placeholder="EAN / UPC" />
-            </div>
-            <div>
-              <Label>Brand</Label>
-              <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
-            </div>
-            <div>
-              <Label>Category</Label>
-              <Select value={form.category_id || "none"} onValueChange={(v) => setForm({ ...form, category_id: v === "none" ? "" : v })}>
-                <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Uncategorised</SelectItem>
-                  {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Cost</Label>
-              <Input type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
-            </div>
-            <div>
-              <Label>Price</Label>
-              <Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
-            </div>
-            <div>
-              <Label>Stock</Label>
-              <Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
-            </div>
-            <div>
-              <Label>Min stock</Label>
-              <Input type="number" value={form.min_stock} onChange={(e) => setForm({ ...form, min_stock: e.target.value })} />
-            </div>
-            <div>
-              <Label>Reorder qty</Label>
-              <Input type="number" value={form.reorder_qty} onChange={(e) => setForm({ ...form, reorder_qty: e.target.value })} />
-            </div>
-            <div>
-              <Label>Unit</Label>
-              <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
-            </div>
-            <div>
-              <Label>Tax rate (%)</Label>
-              <Input type="number" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
-            </div>
-            <div>
-              <Label>Max discount % at POS</Label>
-              <Input type="number" min={0} max={100} value={form.max_discount_percent} onChange={(e) => setForm({ ...form, max_discount_percent: e.target.value })} />
-            </div>
-            <div className="col-span-2 flex items-center gap-2 rounded-md border p-3">
-              <input
-                id="allow_price_edit"
-                type="checkbox"
-                className="h-4 w-4"
-                checked={form.allow_price_edit}
-                onChange={(e) => setForm({ ...form, allow_price_edit: e.target.checked })}
-              />
-              <Label htmlFor="allow_price_edit" className="cursor-pointer">
-                Allow cashier to edit price at POS
-              </Label>
+          <div className="overflow-y-auto px-6 pb-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Label>Name *</Label>
+                <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              </div>
+              <div>
+                <Label>SKU</Label>
+                <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
+              </div>
+              <div>
+                <Label>Barcode</Label>
+                <Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} placeholder="EAN / UPC" />
+              </div>
+              <div>
+                <Label>Brand</Label>
+                <Input value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
+              </div>
+              <div>
+                <Label>Category</Label>
+                <Select value={form.category_id || "none"} onValueChange={(v) => setForm({ ...form, category_id: v === "none" ? "" : v })}>
+                  <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Uncategorised</SelectItem>
+                    {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Cost</Label>
+                <Input type="number" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} />
+              </div>
+              <div>
+                <Label>Price</Label>
+                <Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
+              </div>
+              <div>
+                <Label>Stock</Label>
+                <Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} />
+              </div>
+              <div>
+                <Label>Min stock</Label>
+                <Input type="number" value={form.min_stock} onChange={(e) => setForm({ ...form, min_stock: e.target.value })} />
+              </div>
+              <div>
+                <Label>Reorder qty</Label>
+                <Input type="number" value={form.reorder_qty} onChange={(e) => setForm({ ...form, reorder_qty: e.target.value })} />
+              </div>
+              <div>
+                <Label>Unit</Label>
+                <Input value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} />
+              </div>
+              <div>
+                <Label>Tax rate (%)</Label>
+                <Input type="number" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
+              </div>
+              <div>
+                <Label>Max discount % at POS</Label>
+                <Input type="number" min={0} max={100} value={form.max_discount_percent} onChange={(e) => setForm({ ...form, max_discount_percent: e.target.value })} />
+              </div>
+              <div className="sm:col-span-2 flex items-center gap-2 rounded-md border p-3">
+                <input
+                  id="allow_price_edit"
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={form.allow_price_edit}
+                  onChange={(e) => setForm({ ...form, allow_price_edit: e.target.checked })}
+                />
+                <Label htmlFor="allow_price_edit" className="cursor-pointer">
+                  Allow cashier to edit price at POS
+                </Label>
+              </div>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="px-6 pb-6 pt-2">
             <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
             <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
           </DialogFooter>
