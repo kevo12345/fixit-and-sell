@@ -54,6 +54,14 @@ function Sales() {
   const [cashierId, setCashierId] = useState<string>("all");
   const [productId, setProductId] = useState<string>("all");
   const [method, setMethod] = useState<string>("all");
+  const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
 
   useEffect(() => {
     void (async () => {
