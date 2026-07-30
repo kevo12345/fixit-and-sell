@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Multi-shop cloud POS + inventory built for hardware, electronics and retail shops. Works offline, syncs when you're back. By Swafie Tech Ltd." },
       { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/355e7aa7-f8fd-4dd6-807c-57784a05911e/id-preview-4cb986c5--db6a0d8e-1724-4c14-bc3b-eb6bfecc2bdd.lovable.app-1785161985321.png" },
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/355e7aa7-f8fd-4dd6-807c-57784a05911e/id-preview-4cb986c5--db6a0d8e-1724-4c14-bc3b-eb6bfecc2bdd.lovable.app-1785161985321.png" },
-      { name: "theme-color", content: "#e63c1e" },
+      { name: "theme-color", content: "#f07820" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
