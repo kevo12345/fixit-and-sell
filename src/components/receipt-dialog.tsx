@@ -1,17 +1,20 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Printer, Download } from "lucide-react";
+import { Printer, Download, UserPlus } from "lucide-react";
 import { downloadInvoicePdf, printReceipt, formatPaymentMethod, type ReceiptData } from "@/lib/receipt";
 
 export function ReceiptDialog({
   data,
   open,
   onOpenChange,
+  onNextCustomer,
 }: {
   data: ReceiptData | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  /** When provided, shows a "Serve next customer" action that skips printing. */
+  onNextCustomer?: () => void;
 }) {
   if (!data) return null;
   const c = data.currency ?? "Ksh";
