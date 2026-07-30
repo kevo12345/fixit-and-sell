@@ -25,6 +25,12 @@ export type ReceiptData = {
   tax?: number;
   discount?: number;
   total: number;
+  /** Cash/amount handed over by the customer. */
+  amount_paid?: number | null;
+  /** Change handed back to the customer. */
+  change_due?: number | null;
+  /** Customer's total outstanding credit after this sale (credit sales). */
+  credit_balance?: number | null;
   status?: "synced" | "queued";
   currency?: string;
   /** Optional shop logo as a data URL (base64) so it renders offline & in print windows. */
@@ -101,6 +107,9 @@ export function printReceipt(r: ReceiptData) {
       ${r.tax && r.show_tax !== false ? `<tr><td colspan="3" class="r muted">Tax</td><td class="r">${fmt(r.tax, c)}</td></tr>` : ""}
       ${r.discount ? `<tr><td colspan="3" class="r muted">Discount</td><td class="r">- ${fmt(r.discount, c)}</td></tr>` : ""}
       <tr class="tot"><td colspan="3" class="r">TOTAL</td><td class="r">${fmt(r.total, c)}</td></tr>
+      ${r.amount_paid != null ? `<tr><td colspan="3" class="r muted">Amount Given</td><td class="r">${fmt(r.amount_paid, c)}</td></tr>` : ""}
+      ${r.change_due != null ? `<tr><td colspan="3" class="r muted">Balance / Change</td><td class="r">${fmt(r.change_due, c)}</td></tr>` : ""}
+      ${r.credit_balance != null ? `<tr><td colspan="3" class="r muted">Total Credit Owed</td><td class="r">${fmt(r.credit_balance, c)}</td></tr>` : ""}
     </tfoot>
   </table>
   <hr/>
@@ -226,6 +235,10 @@ export function downloadInvoicePdf(r: ReceiptData) {
   if (r.discount) totalsRow("Discount", `- ${fmt(r.discount, c)}`);
   doc.setFontSize(11);
   totalsRow("TOTAL", fmt(r.total, c), true);
+  doc.setFontSize(9);
+  if (r.amount_paid != null) totalsRow("Amount Given", fmt(r.amount_paid, c));
+  if (r.change_due != null) totalsRow("Balance / Change", fmt(r.change_due, c));
+  if (r.credit_balance != null) totalsRow("Total Credit Owed", fmt(r.credit_balance, c), true);
 
   y += 16;
   doc.setFont("helvetica", "italic");

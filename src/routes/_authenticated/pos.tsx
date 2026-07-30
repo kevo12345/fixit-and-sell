@@ -48,6 +48,8 @@ function POS() {
   const [payment, setPayment] = useState<Payment>("cash");
   const [customer, setCustomer] = useState("");
   const [customerId, setCustomerId] = useState<string | null>(null);
+  const [amountGiven, setAmountGiven] = useState("");
+
   const [busy, setBusy] = useState(false);
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
@@ -258,6 +260,9 @@ function POS() {
 
   const subtotal = cart.reduce((s, c) => s + c.quantity * c.unit_price, 0);
   const total = subtotal;
+  const paidNum = Number(amountGiven);
+  const hasPaid = amountGiven.trim() !== "" && Number.isFinite(paidNum) && paidNum > 0;
+  const changeDue = hasPaid ? paidNum - total : 0;
 
   const submittingRef = useRef(false);
   const checkout = async () => {
@@ -304,6 +309,11 @@ function POS() {
           payment_method: payment,
           items: receiptItems,
           subtotal, tax: 0, discount: 0, total, status: "synced",
+          amount_paid: payment !== "credit" && hasPaid ? paidNum : undefined,
+          change_due: payment !== "credit" && hasPaid ? changeDue : undefined,
+          credit_balance: payment === "credit" && selectedCustomer
+            ? Number(selectedCustomer.balance) + total
+            : undefined,
         });
       } else {
         const localReceipt = `OFFLINE-${new Date().toISOString().replace(/[-:.TZ]/g, "").slice(0, 14)}-${crypto.randomUUID().slice(0, 4)}`;
@@ -329,11 +339,14 @@ function POS() {
           payment_method: payment,
           items: receiptItems,
           subtotal, tax: 0, discount: 0, total, status: "queued",
+          amount_paid: hasPaid ? paidNum : undefined,
+          change_due: hasPaid ? changeDue : undefined,
         });
       }
       setCart([]);
       setCustomer("");
       setCustomerId(null);
+      setAmountGiven("");
       if (payment === "credit") setPayment("cash");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Checkout failed");
@@ -664,6 +677,36 @@ function POS() {
                 <p className="mt-2 text-xs text-amber-600">Select a customer to charge on credit.</p>
               )}
             </div>
+
+            {payment !== "credit" && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="pos-amount-given">
+                  Amount given
+                </label>
+                <Input
+                  id="pos-amount-given"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={amountGiven}
+                  onChange={(e) => setAmountGiven(e.target.value)}
+                />
+                {hasPaid && (
+                  <p className={`text-xs font-medium ${changeDue < 0 ? "text-destructive" : "text-muted-foreground"}`}>
+                    {changeDue < 0
+                      ? `Short by Ksh ${Math.abs(changeDue).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+                      : `Balance / change: Ksh ${changeDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+                  </p>
+                )}
+              </div>
+            )}
+            {payment === "credit" && selectedCustomer && cart.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Total credit after this sale: Ksh {(Number(selectedCustomer.balance) + total).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </p>
+            )}
 
             <div className="space-y-1 text-sm">
               <div className="flex justify-between text-muted-foreground">

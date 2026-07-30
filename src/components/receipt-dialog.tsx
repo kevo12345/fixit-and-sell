@@ -78,6 +78,16 @@ export function ReceiptDialog({
           <div className="mt-1 flex justify-between border-t pt-1 text-sm font-bold">
             <span>TOTAL</span><span>{fmt(data.total)}</span>
           </div>
+          {data.amount_paid != null && (
+            <div className="flex justify-between"><span>Amount Given</span><span>{fmt(data.amount_paid)}</span></div>
+          )}
+          {data.change_due != null && (
+            <div className="flex justify-between"><span>Balance / Change</span><span>{fmt(data.change_due)}</span></div>
+          )}
+          {data.credit_balance != null && (
+            <div className="flex justify-between font-bold"><span>Total Credit Owed</span><span>{fmt(data.credit_balance)}</span></div>
+          )}
+
           {data.footer_note && (
             <>
               <div className="my-2 border-t border-dashed" />
