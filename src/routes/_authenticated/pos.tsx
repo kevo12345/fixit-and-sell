@@ -694,7 +694,16 @@ function POS() {
           {cart.reduce((s, c) => s + c.quantity, 0)} · Ksh {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
         </button>
       )}
-      <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
+      <ReceiptDialog
+        data={receipt}
+        open={!!receipt}
+        onOpenChange={(v) => !v && setReceipt(null)}
+        onNextCustomer={() => {
+          setReceipt(null);
+          setSearch("");
+          toast.success("Ready for the next customer");
+        }}
+      />
 
     </div>
   );
