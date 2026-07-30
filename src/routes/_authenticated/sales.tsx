@@ -11,12 +11,17 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Loader2, Printer, Search, X } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { CalendarDays, Loader2, Printer, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
 import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
 import { DateTimePicker } from "@/components/date-time-picker";
+import { printDailySalesReport } from "@/lib/daily-report";
+
 
 
 export const Route = createFileRoute("/_authenticated/sales")({
@@ -47,6 +52,16 @@ type SaleRow = {
 function Sales() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  // Daily report
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportDay, setReportDay] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  const [reportCashier, setReportCashier] = useState<string>("all");
+
 
   // Filters
   const [from, setFrom] = useState<string>(""); // datetime-local
@@ -151,6 +166,89 @@ function Sales() {
     setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
 
+  const printDailyReport = async () => {
+    setReportBusy(true);
+    try {
+      const start = new Date(`${reportDay}T00:00:00`);
+      const end = new Date(`${reportDay}T23:59:59.999`);
+
+      let q = supabase
+        .from("sales")
+        .select("id, receipt_number, created_at, payment_method, subtotal, tax, discount, total, cashier_id")
+        .gte("created_at", start.toISOString())
+        .lte("created_at", end.toISOString())
+        .order("created_at", { ascending: true });
+      if (reportCashier !== "all") q = q.eq("cashier_id", reportCashier);
+      const { data: rows, error } = await q;
+      if (error) throw error;
+      const daySales = rows ?? [];
+
+      // Cashier names
+      const ids = Array.from(new Set(daySales.map((s) => s.cashier_id).filter(Boolean))) as string[];
+      const names = new Map<string, string | null>();
+      if (ids.length) {
+        const { data: profs } = await supabase.from("profiles").select("id, full_name").in("id", ids);
+        for (const p of profs ?? []) names.set(p.id, p.full_name);
+      }
+
+      // Items sold
+      const saleIds = daySales.map((s) => s.id);
+      const itemMap = new Map<string, { name: string; quantity: number; total: number }>();
+      if (saleIds.length) {
+        const { data: items, error: itemErr } = await supabase
+          .from("sale_items")
+          .select("product_name, quantity, subtotal, sale_id")
+          .in("sale_id", saleIds);
+        if (itemErr) throw itemErr;
+        for (const it of items ?? []) {
+          const cur = itemMap.get(it.product_name) ?? { name: it.product_name, quantity: 0, total: 0 };
+          cur.quantity += Number(it.quantity);
+          cur.total += Number(it.subtotal);
+          itemMap.set(it.product_name, cur);
+        }
+      }
+
+      const { data: u } = await supabase.auth.getUser();
+      let shopName = (typeof window !== "undefined" ? localStorage.getItem("sw:shop:name") : null) ?? "Your Shop";
+      if (u.user) {
+        const { data: prof } = await supabase
+          .from("profiles").select("shops:shop_id(name)").eq("id", u.user.id).maybeSingle();
+        shopName = (prof as { shops?: { name?: string } | null } | null)?.shops?.name ?? shopName;
+      }
+      const settings = loadReceiptSettings();
+
+      printDailySalesReport({
+        day: start,
+        shop_name: shopName,
+        shop_phone: settings.shop_phone,
+        shop_address: settings.shop_address,
+        footer_note: "End of daily report",
+        logo_data_url: settings.logo_data_url,
+        cashier_label:
+          reportCashier === "all"
+            ? "All cashiers"
+            : cashiers.find((c) => c.id === reportCashier)?.full_name || "Selected cashier",
+        sales: daySales.map((s) => ({
+          receipt_number: s.receipt_number,
+          created_at: s.created_at,
+          payment_method: s.payment_method,
+          total: Number(s.total),
+          subtotal: Number(s.subtotal),
+          tax: Number(s.tax),
+          discount: Number(s.discount),
+          cashier_name: s.cashier_id ? names.get(s.cashier_id) ?? null : null,
+        })),
+        items: Array.from(itemMap.values()),
+      });
+      setReportOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not build the daily report");
+    } finally {
+      setReportBusy(false);
+    }
+  };
+
+
 
   const openReceipt = async (s: SaleRow) => {
     setLoadingId(s.id);
@@ -203,12 +301,18 @@ function Sales() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
-          <p className="mt-1 text-muted-foreground">
-            {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
+            <p className="mt-1 text-muted-foreground">
+              {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setReportOpen(true)}>
+            <CalendarDays className="mr-2 h-4 w-4" /> Daily report
+          </Button>
         </div>
+
 
         <Card className="p-4">
           <div className="mb-3">
@@ -325,6 +429,43 @@ function Sales() {
         </div>
       </div>
       <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Print daily sales report</DialogTitle>
+            <DialogDescription>
+              Pick a day — the summary prints on your 80mm thermal printer.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs">Day</Label>
+              <Input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Cashier</Label>
+              <Select value={reportCashier} onValueChange={setReportCashier}>
+                <SelectTrigger><SelectValue placeholder="All cashiers" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All cashiers</SelectItem>
+                  {cashiers.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.full_name || "Unnamed"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
+            <Button onClick={printDailyReport} disabled={reportBusy || !reportDay}>
+              {reportBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
+              Print report
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </AppShell>
   );
 }
