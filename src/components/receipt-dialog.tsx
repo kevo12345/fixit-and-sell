@@ -86,7 +86,12 @@ export function ReceiptDialog({
           )}
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-2">
+        <DialogFooter className="flex-col gap-2 sm:flex-row sm:gap-2">
+          {onNextCustomer && (
+            <Button variant="ghost" className="sm:mr-auto" onClick={onNextCustomer}>
+              <UserPlus className="mr-2 h-4 w-4" /> Next customer
+            </Button>
+          )}
           <Button variant="outline" onClick={() => printReceipt(data)}>
             <Printer className="mr-2 h-4 w-4" /> Print
           </Button>
