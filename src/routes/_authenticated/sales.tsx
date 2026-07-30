@@ -156,6 +156,89 @@ function Sales() {
     setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
 
+  const printDailyReport = async () => {
+    setReportBusy(true);
+    try {
+      const start = new Date(`${reportDay}T00:00:00`);
+      const end = new Date(`${reportDay}T23:59:59.999`);
+
+      let q = supabase
+        .from("sales")
+        .select("id, receipt_number, created_at, payment_method, subtotal, tax, discount, total, cashier_id")
+        .gte("created_at", start.toISOString())
+        .lte("created_at", end.toISOString())
+        .order("created_at", { ascending: true });
+      if (reportCashier !== "all") q = q.eq("cashier_id", reportCashier);
+      const { data: rows, error } = await q;
+      if (error) throw error;
+      const daySales = rows ?? [];
+
+      // Cashier names
+      const ids = Array.from(new Set(daySales.map((s) => s.cashier_id).filter(Boolean))) as string[];
+      const names = new Map<string, string | null>();
+      if (ids.length) {
+        const { data: profs } = await supabase.from("profiles").select("id, full_name").in("id", ids);
+        for (const p of profs ?? []) names.set(p.id, p.full_name);
+      }
+
+      // Items sold
+      const saleIds = daySales.map((s) => s.id);
+      const itemMap = new Map<string, { name: string; quantity: number; total: number }>();
+      if (saleIds.length) {
+        const { data: items, error: itemErr } = await supabase
+          .from("sale_items")
+          .select("product_name, quantity, subtotal, sale_id")
+          .in("sale_id", saleIds);
+        if (itemErr) throw itemErr;
+        for (const it of items ?? []) {
+          const cur = itemMap.get(it.product_name) ?? { name: it.product_name, quantity: 0, total: 0 };
+          cur.quantity += Number(it.quantity);
+          cur.total += Number(it.subtotal);
+          itemMap.set(it.product_name, cur);
+        }
+      }
+
+      const { data: u } = await supabase.auth.getUser();
+      let shopName = (typeof window !== "undefined" ? localStorage.getItem("sw:shop:name") : null) ?? "Your Shop";
+      if (u.user) {
+        const { data: prof } = await supabase
+          .from("profiles").select("shops:shop_id(name)").eq("id", u.user.id).maybeSingle();
+        shopName = (prof as { shops?: { name?: string } | null } | null)?.shops?.name ?? shopName;
+      }
+      const settings = loadReceiptSettings();
+
+      printDailySalesReport({
+        day: start,
+        shop_name: shopName,
+        shop_phone: settings.shop_phone,
+        shop_address: settings.shop_address,
+        footer_note: "End of daily report",
+        logo_data_url: settings.logo_data_url,
+        cashier_label:
+          reportCashier === "all"
+            ? "All cashiers"
+            : cashiers.find((c) => c.id === reportCashier)?.full_name || "Selected cashier",
+        sales: daySales.map((s) => ({
+          receipt_number: s.receipt_number,
+          created_at: s.created_at,
+          payment_method: s.payment_method,
+          total: Number(s.total),
+          subtotal: Number(s.subtotal),
+          tax: Number(s.tax),
+          discount: Number(s.discount),
+          cashier_name: s.cashier_id ? names.get(s.cashier_id) ?? null : null,
+        })),
+        items: Array.from(itemMap.values()),
+      });
+      setReportOpen(false);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not build the daily report");
+    } finally {
+      setReportBusy(false);
+    }
+  };
+
+
 
   const openReceipt = async (s: SaleRow) => {
     setLoadingId(s.id);
