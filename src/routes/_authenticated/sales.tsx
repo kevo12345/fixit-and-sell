@@ -183,12 +183,13 @@ function Sales() {
           <div className="grid gap-3 md:grid-cols-5">
             <div>
               <Label className="text-xs">From</Label>
-              <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DateTimePicker value={from} onChange={setFrom} placeholder="Any start" defaultTime="00:00" />
             </div>
             <div>
               <Label className="text-xs">To</Label>
-              <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DateTimePicker value={to} onChange={setTo} placeholder="Any end" defaultTime="23:59" />
             </div>
+
             <div>
               <Label className="text-xs">Cashier</Label>
               <Select value={cashierId} onValueChange={setCashierId}>
