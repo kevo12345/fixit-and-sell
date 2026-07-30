@@ -285,7 +285,7 @@ function EmployeesPage() {
       </div>
 
       <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-md">
           <DialogHeader>
             <DialogTitle>
               {loginMode === "create" ? `Create login for ${loginTarget?.full_name ?? ""}` : `Reset password for ${loginTarget?.full_name ?? ""}`}
@@ -327,7 +327,7 @@ function EmployeesPage() {
 
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editing ? "Edit employee" : "Add employee"}</DialogTitle></DialogHeader>
           <div className="grid gap-3 md:grid-cols-2">
             <div>

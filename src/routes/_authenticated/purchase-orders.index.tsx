@@ -96,7 +96,7 @@ function PurchaseOrders() {
           actions={
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild><Button><Plus className="mr-1.5 h-4 w-4" /> New PO</Button></DialogTrigger>
-              <DialogContent className="max-w-3xl">
+              <DialogContent className="w-[calc(100vw-2rem)] max-w-3xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader><DialogTitle>New Purchase Order</DialogTitle></DialogHeader>
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

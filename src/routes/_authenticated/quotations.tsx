@@ -274,7 +274,7 @@ function QuotationsPage() {
             <DialogTrigger asChild>
               <Button><Plus className="h-4 w-4 mr-2" />New Quotation</Button>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="w-[calc(100vw-2rem)] max-w-4xl max-h-[90vh] overflow-y-auto">
               <DialogHeader><DialogTitle>New Quotation</DialogTitle></DialogHeader>
 
               <div className="grid gap-4 sm:grid-cols-2">
