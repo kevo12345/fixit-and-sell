@@ -9,13 +9,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
-  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
+  Menu, ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import { getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { AccessDenied } from "@/components/erp/access-denied";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import { usePermissions } from "@/hooks/use-permissions";
 
@@ -80,6 +81,7 @@ export function AppShell({ children, module: requiredModule }: { children: React
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
   const [pending, setPending] = useState(0);
+  const [mobileNav, setMobileNav] = useState(false);
 
   const refreshPending = async () => setPending((await getQueue()).length);
 
