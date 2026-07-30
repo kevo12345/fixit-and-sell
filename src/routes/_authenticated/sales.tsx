@@ -53,6 +53,16 @@ function Sales() {
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
+  // Daily report
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportBusy, setReportBusy] = useState(false);
+  const [reportDay, setReportDay] = useState<string>(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  });
+  const [reportCashier, setReportCashier] = useState<string>("all");
+
+
   // Filters
   const [from, setFrom] = useState<string>(""); // datetime-local
   const [to, setTo] = useState<string>("");
