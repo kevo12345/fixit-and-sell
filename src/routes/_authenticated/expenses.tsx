@@ -73,7 +73,7 @@ function Expenses() {
                 <DialogContent>
                   <DialogHeader><DialogTitle>New Expense</DialogTitle></DialogHeader>
                   <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <Label>Category</Label>
                         <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
@@ -83,7 +83,7 @@ function Expenses() {
                       </div>
                       <div><Label>Amount (Ksh)</Label><Input type="number" min={0} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} /></div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div><Label>Paid on</Label><Input type="date" value={form.paid_on} onChange={(e) => setForm({ ...form, paid_on: e.target.value })} /></div>
                       <div>
                         <Label>Payment method</Label>
