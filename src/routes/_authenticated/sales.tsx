@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
 import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
+import { DateTimePicker } from "@/components/date-time-picker";
+
 
 export const Route = createFileRoute("/_authenticated/sales")({
   head: () => ({
@@ -80,26 +82,36 @@ function Sales() {
     },
   });
 
-  const { data: sales = [], isLoading } = useQuery({
+  const { data: sales = [], isLoading, error } = useQuery({
     queryKey: ["sales-all", from, to, cashierId, productId, method],
     queryFn: async () => {
-      const sel = (s: string): string => s;
-      const base = productId !== "all"
-        ? "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id, cashier:profiles!sales_cashier_id_fkey(full_name), sale_items!inner(product_id)"
-        : "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id, cashier:profiles!sales_cashier_id_fkey(full_name)";
-      let q = supabase.from("sales").select(sel(base)).order("created_at", { ascending: false }).limit(500);
+      const cols = "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id";
+      const base = productId !== "all" ? `${cols}, sale_items!inner(product_id)` : cols;
+      let q = supabase.from("sales").select(base).order("created_at", { ascending: false }).limit(500);
       if (from) q = q.gte("created_at", new Date(from).toISOString());
       if (to) q = q.lte("created_at", new Date(to).toISOString());
       if (cashierId !== "all") q = q.eq("cashier_id", cashierId);
       if (method !== "all") q = q.eq("payment_method", method);
       if (productId !== "all") q = q.eq("sale_items.product_id", productId);
-      const { data, error } = await q.returns<SaleRow[]>();
+      const { data, error } = await q.returns<Omit<SaleRow, "cashier">[]>();
       if (error) throw error;
       // dedupe (inner join can duplicate when multiple sale_items match)
       const seen = new Set<string>();
-      return (data ?? []).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+      const rows = (data ?? []).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+
+      const ids = Array.from(new Set(rows.map((r) => r.cashier_id).filter(Boolean))) as string[];
+      const names = new Map<string, string | null>();
+      if (ids.length) {
+        const { data: profs } = await supabase.from("profiles").select("id, full_name").in("id", ids);
+        for (const p of profs ?? []) names.set(p.id, p.full_name);
+      }
+      return rows.map((r) => ({
+        ...r,
+        cashier: r.cashier_id ? { full_name: names.get(r.cashier_id) ?? null } : null,
+      })) as SaleRow[];
     },
   });
+
 
   const totals = useMemo(() => {
     let count = sales.length, total = 0;
@@ -173,12 +185,13 @@ function Sales() {
           <div className="grid gap-3 md:grid-cols-5">
             <div>
               <Label className="text-xs">From</Label>
-              <Input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />
+              <DateTimePicker value={from} onChange={setFrom} placeholder="Any start" defaultTime="00:00" />
             </div>
             <div>
               <Label className="text-xs">To</Label>
-              <Input type="datetime-local" value={to} onChange={(e) => setTo(e.target.value)} />
+              <DateTimePicker value={to} onChange={setTo} placeholder="Any end" defaultTime="23:59" />
             </div>
+
             <div>
               <Label className="text-xs">Cashier</Label>
               <Select value={cashierId} onValueChange={setCashierId}>
@@ -242,8 +255,11 @@ function Sales() {
             <tbody className="divide-y">
               {isLoading ? (
                 <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
+              ) : error ? (
+                <tr><td colSpan={7} className="p-8 text-center text-destructive">Could not load sales: {error instanceof Error ? error.message : "Unknown error"}</td></tr>
               ) : sales.length === 0 ? (
                 <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No sales match your filters.</td></tr>
+
               ) : (
                 sales.map((s) => (
                   <tr key={s.id} className="hover:bg-muted/40">
