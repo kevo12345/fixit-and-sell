@@ -211,7 +211,20 @@ function Sales() {
         </div>
 
         <Card className="p-4">
+          <div className="mb-3">
+            <Label className="text-xs">Search</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="pl-9"
+                placeholder="Receipt number, product name, or customer name…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
           <div className="grid gap-3 md:grid-cols-5">
+
             <div>
               <Label className="text-xs">From</Label>
               <DateTimePicker value={from} onChange={setFrom} placeholder="Any start" defaultTime="00:00" />
