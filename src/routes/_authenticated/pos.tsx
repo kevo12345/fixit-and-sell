@@ -48,6 +48,8 @@ function POS() {
   const [payment, setPayment] = useState<Payment>("cash");
   const [customer, setCustomer] = useState("");
   const [customerId, setCustomerId] = useState<string | null>(null);
+  const [amountGiven, setAmountGiven] = useState("");
+
   const [busy, setBusy] = useState(false);
   const [offlineProducts, setOfflineProducts] = useState<CachedProduct[]>([]);
   const [offlineCategories, setOfflineCategories] = useState<CachedCategory[]>([]);
