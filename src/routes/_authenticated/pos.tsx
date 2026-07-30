@@ -482,7 +482,7 @@ function POS() {
                   key={p.id}
                   disabled={out}
                   onClick={() => addToCart(p)}
-                  className={`group flex flex-col overflow-hidden rounded-xl border bg-card text-left transition ${
+                  className={`group flex flex-col overflow-x-auto rounded-xl border bg-card text-left transition ${
                     out ? "opacity-50" : "hover:border-primary hover:shadow-md"
                   }`}
                   style={{ boxShadow: "var(--shadow-card)" }}
@@ -637,7 +637,7 @@ function POS() {
             </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {([
                   { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },

@@ -77,7 +77,7 @@ function Branches() {
                 <DialogHeader><DialogTitle>New Branch</DialogTitle></DialogHeader>
                 <div className="space-y-3">
                   <div><Label>Name</Label><Input value={branchForm.name} onChange={(e) => setBranchForm({ ...branchForm, name: e.target.value })} /></div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div><Label>Code</Label><Input value={branchForm.code} onChange={(e) => setBranchForm({ ...branchForm, code: e.target.value })} /></div>
                     <div><Label>Phone</Label><Input value={branchForm.phone} onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })} /></div>
                   </div>

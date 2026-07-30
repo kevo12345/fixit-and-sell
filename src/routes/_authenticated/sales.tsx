@@ -202,7 +202,7 @@ function Sales() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
           <p className="mt-1 text-muted-foreground">
@@ -281,8 +281,8 @@ function Sales() {
           </div>
         </Card>
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Receipt</th>

@@ -9,13 +9,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
-  ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
+  Menu, ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import { getQueue } from "@/lib/offline";
 import { syncQueuedSales } from "@/lib/sync-queue";
 import { AccessDenied } from "@/components/erp/access-denied";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import { usePermissions } from "@/hooks/use-permissions";
 
@@ -80,6 +81,7 @@ export function AppShell({ children, module: requiredModule }: { children: React
   const [email, setEmail] = useState<string>("");
   const [shopName, setShopName] = useState<string>("");
   const [pending, setPending] = useState(0);
+  const [mobileNav, setMobileNav] = useState(false);
 
   const refreshPending = async () => setPending((await getQueue()).length);
 
@@ -117,80 +119,101 @@ export function AppShell({ children, module: requiredModule }: { children: React
     navigate({ to: "/auth", replace: true });
   };
 
+  const navContent = (onNavigate?: () => void) => (
+    <nav className="flex-1 space-y-5 overflow-y-auto p-3">
+      {visibleNav.map((section) => (
+        <div key={section.label}>
+          <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {section.label}
+          </p>
+          {section.items.map((item) => {
+            const active = location.pathname === item.to || location.pathname.startsWith(item.to + "/");
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+                  active
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                    : item.highlight
+                      ? "text-primary hover:bg-sidebar-accent font-medium"
+                      : "hover:bg-sidebar-accent"
+                }`}
+              >
+                <item.icon className="h-4 w-4 shrink-0" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
+    </nav>
+  );
+
   return (
     <div className="flex min-h-screen bg-background">
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-hidden border-r bg-sidebar text-sidebar-foreground md:flex">
         <div className="border-b p-4"><BrandLogo /></div>
-        <nav className="flex-1 space-y-5 overflow-y-auto p-3">
-          {visibleNav.map((section) => (
-            <div key={section.label}>
-              <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                {section.label}
-              </p>
-              {section.items.map((item) => {
-                const active = location.pathname === item.to || location.pathname.startsWith(item.to + "/");
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
-                      active
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                        : item.highlight
-                          ? "text-primary hover:bg-sidebar-accent font-medium"
-                          : "hover:bg-sidebar-accent"
-                    }`}
-                  >
-                    <item.icon className="h-4 w-4" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
+        {navContent()}
         <div className="border-t p-4 text-xs text-muted-foreground">
           Developed &amp; Managed by <span className="font-medium text-foreground">Swafie Technologies</span>, © 2026
         </div>
       </aside>
 
+      <Sheet open={mobileNav} onOpenChange={setMobileNav}>
+        <SheetContent side="left" className="w-[17rem] bg-sidebar p-0 text-sidebar-foreground">
+          <SheetHeader className="border-b p-4 text-left">
+            <SheetTitle asChild><div><BrandLogo /></div></SheetTitle>
+          </SheetHeader>
+          <div className="flex h-[calc(100vh-4.5rem)] flex-col">{navContent(() => setMobileNav(false))}</div>
+        </SheetContent>
+      </Sheet>
+
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center gap-3 border-b bg-card px-4 md:px-6">
+        <header className="flex h-16 items-center gap-2 border-b bg-card px-3 sm:gap-3 md:px-6">
+          <Button variant="ghost" size="icon" className="shrink-0 md:hidden" onClick={() => setMobileNav(true)} aria-label="Open menu">
+            <Menu className="h-5 w-5" />
+          </Button>
           <div className="hidden items-center gap-2 md:flex">
-            <Store className="h-5 w-5 text-muted-foreground" />
-            <span className="text-sm font-medium">{shopName || "Your Shop"}</span>
+            <Store className="h-5 w-5 shrink-0 text-muted-foreground" />
+            <span className="truncate text-sm font-medium">{shopName || "Your Shop"}</span>
           </div>
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="relative mx-auto hidden w-full max-w-md sm:block">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input placeholder="Search products, sales…" className="pl-9" />
           </div>
+          <div className="flex-1 sm:hidden" />
           {online ? (
-            <Badge variant="outline" className="hidden gap-1 border-green-300 text-green-700 md:inline-flex">
+            <Badge variant="outline" className="hidden gap-1 border-green-300 text-green-700 lg:inline-flex">
               <Wifi className="h-3 w-3" /> Online
             </Badge>
           ) : (
-            <Badge variant="outline" className="hidden gap-1 border-amber-300 bg-amber-50 text-amber-700 md:inline-flex">
+            <Badge variant="outline" className="hidden gap-1 border-amber-300 bg-amber-50 text-amber-700 lg:inline-flex">
               <WifiOff className="h-3 w-3" /> Offline
             </Badge>
           )}
           {pending > 0 && (
-            <Badge variant="outline" className="gap-1 border-primary/40 text-primary">
+            <Badge variant="outline" className="hidden gap-1 border-primary/40 text-primary sm:inline-flex">
               <CloudUpload className="h-3 w-3" /> {pending} to sync
             </Badge>
           )}
           <ThemeToggle />
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/pos"><ShoppingCart className="mr-1.5 h-4 w-4" /> Open POS</Link>
+          <Button variant="outline" size="sm" asChild className="shrink-0">
+            <Link to="/pos"><ShoppingCart className="h-4 w-4 sm:mr-1.5" /> <span className="hidden sm:inline">Open POS</span></Link>
           </Button>
-          <div className="hidden items-center gap-2 md:flex">
-            <div className="text-right text-xs leading-tight">
-              <div className="font-medium">{name || "User"}</div>
-              <div className="text-muted-foreground">{email}</div>
+          <div className="hidden items-center gap-2 lg:flex">
+            <div className="max-w-[10rem] text-right text-xs leading-tight">
+              <div className="truncate font-medium">{name || "User"}</div>
+              <div className="truncate text-muted-foreground">{email}</div>
             </div>
             <Button variant="ghost" size="icon" onClick={signOut} title="Sign out">
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
+          <Button variant="ghost" size="icon" onClick={signOut} title="Sign out" className="lg:hidden">
+            <LogOut className="h-4 w-4" />
+          </Button>
         </header>
         <main className="flex-1 overflow-auto">
           {denied ? (
@@ -199,8 +222,6 @@ export function AppShell({ children, module: requiredModule }: { children: React
             children
           )}
         </main>
-
-
       </div>
     </div>
   );

@@ -44,7 +44,7 @@ function PODetail() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-4xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6 md:p-8">
         <Button variant="ghost" size="sm" onClick={() => nav({ to: "/purchase-orders" })}><ArrowLeft className="mr-1 h-4 w-4" /> Back</Button>
         {isLoading || !po ? (
           <p className="text-muted-foreground">Loading…</p>
@@ -65,8 +65,8 @@ function PODetail() {
               }
             />
 
-            <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+              <table className="w-full min-w-[680px] text-sm">
                 <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
                   <tr>
                     <th className="px-4 py-3">Product</th><th className="px-4 py-3 text-right">Qty</th>

@@ -56,7 +56,8 @@ function Journal() {
                 </div>
                 <span className="text-muted-foreground">{e.memo}</span>
               </div>
-              <table className="w-full text-sm">
+              <div className="overflow-x-auto">
+              <table className="w-full min-w-[520px] text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr><th className="px-4 py-1 text-left">Account</th><th className="px-4 py-1 text-right">Debit</th><th className="px-4 py-1 text-right">Credit</th></tr>
                 </thead>
@@ -70,6 +71,7 @@ function Journal() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           ))}
         </div>

@@ -59,7 +59,7 @@ function Expenses() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
         <PageHeader
           title="Expenses"
           description={`This month: Ksh ${monthTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} • All-time: Ksh ${total.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
@@ -73,7 +73,7 @@ function Expenses() {
                 <DialogContent>
                   <DialogHeader><DialogTitle>New Expense</DialogTitle></DialogHeader>
                   <div className="space-y-3">
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <Label>Category</Label>
                         <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
@@ -83,7 +83,7 @@ function Expenses() {
                       </div>
                       <div><Label>Amount (Ksh)</Label><Input type="number" min={0} step="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: Number(e.target.value) })} /></div>
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div><Label>Paid on</Label><Input type="date" value={form.paid_on} onChange={(e) => setForm({ ...form, paid_on: e.target.value })} /></div>
                       <div>
                         <Label>Payment method</Label>
@@ -109,8 +109,8 @@ function Expenses() {
           }
         />
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Date</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Vendor</th>

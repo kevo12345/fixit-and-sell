@@ -56,7 +56,7 @@ function ChartOfAccounts() {
           <DialogContent>
             <DialogHeader><DialogTitle>New account</DialogTitle></DialogHeader>
             <div className="grid gap-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div><Label>Code</Label><Input value={form.code} onChange={e => setForm({ ...form, code: e.target.value })} placeholder="6100" /></div>
                 <div><Label>Type</Label>
                   <Select value={form.type} onValueChange={v => setForm({ ...form, type: v })}>

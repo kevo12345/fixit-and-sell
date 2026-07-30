@@ -86,7 +86,7 @@ function Customers() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
         <PageHeader
           title="Customers"
           description={`${rows.length} customer${rows.length === 1 ? "" : "s"} • Ksh ${totalOutstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })} outstanding`}
@@ -101,7 +101,7 @@ function Customers() {
                   <DialogHeader><DialogTitle>New Customer</DialogTitle></DialogHeader>
                   <div className="space-y-3">
                     <div><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                       <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
                     </div>
@@ -124,8 +124,8 @@ function Customers() {
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search customers…" className="pl-9" />
         </div>
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">Name</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Email</th>
