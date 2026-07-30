@@ -301,12 +301,18 @@ function Sales() {
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
-          <p className="mt-1 text-muted-foreground">
-            {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Sales</h1>
+            <p className="mt-1 text-muted-foreground">
+              {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => setReportOpen(true)}>
+            <CalendarDays className="mr-2 h-4 w-4" /> Daily report
+          </Button>
         </div>
+
 
         <Card className="p-4">
           <div className="mb-3">
