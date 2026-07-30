@@ -429,6 +429,43 @@ function Sales() {
         </div>
       </div>
       <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Print daily sales report</DialogTitle>
+            <DialogDescription>
+              Pick a day — the summary prints on your 80mm thermal printer.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs">Day</Label>
+              <Input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} />
+            </div>
+            <div>
+              <Label className="text-xs">Cashier</Label>
+              <Select value={reportCashier} onValueChange={setReportCashier}>
+                <SelectTrigger><SelectValue placeholder="All cashiers" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All cashiers</SelectItem>
+                  {cashiers.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.full_name || "Unnamed"}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
+            <Button onClick={printDailyReport} disabled={reportBusy || !reportDay}>
+              {reportBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
+              Print report
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
     </AppShell>
   );
 }
