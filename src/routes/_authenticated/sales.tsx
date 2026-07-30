@@ -255,8 +255,11 @@ function Sales() {
             <tbody className="divide-y">
               {isLoading ? (
                 <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
+              ) : error ? (
+                <tr><td colSpan={7} className="p-8 text-center text-destructive">Could not load sales: {error instanceof Error ? error.message : "Unknown error"}</td></tr>
               ) : sales.length === 0 ? (
                 <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">No sales match your filters.</td></tr>
+
               ) : (
                 sales.map((s) => (
                   <tr key={s.id} className="hover:bg-muted/40">
