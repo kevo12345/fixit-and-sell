@@ -11,7 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Loader2, Printer, X } from "lucide-react";
+import { Loader2, Printer, Search, X } from "lucide-react";
 import { toast } from "sonner";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
@@ -54,6 +54,14 @@ function Sales() {
   const [cashierId, setCashierId] = useState<string>("all");
   const [productId, setProductId] = useState<string>("all");
   const [method, setMethod] = useState<string>("all");
+  const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
 
   useEffect(() => {
     void (async () => {
@@ -83,8 +91,21 @@ function Sales() {
   });
 
   const { data: sales = [], isLoading, error } = useQuery({
-    queryKey: ["sales-all", from, to, cashierId, productId, method],
+    queryKey: ["sales-all", from, to, cashierId, productId, method, debouncedSearch],
     queryFn: async () => {
+      const term = debouncedSearch;
+      // Product-name search resolves to matching sale ids first (product name lives on sale_items).
+      let productMatchIds: string[] | null = null;
+      if (term) {
+        const { data: si, error: siErr } = await supabase
+          .from("sale_items")
+          .select("sale_id")
+          .ilike("product_name", `%${term}%`)
+          .limit(2000);
+        if (siErr) throw siErr;
+        productMatchIds = Array.from(new Set((si ?? []).map((r) => r.sale_id)));
+      }
+
       const cols = "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id";
       const base = productId !== "all" ? `${cols}, sale_items!inner(product_id)` : cols;
       let q = supabase.from("sales").select(base).order("created_at", { ascending: false }).limit(500);
@@ -93,11 +114,18 @@ function Sales() {
       if (cashierId !== "all") q = q.eq("cashier_id", cashierId);
       if (method !== "all") q = q.eq("payment_method", method);
       if (productId !== "all") q = q.eq("sale_items.product_id", productId);
+      if (term) {
+        const escaped = term.replace(/[,()]/g, " ");
+        const clauses = [`receipt_number.ilike.%${escaped}%`, `customer_name.ilike.%${escaped}%`];
+        if (productMatchIds && productMatchIds.length) clauses.push(`id.in.(${productMatchIds.join(",")})`);
+        q = q.or(clauses.join(","));
+      }
       const { data, error } = await q.returns<Omit<SaleRow, "cashier">[]>();
       if (error) throw error;
       // dedupe (inner join can duplicate when multiple sale_items match)
       const seen = new Set<string>();
       const rows = (data ?? []).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+
 
       const ids = Array.from(new Set(rows.map((r) => r.cashier_id).filter(Boolean))) as string[];
       const names = new Map<string, string | null>();
@@ -120,8 +148,9 @@ function Sales() {
   }, [sales]);
 
   const clearFilters = () => {
-    setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all");
+    setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
+
 
   const openReceipt = async (s: SaleRow) => {
     setLoadingId(s.id);
@@ -182,7 +211,20 @@ function Sales() {
         </div>
 
         <Card className="p-4">
+          <div className="mb-3">
+            <Label className="text-xs">Search</Label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                className="pl-9"
+                placeholder="Receipt number, product name, or customer name…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </div>
           <div className="grid gap-3 md:grid-cols-5">
+
             <div>
               <Label className="text-xs">From</Label>
               <DateTimePicker value={from} onChange={setFrom} placeholder="Any start" defaultTime="00:00" />
