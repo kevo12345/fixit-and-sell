@@ -91,8 +91,21 @@ function Sales() {
   });
 
   const { data: sales = [], isLoading, error } = useQuery({
-    queryKey: ["sales-all", from, to, cashierId, productId, method],
+    queryKey: ["sales-all", from, to, cashierId, productId, method, debouncedSearch],
     queryFn: async () => {
+      const term = debouncedSearch;
+      // Product-name search resolves to matching sale ids first (product name lives on sale_items).
+      let productMatchIds: string[] | null = null;
+      if (term) {
+        const { data: si, error: siErr } = await supabase
+          .from("sale_items")
+          .select("sale_id")
+          .ilike("product_name", `%${term}%`)
+          .limit(2000);
+        if (siErr) throw siErr;
+        productMatchIds = Array.from(new Set((si ?? []).map((r) => r.sale_id)));
+      }
+
       const cols = "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id";
       const base = productId !== "all" ? `${cols}, sale_items!inner(product_id)` : cols;
       let q = supabase.from("sales").select(base).order("created_at", { ascending: false }).limit(500);
@@ -101,11 +114,18 @@ function Sales() {
       if (cashierId !== "all") q = q.eq("cashier_id", cashierId);
       if (method !== "all") q = q.eq("payment_method", method);
       if (productId !== "all") q = q.eq("sale_items.product_id", productId);
+      if (term) {
+        const escaped = term.replace(/[,()]/g, " ");
+        const clauses = [`receipt_number.ilike.%${escaped}%`, `customer_name.ilike.%${escaped}%`];
+        if (productMatchIds && productMatchIds.length) clauses.push(`id.in.(${productMatchIds.join(",")})`);
+        q = q.or(clauses.join(","));
+      }
       const { data, error } = await q.returns<Omit<SaleRow, "cashier">[]>();
       if (error) throw error;
       // dedupe (inner join can duplicate when multiple sale_items match)
       const seen = new Set<string>();
       const rows = (data ?? []).filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+
 
       const ids = Array.from(new Set(rows.map((r) => r.cashier_id).filter(Boolean))) as string[];
       const names = new Map<string, string | null>();
