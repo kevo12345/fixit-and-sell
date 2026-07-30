@@ -148,8 +148,9 @@ function Sales() {
   }, [sales]);
 
   const clearFilters = () => {
-    setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all");
+    setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
+
 
   const openReceipt = async (s: SaleRow) => {
     setLoadingId(s.id);
