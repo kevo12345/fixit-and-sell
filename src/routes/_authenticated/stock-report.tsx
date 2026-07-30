@@ -180,7 +180,7 @@ function StockReport() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl space-y-6 p-6">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
         <PageHeader
           icon={FileBarChart}
           title="Stock Report"
@@ -258,7 +258,7 @@ function StockReport() {
 
         <Card className="overflow-hidden">
           <div className="max-h-[65vh] overflow-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[680px] text-sm">
               <thead className="sticky top-0 z-10 bg-background text-xs uppercase text-muted-foreground shadow-[inset_0_-1px_0_hsl(var(--border))]">
                 <tr>
                   <th className="bg-background px-4 py-2 text-left">Product</th>

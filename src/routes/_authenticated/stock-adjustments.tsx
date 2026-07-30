@@ -61,7 +61,7 @@ function Adjustments() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-5xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6 md:p-8">
         <PageHeader
           title="Inventory Adjustments"
           description="Damaged, lost, found — every adjustment is logged and updates stock."
@@ -104,8 +104,8 @@ function Adjustments() {
           }
         />
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">When</th><th className="px-4 py-3">Product</th><th className="px-4 py-3">Reason</th>

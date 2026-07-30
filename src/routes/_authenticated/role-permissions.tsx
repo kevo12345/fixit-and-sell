@@ -82,7 +82,7 @@ function RolePermissions() {
   return (
     <AppShell>
       <PageHeader icon={ShieldCheck} title="Role Permissions" description="Choose which modules each role can see in the sidebar." />
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <div className="overflow-x-auto rounded-md border">
           <table className="min-w-full text-sm">
             <thead className="sticky top-0 bg-background">

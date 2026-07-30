@@ -89,7 +89,7 @@ function PurchaseOrders() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-6xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6 md:p-8">
         <PageHeader
           title="Purchase Orders"
           description="Order stock from suppliers. Receiving a PO automatically updates inventory."
@@ -112,8 +112,8 @@ function PurchaseOrders() {
                     <div><Label>Notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
                   </div>
 
-                  <div className="rounded-lg border">
-                    <table className="w-full text-sm">
+                  <div className="overflow-x-auto rounded-lg border">
+                    <table className="w-full min-w-[680px] text-sm">
                       <thead className="bg-muted text-left text-xs uppercase text-muted-foreground">
                         <tr>
                           <th className="p-2">Product</th><th className="p-2 w-24">Qty</th><th className="p-2 w-32">Unit cost</th>
@@ -158,8 +158,8 @@ function PurchaseOrders() {
           }
         />
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
-          <table className="w-full text-sm">
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+          <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-4 py-3">PO #</th><th className="px-4 py-3">Supplier</th><th className="px-4 py-3">Date</th>

@@ -290,7 +290,7 @@ function Products() {
 
   return (
     <AppShell>
-      <div className="mx-auto max-w-7xl space-y-6 p-6 md:p-8">
+      <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6 md:p-8">
         <PageHeader
           title="Products"
           description={`${products.length} items · ${lowCount} low stock · ${outCount} out of stock`}
@@ -355,9 +355,9 @@ function Products() {
         </div>
 
 
-        <div className="overflow-hidden rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
+        <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[680px] text-sm">
               <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3">Product</th>

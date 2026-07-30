@@ -482,7 +482,7 @@ function POS() {
                   key={p.id}
                   disabled={out}
                   onClick={() => addToCart(p)}
-                  className={`group flex flex-col overflow-hidden rounded-xl border bg-card text-left transition ${
+                  className={`group flex flex-col overflow-x-auto rounded-xl border bg-card text-left transition ${
                     out ? "opacity-50" : "hover:border-primary hover:shadow-md"
                   }`}
                   style={{ boxShadow: "var(--shadow-card)" }}
