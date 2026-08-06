@@ -604,7 +604,7 @@ function POS() {
 
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Products &amp; Services</h2>
-            <div className="text-xs text-muted-foreground">{visible.length} shown</div>
+            <div className="text-xs text-muted-foreground">{totalMatching > visible.length ? `${visible.length} of ${totalMatching} shown — refine your search` : `${visible.length} shown`}</div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {visible.map((p) => {
@@ -624,7 +624,7 @@ function POS() {
                   </div>
                   <div className="p-3">
                     <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                      {categories.find((c) => c.id === p.category_id)?.name ?? "—"}
+                      {(p.category_id && catNames.get(p.category_id)) ?? "—"}
                     </div>
                     <div className="mt-0.5 line-clamp-1 text-sm font-semibold">{p.name}</div>
                     <div className="mt-1 flex items-baseline justify-between">
