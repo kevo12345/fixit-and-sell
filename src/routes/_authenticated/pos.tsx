@@ -401,18 +401,26 @@ function POS() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const matches = useMemo(() => {
-    if (!search.trim()) return [];
-    const q = search.toLowerCase();
-    return products.filter((p) => `${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(q)).slice(0, 12);
-  }, [products, search]);
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return [];
+    const out: typeof products = [];
+    for (let i = 0; i < products.length && out.length < 12; i++) {
+      if (searchIndex[i].includes(q)) out.push(products[i]);
+    }
+    return out;
+  }, [products, searchIndex, deferredSearch]);
 
-  const selectProduct = (p: (typeof products)[number]) => {
-    addToCart(p);
-    setSearch("");
-    setSearchOpen(false);
-    setActiveIdx(0);
-    searchRef.current?.focus();
-  };
+  const selectProduct = useCallback(
+    (p: (typeof products)[number]) => {
+      addToCart(p);
+      setSearch("");
+      setSearchOpen(false);
+      setActiveIdx(0);
+      searchRef.current?.focus();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!matches.length) return;
@@ -424,13 +432,15 @@ function POS() {
       setActiveIdx((i) => (i - 1 + matches.length) % matches.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      selectProduct(matches[activeIdx]);
+      selectProduct(matches[Math.min(activeIdx, matches.length - 1)]);
     } else if (e.key === "Escape") {
       setSearchOpen(false);
     }
   };
 
-  const SearchInput = ({ className = "", mobile = false }: { className?: string; mobile?: boolean }) => (
+  // Rendered inline (not a nested component) so the input never remounts while typing
+  const renderSearch = ({ className = "", mobile = false }: { className?: string; mobile?: boolean } = {}) => (
+
     <div className={`relative ${className}`}>
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
