@@ -173,16 +173,32 @@ function POS() {
     })();
   }, [online, qc]);
 
-  const products = online && prodQuery.data
-    ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
-    : offlineProducts;
-  const categories = online && catQuery.data ? catQuery.data : offlineCategories;
+  const products = useMemo(
+    () =>
+      online && prodQuery.data
+        ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
+        : offlineProducts,
+    [online, prodQuery.data, offlineProducts],
+  );
+  const categories = useMemo(
+    () => (online && catQuery.data ? catQuery.data : offlineCategories),
+    [online, catQuery.data, offlineCategories],
+  );
 
   const catCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of products) if (p.category_id) m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1);
     return m;
   }, [products]);
+
+  const catNames = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+
+  // Pre-lowercased haystack so typing doesn't re-stringify the whole catalog per keystroke
+  const searchIndex = useMemo(
+    () => products.map((p) => `${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase()),
+    [products],
+  );
+
 
   // Barcode scanner: capture rapid keystrokes ending with Enter (typical HID scanner behavior)
   useEffect(() => {
