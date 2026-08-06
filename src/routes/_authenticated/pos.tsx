@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
@@ -173,16 +173,32 @@ function POS() {
     })();
   }, [online, qc]);
 
-  const products = online && prodQuery.data
-    ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
-    : offlineProducts;
-  const categories = online && catQuery.data ? catQuery.data : offlineCategories;
+  const products = useMemo(
+    () =>
+      online && prodQuery.data
+        ? prodQuery.data.map((p) => ({ ...p, price: Number(p.price), stock: Number(p.stock) }))
+        : offlineProducts,
+    [online, prodQuery.data, offlineProducts],
+  );
+  const categories = useMemo(
+    () => (online && catQuery.data ? catQuery.data : offlineCategories),
+    [online, catQuery.data, offlineCategories],
+  );
 
   const catCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of products) if (p.category_id) m.set(p.category_id, (m.get(p.category_id) ?? 0) + 1);
     return m;
   }, [products]);
+
+  const catNames = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+
+  // Pre-lowercased haystack so typing doesn't re-stringify the whole catalog per keystroke
+  const searchIndex = useMemo(
+    () => products.map((p) => `${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase()),
+    [products],
+  );
+
 
   // Barcode scanner: capture rapid keystrokes ending with Enter (typical HID scanner behavior)
   useEffect(() => {
@@ -217,13 +233,23 @@ function POS() {
   }, [scanEnabled, products]);
 
 
-  const visible = useMemo(() => {
-    return products.filter((p) => {
-      if (selectedCat && p.category_id !== selectedCat) return false;
-      if (search && !`${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
-      return true;
-    });
-  }, [products, selectedCat, search]);
+  // Deferred so typing stays responsive while the big grid re-filters in the background
+  const deferredSearch = useDeferredValue(search);
+  const GRID_LIMIT = 120;
+  const { visible, totalMatching } = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    const out: typeof products = [];
+    let total = 0;
+    for (let i = 0; i < products.length; i++) {
+      const p = products[i];
+      if (selectedCat && p.category_id !== selectedCat) continue;
+      if (q && !searchIndex[i].includes(q)) continue;
+      total++;
+      if (out.length < GRID_LIMIT) out.push(p);
+    }
+    return { visible: out, totalMatching: total };
+  }, [products, searchIndex, selectedCat, deferredSearch]);
+
 
   const addToCart = (p: (typeof products)[number]) => {
     setCart((prev) => {
@@ -375,18 +401,26 @@ function POS() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
   const matches = useMemo(() => {
-    if (!search.trim()) return [];
-    const q = search.toLowerCase();
-    return products.filter((p) => `${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(q)).slice(0, 12);
-  }, [products, search]);
+    const q = deferredSearch.trim().toLowerCase();
+    if (!q) return [];
+    const out: typeof products = [];
+    for (let i = 0; i < products.length && out.length < 12; i++) {
+      if (searchIndex[i].includes(q)) out.push(products[i]);
+    }
+    return out;
+  }, [products, searchIndex, deferredSearch]);
 
-  const selectProduct = (p: (typeof products)[number]) => {
-    addToCart(p);
-    setSearch("");
-    setSearchOpen(false);
-    setActiveIdx(0);
-    searchRef.current?.focus();
-  };
+  const selectProduct = useCallback(
+    (p: (typeof products)[number]) => {
+      addToCart(p);
+      setSearch("");
+      setSearchOpen(false);
+      setActiveIdx(0);
+      searchRef.current?.focus();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   const onSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!matches.length) return;
@@ -398,13 +432,15 @@ function POS() {
       setActiveIdx((i) => (i - 1 + matches.length) % matches.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      selectProduct(matches[activeIdx]);
+      selectProduct(matches[Math.min(activeIdx, matches.length - 1)]);
     } else if (e.key === "Escape") {
       setSearchOpen(false);
     }
   };
 
-  const SearchInput = ({ className = "", mobile = false }: { className?: string; mobile?: boolean }) => (
+  // Rendered inline (not a nested component) so the input never remounts while typing
+  const renderSearch = ({ className = "", mobile = false }: { className?: string; mobile?: boolean } = {}) => (
+
     <div className={`relative ${className}`}>
       <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
@@ -463,7 +499,7 @@ function POS() {
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
             <BrandLogo />
             <div className="hidden md:block">
-              <SearchInput />
+              {renderSearch()}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
@@ -524,7 +560,7 @@ function POS() {
           </div>
         </div>
         <div className="mt-2 md:hidden">
-          <SearchInput mobile />
+          {renderSearch({ mobile: true })}
         </div>
       </header>
 
@@ -568,7 +604,7 @@ function POS() {
 
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Products &amp; Services</h2>
-            <div className="text-xs text-muted-foreground">{visible.length} shown</div>
+            <div className="text-xs text-muted-foreground">{totalMatching > visible.length ? `${visible.length} of ${totalMatching} shown — refine your search` : `${visible.length} shown`}</div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {visible.map((p) => {
@@ -588,7 +624,7 @@ function POS() {
                   </div>
                   <div className="p-3">
                     <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                      {categories.find((c) => c.id === p.category_id)?.name ?? "—"}
+                      {(p.category_id && catNames.get(p.category_id)) ?? "—"}
                     </div>
                     <div className="mt-0.5 line-clamp-1 text-sm font-semibold">{p.name}</div>
                     <div className="mt-1 flex items-baseline justify-between">
