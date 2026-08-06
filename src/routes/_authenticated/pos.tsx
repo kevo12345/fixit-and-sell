@@ -523,9 +523,8 @@ function POS() {
             <Button variant="ghost" size="sm" asChild><Link to="/dashboard"><X className="h-4 w-4 sm:mr-1" /> <span className="hidden sm:inline">Close</span></Link></Button>
           </div>
         </div>
-        <div className="relative mt-2 md:hidden">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="pl-9" />
+        <div className="mt-2 md:hidden">
+          <SearchInput mobile />
         </div>
       </header>
 
