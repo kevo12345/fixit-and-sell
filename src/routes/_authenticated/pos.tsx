@@ -233,13 +233,23 @@ function POS() {
   }, [scanEnabled, products]);
 
 
-  const visible = useMemo(() => {
-    return products.filter((p) => {
-      if (selectedCat && p.category_id !== selectedCat) return false;
-      if (search && !`${p.name} ${p.sku ?? ""} ${p.barcode ?? ""}`.toLowerCase().includes(search.toLowerCase())) return false;
-      return true;
-    });
-  }, [products, selectedCat, search]);
+  // Deferred so typing stays responsive while the big grid re-filters in the background
+  const deferredSearch = useDeferredValue(search);
+  const GRID_LIMIT = 120;
+  const { visible, totalMatching } = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    const out: typeof products = [];
+    let total = 0;
+    for (let i = 0; i < products.length; i++) {
+      const p = products[i];
+      if (selectedCat && p.category_id !== selectedCat) continue;
+      if (q && !searchIndex[i].includes(q)) continue;
+      total++;
+      if (out.length < GRID_LIMIT) out.push(p);
+    }
+    return { visible: out, totalMatching: total };
+  }, [products, searchIndex, selectedCat, deferredSearch]);
+
 
   const addToCart = (p: (typeof products)[number]) => {
     setCart((prev) => {
