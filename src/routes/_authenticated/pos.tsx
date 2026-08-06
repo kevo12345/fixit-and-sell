@@ -371,8 +371,6 @@ function POS() {
 
   const catalogEmpty = products.length === 0;
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background lg:h-screen">
   const searchRef = useRef<HTMLInputElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
