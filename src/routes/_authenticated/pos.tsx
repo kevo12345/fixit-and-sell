@@ -499,7 +499,7 @@ function POS() {
           <div className="flex min-w-0 items-center gap-3 md:gap-4">
             <BrandLogo />
             <div className="hidden md:block">
-              <SearchInput />
+              {renderSearch()}
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 md:gap-2">
@@ -560,7 +560,7 @@ function POS() {
           </div>
         </div>
         <div className="mt-2 md:hidden">
-          <SearchInput mobile />
+          {renderSearch({ mobile: true })}
         </div>
       </header>
 
