@@ -103,9 +103,7 @@ function Sales() {
       const data = await fetchAllRows<{ id: string; name: string }>((from, to) =>
         supabase.from("products").select("id, name").order("name").range(from, to),
       );
-      const error = null;
-      if (error) throw error;
-      return (data ?? []) as { id: string; name: string }[];
+      return data;
     },
   });
 
