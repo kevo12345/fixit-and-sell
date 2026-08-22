@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -99,9 +100,10 @@ function Sales() {
   const { data: products = [] } = useQuery({
     queryKey: ["sales-products"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("products").select("id, name").order("name");
-      if (error) throw error;
-      return (data ?? []) as { id: string; name: string }[];
+      const data = await fetchAllRows<{ id: string; name: string }>((from, to) =>
+        supabase.from("products").select("id, name").order("name").range(from, to),
+      );
+      return data;
     },
   });
 

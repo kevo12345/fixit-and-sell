@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Input } from "@/components/ui/input";
@@ -50,12 +51,13 @@ function StockReport() {
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["stock-report"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, sku, brand, unit, price, cost, stock, min_stock, is_active, category:categories(name)")
-        .order("name");
-      if (error) throw error;
-      return (data ?? []) as unknown as Row[];
+      return await fetchAllRows<Row>((from, to) =>
+        supabase
+          .from("products")
+          .select("id, name, sku, brand, unit, price, cost, stock, min_stock, is_active, category:categories(name)")
+          .order("name")
+          .range(from, to),
+      );
     },
   });
 

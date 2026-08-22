@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -119,13 +120,25 @@ function POS() {
     queryKey: ["pos-products"],
     enabled: online,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, sku, barcode, price, stock, unit, category_id, allow_price_edit, max_discount_percent")
-        .eq("is_active", true)
-        .order("name");
-      if (error) throw error;
-      return data;
+      return await fetchAllRows<{
+        id: string;
+        name: string;
+        sku: string | null;
+        barcode: string | null;
+        price: number;
+        stock: number;
+        unit: string;
+        category_id: string | null;
+        allow_price_edit: boolean;
+        max_discount_percent: number;
+      }>((from, to) =>
+        supabase
+          .from("products")
+          .select("id, name, sku, barcode, price, stock, unit, category_id, allow_price_edit, max_discount_percent")
+          .eq("is_active", true)
+          .order("name")
+          .range(from, to),
+      );
     },
   });
 

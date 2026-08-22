@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Button } from "@/components/ui/button";
@@ -86,14 +87,14 @@ function QuotationsPage() {
   const { data: products = [] } = useQuery({
     queryKey: ["quotations-products"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id, name, price, stock, unit")
-        .eq("is_active", true)
-        .order("name")
-        .limit(1000);
-      if (error) throw error;
-      return data as Product[];
+      return await fetchAllRows<Product>((from, to) =>
+        supabase
+          .from("products")
+          .select("id, name, price, stock, unit")
+          .eq("is_active", true)
+          .order("name")
+          .range(from, to),
+      );
     },
   });
 
