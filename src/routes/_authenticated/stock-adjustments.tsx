@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,10 @@ function Adjustments() {
   });
   const { data: products = [] } = useQuery({
     queryKey: ["products-lite"],
-    queryFn: async () => (await supabase.from("products").select("id, name, stock").order("name")).data ?? [],
+    queryFn: async () =>
+      await fetchAllRows<{ id: string; name: string; stock: number }>((from, to) =>
+        supabase.from("products").select("id, name, stock").order("name").range(from, to),
+      ),
   });
 
   const save = useMutation({

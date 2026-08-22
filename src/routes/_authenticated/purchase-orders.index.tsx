@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,10 @@ function PurchaseOrders() {
   });
   const { data: products = [] } = useQuery({
     queryKey: ["products-lite"],
-    queryFn: async () => (await supabase.from("products").select("id, name, cost").order("name")).data ?? [],
+    queryFn: async () =>
+      await fetchAllRows<{ id: string; name: string; cost: number }>((from, to) =>
+        supabase.from("products").select("id, name, cost").order("name").range(from, to),
+      ),
   });
 
   const total = useMemo(() => lines.reduce((s, l) => s + l.quantity * l.unit_cost, 0), [lines]);
