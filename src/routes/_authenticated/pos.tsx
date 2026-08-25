@@ -413,15 +413,21 @@ function POS() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const matches = useMemo(() => {
+  const SUGGEST_LIMIT = 50;
+  const { matches, matchTotal } = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
-    if (!q) return [];
+    if (!q) return { matches: [] as typeof products, matchTotal: 0 };
     const out: typeof products = [];
-    for (let i = 0; i < products.length && out.length < 12; i++) {
-      if (searchIndex[i].includes(q)) out.push(products[i]);
+    let total = 0;
+    for (let i = 0; i < products.length; i++) {
+      if (searchIndex[i].includes(q)) {
+        total++;
+        if (out.length < SUGGEST_LIMIT) out.push(products[i]);
+      }
     }
-    return out;
+    return { matches: out, matchTotal: total };
   }, [products, searchIndex, deferredSearch]);
+
 
   const selectProduct = useCallback(
     (p: (typeof products)[number]) => {
