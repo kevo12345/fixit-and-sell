@@ -483,9 +483,38 @@ function POS() {
             {matchTotal} match{matchTotal === 1 ? "" : "es"}
             {matchTotal > matches.length ? ` — showing first ${matches.length}, keep typing to narrow` : ""}
           </div>
-
+          {matches.map((p, idx) => {
+            const out = Number(p.stock) < 1;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onMouseDown={(e) => { e.preventDefault(); selectProduct(p); }}
+                className={`flex w-full items-center justify-between px-3 py-2 text-left text-sm transition ${
+                  idx === activeIdx ? "bg-accent" : "hover:bg-accent/50"
+                } ${out ? "opacity-50" : ""}`}
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="truncate font-medium">{p.name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {p.sku ? `SKU: ${p.sku} · ` : ""}
+                    {Number(p.stock)} {p.unit} in stock
+                  </div>
+                </div>
+                <div className="ml-2 shrink-0 text-sm font-semibold text-primary">Ksh {Number(p.price).toLocaleString()}</div>
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {searchOpen && search.trim() && matches.length === 0 && (
+        <div className={`absolute z-50 mt-1 rounded-lg border bg-card px-3 py-2 text-sm text-muted-foreground shadow-lg ${mobile ? "left-0 right-0" : "w-80"}`}>
+          No products match “{search}”
+        </div>
+      )}
     </div>
   );
+
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:h-screen">
