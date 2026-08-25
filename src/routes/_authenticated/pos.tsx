@@ -413,15 +413,21 @@ function POS() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const matches = useMemo(() => {
+  const SUGGEST_LIMIT = 50;
+  const { matches, matchTotal } = useMemo(() => {
     const q = deferredSearch.trim().toLowerCase();
-    if (!q) return [];
+    if (!q) return { matches: [] as typeof products, matchTotal: 0 };
     const out: typeof products = [];
-    for (let i = 0; i < products.length && out.length < 12; i++) {
-      if (searchIndex[i].includes(q)) out.push(products[i]);
+    let total = 0;
+    for (let i = 0; i < products.length; i++) {
+      if (searchIndex[i].includes(q)) {
+        total++;
+        if (out.length < SUGGEST_LIMIT) out.push(products[i]);
+      }
     }
-    return out;
+    return { matches: out, matchTotal: total };
   }, [products, searchIndex, deferredSearch]);
+
 
   const selectProduct = useCallback(
     (p: (typeof products)[number]) => {
@@ -472,7 +478,11 @@ function POS() {
         autoComplete="off"
       />
       {searchOpen && matches.length > 0 && (
-        <div className={`absolute z-50 mt-1 max-h-80 overflow-y-auto rounded-lg border bg-card shadow-lg ${mobile ? "left-0 right-0" : "w-80"}`}>
+        <div className={`absolute z-50 mt-1 max-h-96 overflow-y-auto rounded-lg border bg-card shadow-lg ${mobile ? "left-0 right-0" : "w-80"}`}>
+          <div className="sticky top-0 z-10 border-b bg-muted/70 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
+            {matchTotal} match{matchTotal === 1 ? "" : "es"}
+            {matchTotal > matches.length ? ` — showing first ${matches.length}, keep typing to narrow` : ""}
+          </div>
           {matches.map((p, idx) => {
             const out = Number(p.stock) < 1;
             return (
@@ -504,6 +514,7 @@ function POS() {
       )}
     </div>
   );
+
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:h-screen">
