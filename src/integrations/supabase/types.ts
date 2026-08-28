@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -587,6 +587,7 @@ export type Database = {
       }
       products: {
         Row: {
+          allow_fractional: boolean
           allow_price_edit: boolean
           barcode: string | null
           brand: string | null
@@ -610,6 +611,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_fractional?: boolean
           allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
@@ -633,6 +635,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_fractional?: boolean
           allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
