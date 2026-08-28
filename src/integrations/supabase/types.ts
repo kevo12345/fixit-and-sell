@@ -587,6 +587,7 @@ export type Database = {
       }
       products: {
         Row: {
+          allow_fractional: boolean
           allow_price_edit: boolean
           barcode: string | null
           brand: string | null
@@ -610,6 +611,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_fractional?: boolean
           allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
@@ -633,6 +635,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_fractional?: boolean
           allow_price_edit?: boolean
           barcode?: string | null
           brand?: string | null
