@@ -49,7 +49,10 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
       value={value}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
-        if (draft !== null && draft.trim() !== "") onCommit(Number(draft));
+        const n = Number(draft);
+        if (draft !== null && draft.trim() !== "" && Number.isFinite(n) && n > 0) {
+          onCommit(n);
+        }
         setDraft(null);
       }}
       onKeyDown={(e) => {
