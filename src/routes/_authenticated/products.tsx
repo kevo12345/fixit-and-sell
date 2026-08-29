@@ -520,6 +520,19 @@ function Products() {
                   Allow cashier to edit price at POS
                 </Label>
               </div>
+              <div className="sm:col-span-2 flex items-center gap-2 rounded-md border p-3">
+                <input
+                  id="allow_fractional"
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={form.allow_fractional}
+                  onChange={(e) => setForm({ ...form, allow_fractional: e.target.checked })}
+                />
+                <Label htmlFor="allow_fractional" className="cursor-pointer">
+                  Allow half / decimal quantities (e.g. 0.5) at POS
+                </Label>
+              </div>
+
             </div>
           </div>
           <DialogFooter className="px-6 pb-6 pt-2">
