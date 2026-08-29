@@ -73,7 +73,7 @@ const emptyForm = {
   is_active: true,
   allow_price_edit: false,
   max_discount_percent: "0",
-  allow_fractional: false,
+  allow_fractional: true,
 };
 
 function Products() {
