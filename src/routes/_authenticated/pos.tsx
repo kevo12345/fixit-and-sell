@@ -34,7 +34,34 @@ export const Route = createFileRoute("/_authenticated/pos")({
   component: POS,
 });
 
-type CartItem = { product_id: string; name: string; unit_price: number; base_price: number; quantity: number; unit: string; stock: number; allow_price_edit: boolean; max_discount_percent: number };
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
+function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const value = draft ?? String(item.quantity);
+  return (
+    <Input
+      type="number"
+      inputMode="decimal"
+      min={item.allow_fractional ? 0.5 : 1}
+      max={item.stock}
+      step={item.allow_fractional ? 0.5 : 1}
+      value={value}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        if (draft !== null && draft.trim() !== "") onCommit(Number(draft));
+        setDraft(null);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+      }}
+      className="h-7 w-16 px-1 text-center text-sm font-medium"
+      aria-label="Quantity"
+    />
+  );
+}
+
+type CartItem = { product_id: string; name: string; unit_price: number; base_price: number; quantity: number; unit: string; stock: number; allow_price_edit: boolean; max_discount_percent: number; allow_fractional: boolean };
 type Payment = "cash" | "card" | "mpesa" | "credit";
 type CustomerLite = { id: string; name: string; phone: string | null; credit_limit: number; balance: number };
 
@@ -131,10 +158,11 @@ function POS() {
         category_id: string | null;
         allow_price_edit: boolean;
         max_discount_percent: number;
+        allow_fractional: boolean;
       }>((from, to) =>
         supabase
           .from("products")
-          .select("id, name, sku, barcode, price, stock, unit, category_id, allow_price_edit, max_discount_percent")
+          .select("id, name, sku, barcode, price, stock, unit, category_id, allow_price_edit, max_discount_percent, allow_fractional")
           .eq("is_active", true)
           .order("name")
           .range(from, to),
@@ -166,6 +194,7 @@ function POS() {
         stock: Number(p.stock), unit: p.unit, category_id: p.category_id,
         allow_price_edit: !!p.allow_price_edit,
         max_discount_percent: Number(p.max_discount_percent ?? 0),
+        allow_fractional: !!p.allow_fractional,
       }));
       const categories: CachedCategory[] = catQuery.data.map((c) => ({ id: c.id, name: c.name }));
       void cacheCatalog(products, categories);
@@ -266,26 +295,35 @@ function POS() {
 
   const addToCart = (p: (typeof products)[number]) => {
     setCart((prev) => {
+      const fractional = !!(p as { allow_fractional?: boolean }).allow_fractional;
+      const step = fractional ? 0.5 : 1;
       const existing = prev.find((c) => c.product_id === p.id);
       if (existing) {
-        if (existing.quantity + 1 > Number(p.stock)) {
+        if (existing.quantity + step > Number(p.stock)) {
           toast.error(`Only ${p.stock} ${p.unit} in stock`);
           return prev;
         }
-        return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: c.quantity + 1 } : c));
+        return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: round2(c.quantity + step) } : c));
       }
-      if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
+      if (Number(p.stock) < step) { toast.error("Out of stock"); return prev; }
       return [...prev, {
         product_id: p.id, name: p.name,
         unit_price: Number(p.price), base_price: Number(p.price),
-        quantity: 1, unit: p.unit, stock: Number(p.stock),
+        quantity: step, unit: p.unit, stock: Number(p.stock),
         allow_price_edit: !!p.allow_price_edit,
         max_discount_percent: Number(p.max_discount_percent ?? 0),
+        allow_fractional: fractional,
       }];
     });
   };
   const setQty = (id: string, q: number) =>
-    setCart((prev) => prev.map((c) => (c.product_id === id ? { ...c, quantity: Math.max(0, Math.min(q, c.stock)) } : c)).filter((c) => c.quantity > 0));
+    setCart((prev) => prev.map((c) => {
+      if (c.product_id !== id) return c;
+      let next = Number.isFinite(q) ? q : 0;
+      if (!c.allow_fractional) next = Math.round(next);
+      next = round2(Math.max(0, Math.min(next, c.stock)));
+      return { ...c, quantity: next };
+    }).filter((c) => c.quantity > 0));
   const setUnitPrice = (id: string, newPrice: number) =>
     setCart((prev) => prev.map((c) => {
       if (c.product_id !== id) return c;
@@ -714,11 +752,11 @@ function POS() {
                       </div>
                       <div className="flex items-center justify-between gap-2 pl-12">
                         <div className="flex items-center gap-1">
-                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - 1)}>
+                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - (c.allow_fractional ? 0.5 : 1))}>
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <span className="w-8 text-center text-sm font-medium">{c.quantity}</span>
-                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity + 1)}>
+                          <QtyInput item={c} onCommit={(v) => setQty(c.product_id, v)} />
+                          <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity + (c.allow_fractional ? 0.5 : 1))}>
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
