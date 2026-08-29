@@ -53,6 +53,7 @@ type Product = {
   is_active: boolean;
   allow_price_edit: boolean;
   max_discount_percent: number;
+  allow_fractional: boolean;
 };
 
 const emptyForm = {
@@ -72,6 +73,7 @@ const emptyForm = {
   is_active: true,
   allow_price_edit: false,
   max_discount_percent: "0",
+  allow_fractional: false,
 };
 
 function Products() {
@@ -95,7 +97,7 @@ function Products() {
       return await fetchAllRows<Product>((from, to) =>
         supabase
           .from("products")
-          .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, category:categories(name)")
+          .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, allow_fractional, category:categories(name)")
           .order("name")
           .range(from, to),
       );
@@ -159,6 +161,7 @@ function Products() {
       is_active: p.is_active,
       allow_price_edit: !!p.allow_price_edit,
       max_discount_percent: String(p.max_discount_percent ?? 0),
+      allow_fractional: !!p.allow_fractional,
     });
     setOpen(true);
   };
@@ -185,6 +188,7 @@ function Products() {
       is_active: form.is_active,
       allow_price_edit: form.allow_price_edit,
       max_discount_percent: Math.max(0, Math.min(100, Number(form.max_discount_percent) || 0)),
+      allow_fractional: form.allow_fractional,
     };
     const res = form.id
       ? await supabase.from("products").update(payload).eq("id", form.id)
