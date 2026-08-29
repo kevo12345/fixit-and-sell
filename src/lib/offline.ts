@@ -12,6 +12,8 @@ export type CachedProduct = {
   category_id: string | null;
   allow_price_edit?: boolean;
   max_discount_percent?: number;
+  allow_fractional?: boolean;
+
 };
 export type CachedCategory = { id: string; name: string };
 
