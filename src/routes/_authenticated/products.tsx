@@ -53,6 +53,7 @@ type Product = {
   is_active: boolean;
   allow_price_edit: boolean;
   max_discount_percent: number;
+  allow_fractional: boolean;
 };
 
 const emptyForm = {
@@ -72,6 +73,7 @@ const emptyForm = {
   is_active: true,
   allow_price_edit: false,
   max_discount_percent: "0",
+  allow_fractional: false,
 };
 
 function Products() {
@@ -95,7 +97,7 @@ function Products() {
       return await fetchAllRows<Product>((from, to) =>
         supabase
           .from("products")
-          .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, category:categories(name)")
+          .select("id, name, sku, barcode, brand, price, cost, stock, min_stock, reorder_qty, tax_rate, unit, category_id, is_active, allow_price_edit, max_discount_percent, allow_fractional, category:categories(name)")
           .order("name")
           .range(from, to),
       );
@@ -159,6 +161,7 @@ function Products() {
       is_active: p.is_active,
       allow_price_edit: !!p.allow_price_edit,
       max_discount_percent: String(p.max_discount_percent ?? 0),
+      allow_fractional: !!p.allow_fractional,
     });
     setOpen(true);
   };
@@ -185,6 +188,7 @@ function Products() {
       is_active: form.is_active,
       allow_price_edit: form.allow_price_edit,
       max_discount_percent: Math.max(0, Math.min(100, Number(form.max_discount_percent) || 0)),
+      allow_fractional: form.allow_fractional,
     };
     const res = form.id
       ? await supabase.from("products").update(payload).eq("id", form.id)
@@ -520,6 +524,19 @@ function Products() {
                   Allow cashier to edit price at POS
                 </Label>
               </div>
+              <div className="sm:col-span-2 flex items-center gap-2 rounded-md border p-3">
+                <input
+                  id="allow_fractional"
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={form.allow_fractional}
+                  onChange={(e) => setForm({ ...form, allow_fractional: e.target.checked })}
+                />
+                <Label htmlFor="allow_fractional" className="cursor-pointer">
+                  Allow half / decimal quantities (e.g. 0.5) at POS
+                </Label>
+              </div>
+
             </div>
           </div>
           <DialogFooter className="px-6 pb-6 pt-2">
