@@ -308,11 +308,12 @@ function POS() {
         }
         return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: round2(c.quantity + step) } : c));
       }
-      if (Number(p.stock) < step) { toast.error("Out of stock"); return prev; }
+      // Default to 1 unit when first added; user can type any allowed decimal afterward
+      if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
       return [...prev, {
         product_id: p.id, name: p.name,
         unit_price: Number(p.price), base_price: Number(p.price),
-        quantity: step, unit: p.unit, stock: Number(p.stock),
+        quantity: 1, unit: p.unit, stock: Number(p.stock),
         allow_price_edit: !!p.allow_price_edit,
         max_discount_percent: Number(p.max_discount_percent ?? 0),
         allow_fractional: fractional,
