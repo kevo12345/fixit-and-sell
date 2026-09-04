@@ -39,13 +39,21 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const value = draft ?? String(item.quantity);
+  const step = item.allow_fractional ? 0.5 : 1;
+  const bump = (delta: number) => {
+    const current = Number(draft ?? item.quantity);
+    if (!Number.isFinite(current)) return;
+    const next = round2(Math.max(step, Math.min(item.stock, current + delta)));
+    setDraft(String(next));
+    onCommit(next);
+  };
   return (
     <Input
       type="number"
       inputMode="decimal"
-      min={item.allow_fractional ? 0.5 : 1}
+      min={step}
       max={item.stock}
-      step={item.allow_fractional ? 0.5 : 1}
+      step={step}
       value={value}
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
@@ -55,8 +63,11 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
         }
         setDraft(null);
       }}
+      onFocus={(e) => e.target.select()}
       onKeyDown={(e) => {
         if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+        if (e.key === "ArrowUp") { e.preventDefault(); bump(step); }
+        if (e.key === "ArrowDown") { e.preventDefault(); bump(-step); }
       }}
       className="h-7 w-16 px-1 text-center text-sm font-medium"
       aria-label="Quantity"
