@@ -812,12 +812,10 @@ function POS() {
             )}
           </div>
 
-          <div className="border-t bg-muted/30 p-5 space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <UserPlus className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Customer</span>
-              </div>
+          <div className="border-t bg-muted/30 p-3 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <UserPlus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span className="sr-only">Customer</span>
               {online && customers.length > 0 ? (
                 <select
                   value={customerId ?? ""}
