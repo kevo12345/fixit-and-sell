@@ -812,12 +812,10 @@ function POS() {
             )}
           </div>
 
-          <div className="border-t bg-muted/30 p-5 space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <UserPlus className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Customer</span>
-              </div>
+          <div className="border-t bg-muted/30 p-3 space-y-2.5">
+            <div className="flex items-center gap-2">
+              <UserPlus className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span className="sr-only">Customer</span>
               {online && customers.length > 0 ? (
                 <select
                   value={customerId ?? ""}
@@ -827,7 +825,7 @@ function POS() {
                     const c = id ? customers.find((x) => x.id === id) : null;
                     setCustomer(c?.name ?? "");
                   }}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
                 >
                   <option value="">Walk-in / no customer</option>
                   {customers.map((c) => {
@@ -843,8 +841,8 @@ function POS() {
                 <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
               )}
               {selectedCustomer && (
-                <p className="text-xs text-muted-foreground">
-                  Balance: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                 <p className="whitespace-nowrap text-[10px] text-muted-foreground">
+                  Bal: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   {selectedCustomer.credit_limit > 0 && (
                     <> / Limit: Ksh {selectedCustomer.credit_limit.toLocaleString(undefined, { minimumFractionDigits: 2 })}</>
                   )}
@@ -852,8 +850,8 @@ function POS() {
               )}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
+              <div className="grid grid-cols-4 gap-1.5">
                 {([
                   { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },
@@ -866,11 +864,11 @@ function POS() {
                       key={m.id}
                       disabled={disabled}
                       onClick={() => setPayment(m.id)}
-                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
+                      className={`flex items-center justify-center gap-1 rounded-md border px-1.5 py-1.5 text-[11px] font-medium transition ${
                         payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
                       } ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                     >
-                      <m.icon className="h-4 w-4" />
+                      <m.icon className="h-3.5 w-3.5" />
                       {m.label}
                     </button>
                   );
@@ -882,12 +880,13 @@ function POS() {
             </div>
 
             {payment !== "credit" && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="pos-amount-given">
+              <div className="flex items-center gap-2">
+                <label className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="pos-amount-given">
                   Amount given
                 </label>
                 <Input
                   id="pos-amount-given"
+                  className="h-8 flex-1"
                   type="number"
                   min={0}
                   step="0.01"
