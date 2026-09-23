@@ -864,11 +864,11 @@ function POS() {
                       key={m.id}
                       disabled={disabled}
                       onClick={() => setPayment(m.id)}
-                      className={`flex flex-col items-center gap-1 rounded-lg border p-3 text-xs font-medium transition ${
+                      className={`flex items-center justify-center gap-1 rounded-md border px-1.5 py-1.5 text-[11px] font-medium transition ${
                         payment === m.id ? "border-primary bg-accent text-accent-foreground" : "bg-card hover:border-primary/50"
                       } ${disabled ? "opacity-40 cursor-not-allowed" : ""}`}
                     >
-                      <m.icon className="h-4 w-4" />
+                      <m.icon className="h-3.5 w-3.5" />
                       {m.label}
                     </button>
                   );
@@ -880,12 +880,13 @@ function POS() {
             </div>
 
             {payment !== "credit" && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="pos-amount-given">
+              <div className="flex items-center gap-2">
+                <label className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground" htmlFor="pos-amount-given">
                   Amount given
                 </label>
                 <Input
                   id="pos-amount-given"
+                  className="h-8 flex-1"
                   type="number"
                   min={0}
                   step="0.01"
