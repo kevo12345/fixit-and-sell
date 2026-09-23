@@ -55,11 +55,18 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
       max={item.stock}
       step={step}
       value={value}
-      onChange={(e) => setDraft(e.target.value)}
+      onChange={(e) => {
+        const t = e.target.value;
+        setDraft(t);
+        const n = Number(t);
+        if (t.trim() !== "" && Number.isFinite(n) && n > 0) {
+          onCommit(round2(Math.min(item.stock, n)));
+        }
+      }}
       onBlur={() => {
         const n = Number(draft);
         if (draft !== null && draft.trim() !== "" && Number.isFinite(n) && n > 0) {
-          onCommit(n);
+          onCommit(round2(Math.min(item.stock, n)));
         }
         setDraft(null);
       }}
