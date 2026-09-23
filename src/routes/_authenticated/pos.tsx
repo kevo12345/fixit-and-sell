@@ -825,7 +825,7 @@ function POS() {
                     const c = id ? customers.find((x) => x.id === id) : null;
                     setCustomer(c?.name ?? "");
                   }}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
                 >
                   <option value="">Walk-in / no customer</option>
                   {customers.map((c) => {
@@ -841,8 +841,8 @@ function POS() {
                 <Input placeholder="Customer name (optional)" value={customer} onChange={(e) => setCustomer(e.target.value)} />
               )}
               {selectedCustomer && (
-                <p className="text-xs text-muted-foreground">
-                  Balance: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                 <p className="whitespace-nowrap text-[10px] text-muted-foreground">
+                  Bal: Ksh {selectedCustomer.balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   {selectedCustomer.credit_limit > 0 && (
                     <> / Limit: Ksh {selectedCustomer.credit_limit.toLocaleString(undefined, { minimumFractionDigits: 2 })}</>
                   )}
@@ -850,8 +850,8 @@ function POS() {
               )}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Payment method</p>
+              <div className="grid grid-cols-4 gap-1.5">
                 {([
                   { id: "cash", label: "Cash", icon: Banknote },
                   { id: "card", label: "Card", icon: CreditCard },
