@@ -76,7 +76,7 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
         if (e.key === "ArrowUp") { e.preventDefault(); bump(step); }
         if (e.key === "ArrowDown") { e.preventDefault(); bump(-step); }
       }}
-      className="h-7 w-16 px-1 text-center text-sm font-medium"
+      className="h-7 w-20 px-1 text-center text-sm font-medium"
       aria-label="Quantity"
     />
   );
