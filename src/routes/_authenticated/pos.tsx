@@ -55,11 +55,18 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
       max={item.stock}
       step={step}
       value={value}
-      onChange={(e) => setDraft(e.target.value)}
+      onChange={(e) => {
+        const t = e.target.value;
+        setDraft(t);
+        const n = Number(t);
+        if (t.trim() !== "" && Number.isFinite(n) && n > 0) {
+          onCommit(round2(Math.min(item.stock, n)));
+        }
+      }}
       onBlur={() => {
         const n = Number(draft);
         if (draft !== null && draft.trim() !== "" && Number.isFinite(n) && n > 0) {
-          onCommit(n);
+          onCommit(round2(Math.min(item.stock, n)));
         }
         setDraft(null);
       }}
@@ -69,7 +76,7 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
         if (e.key === "ArrowUp") { e.preventDefault(); bump(step); }
         if (e.key === "ArrowDown") { e.preventDefault(); bump(-step); }
       }}
-      className="h-7 w-16 px-1 text-center text-sm font-medium"
+      className="h-7 w-20 px-1 text-center text-sm font-medium"
       aria-label="Quantity"
     />
   );
