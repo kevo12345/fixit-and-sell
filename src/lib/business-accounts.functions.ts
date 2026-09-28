@@ -38,14 +38,20 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     if (!isSuper) throw new Error("Only the super admin can create new businesses.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    console.log("[createBusinessAccount] admin client loaded");
 
     // 1. Create the owner's login account
-    const { data: created, error: cErr } = await supabaseAdmin.auth.admin.createUser({
+    const res = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
       password: data.password,
       email_confirm: true,
       user_metadata: { full_name: data.full_name },
+    }).catch((e: unknown) => {
+      console.log("[createBusinessAccount] createUser threw", JSON.stringify(e), String(e));
+      throw e;
     });
+    const { data: created, error: cErr } = res;
+    console.log("[createBusinessAccount] createUser", created?.user?.id, JSON.stringify(cErr));
     if (cErr || !created?.user) {
       const msg = cErr?.message ?? "Failed to create the owner account";
       if (/already/i.test(msg)) throw new Error("A user with this email already exists.");
