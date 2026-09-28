@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_requests: {
+        Row: {
+          business_name: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          message: string | null
+          phone: string | null
+          plan: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          shop_id: string | null
+          status: string
+          temp_password: string | null
+          updated_at: string
+        }
+        Insert: {
+          business_name: string
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          plan?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          shop_id?: string | null
+          status?: string
+          temp_password?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          message?: string | null
+          phone?: string | null
+          plan?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          shop_id?: string | null
+          status?: string
+          temp_password?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_requests_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       accounts: {
         Row: {
           code: string
@@ -1257,6 +1316,7 @@ export type Database = {
           id: string
           name: string
           owner_id: string
+          plan: string
           updated_at: string
         }
         Insert: {
@@ -1264,6 +1324,7 @@ export type Database = {
           id?: string
           name: string
           owner_id: string
+          plan?: string
           updated_at?: string
         }
         Update: {
@@ -1271,6 +1332,7 @@ export type Database = {
           id?: string
           name?: string
           owner_id?: string
+          plan?: string
           updated_at?: string
         }
         Relationships: []
@@ -1488,6 +1550,10 @@ export type Database = {
         }[]
       }
       acct: { Args: { _code: string; _shop: string }; Returns: string }
+      apply_plan_modules: {
+        Args: { _plan: string; _shop: string }
+        Returns: undefined
+      }
       checkout_sale: {
         Args: {
           _customer_id?: string
