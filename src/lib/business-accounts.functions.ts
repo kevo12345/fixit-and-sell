@@ -38,12 +38,13 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // 1. Create the owner's login account
+    // 1. Create the owner's login account. The signup trigger sees
+    // `new_business_name` and provisions a brand-new, isolated shop for them.
     const { data: created, error: cErr } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.full_name },
+      user_metadata: { full_name: data.full_name, new_business_name: data.shop_name },
     });
     if (cErr || !created?.user) {
       const msg = cErr?.message ?? "Failed to create the owner account";
@@ -52,31 +53,20 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     }
     const ownerId = created.user.id;
 
-    // 2. Remove any shop the signup trigger auto-created, then create the real one
-    await supabaseAdmin.from("shops").delete().eq("owner_id", ownerId);
-
+    // 2. Read back the shop the trigger created for this owner
     const { data: shop, error: shopErr } = await supabaseAdmin
       .from("shops")
-      .insert({ name: data.shop_name, owner_id: ownerId })
       .select("id, name")
-      .single();
+      .eq("owner_id", ownerId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (shopErr || !shop) {
       await supabaseAdmin.auth.admin.deleteUser(ownerId);
       throw new Error(shopErr?.message ?? "Failed to create the business.");
     }
 
-    // 3. Attach the owner to the new shop as its admin
-    await supabaseAdmin.from("profiles").upsert({
-      id: ownerId,
-      full_name: data.full_name,
-      shop_id: shop.id,
-    });
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", ownerId);
-    await supabaseAdmin.from("user_roles").insert({ user_id: ownerId, role: "admin" });
-
-    // 4. Seed the fresh business with its own defaults
-    await supabaseAdmin.rpc("seed_default_accounts", { _shop: shop.id });
-    await supabaseAdmin.rpc("seed_default_role_modules", { _shop: shop.id });
+    // 3. Seed the fresh business with its own defaults
     await supabaseAdmin.from("shop_settings").upsert({ shop_id: shop.id });
     await supabaseAdmin.from("branches").insert({
       shop_id: shop.id,
