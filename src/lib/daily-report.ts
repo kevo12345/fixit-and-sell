@@ -19,6 +19,10 @@ export type DailyReportItem = {
 
 export type DailyReportData = {
   day: Date;
+  /** Optional end of the period; when set the report is labelled as a range. */
+  end?: Date;
+  /** Optional heading, e.g. "SALES REPORT". */
+  title?: string;
   shop_name: string;
   shop_phone?: string;
   shop_address?: string;
