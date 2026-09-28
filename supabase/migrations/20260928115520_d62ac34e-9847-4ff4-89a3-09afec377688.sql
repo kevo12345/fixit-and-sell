@@ -1,0 +1,11 @@
+DELETE FROM public.account_requests WHERE email LIKE 'qa-signup-test%';
+DELETE FROM public.employees WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.role_modules WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.accounts WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.shop_settings WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.warehouses WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.branches WHERE shop_id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM public.user_roles WHERE user_id IN (SELECT id FROM auth.users WHERE email LIKE 'qa-signup-test%');
+DELETE FROM public.profiles WHERE id IN (SELECT id FROM auth.users WHERE email LIKE 'qa-signup-test%');
+DELETE FROM public.shops WHERE id IN ('10e76b63-31ab-40b5-ba6f-281e0dfc12fc','73ada101-e7e4-4b31-8628-95d1b06dcbdf');
+DELETE FROM auth.users WHERE email LIKE 'qa-signup-test%';
