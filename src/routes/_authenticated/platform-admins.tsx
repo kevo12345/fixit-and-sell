@@ -43,6 +43,25 @@ type UserRow = {
 
 const ROLES: Role[] = ["admin", "manager", "accountant", "cashier", "seller", "viewer"];
 
+type Plan = "starter" | "premium" | "enterprise";
+type AccountRequest = {
+  id: string;
+  business_name: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  plan: Plan;
+  message: string | null;
+  status: "pending" | "activated" | "rejected";
+  created_at: string;
+};
+const PLAN_LABEL: Record<Plan, string> = {
+  starter: "Starter — KSh 1,500/mo",
+  premium: "Premium — KSh 3,500/mo",
+  enterprise: "Enterprise — quote",
+};
+
+
 function PlatformAdmins() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
