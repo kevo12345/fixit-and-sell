@@ -69,12 +69,13 @@ function Landing() {
           </p>
           <div className="mt-8 flex justify-center gap-3">
             <Button size="lg" asChild>
-              <Link to={signedIn ? "/pos" : "/auth"}>{signedIn ? "Open POS" : "Start free"}</Link>
+              <Link to={signedIn ? "/pos" : "/signup"}>{signedIn ? "Open POS" : "Create account"}</Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
-              <Link to={signedIn ? "/dashboard" : "/auth"}>View dashboard</Link>
+              <a href="#pricing">See packages</a>
             </Button>
           </div>
+
         </div>
 
         <div className="mt-20 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -229,13 +230,133 @@ function Landing() {
 
           <div className="mt-12 flex justify-center">
             <Button size="lg" asChild>
-              <Link to={signedIn ? "/dashboard" : "/auth"}>
-                {signedIn ? "Go to dashboard" : "Start free today"}
+              <Link to={signedIn ? "/dashboard" : "/signup"}>
+                {signedIn ? "Go to dashboard" : "Create your account"}
               </Link>
             </Button>
           </div>
         </section>
+
+        {/* Packages & pricing */}
+        <section id="pricing" className="mt-24 scroll-mt-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Packages &amp; pricing</h2>
+            <p className="mt-3 text-muted-foreground">
+              Simple monthly pricing in Kenyan Shillings. Create an account and Swafie Tech Ltd activates it for you.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {/* Starter */}
+            <div className="flex flex-col rounded-2xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+              <h3 className="text-lg font-semibold">Starter</h3>
+              <p className="mt-1 text-sm text-muted-foreground">For a single shop running one till.</p>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="text-4xl font-bold">KSh 1,500</span>
+                <span className="text-sm text-muted-foreground">/ month</span>
+              </div>
+              <ul className="mt-5 flex-1 space-y-2 text-sm">
+                {[
+                  "Point of Sale & printable receipts",
+                  "Products & inventory management",
+                  "Stock movements & adjustments",
+                  "Stock valuation reports",
+                  "Expenses tracking",
+                  "One user account",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+                {[
+                  "Employee management",
+                  "Profit & loss and balance sheet",
+                  "Chart of accounts & journal",
+                  "Customer accounts & credit",
+                  "Quotations",
+                  "Multiple branches",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-muted-foreground">
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 opacity-60" />
+                    <span className="line-through">{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button className="mt-6 w-full" variant="outline" asChild>
+                <Link to="/signup" search={{ plan: "starter" }}>Choose Starter</Link>
+              </Button>
+            </div>
+
+            {/* Premium */}
+            <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+              <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+                Most popular
+              </span>
+              <h3 className="text-lg font-semibold">Premium</h3>
+              <p className="mt-1 text-sm text-muted-foreground">The complete ERP for a growing business.</p>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="text-4xl font-bold">KSh 3,500</span>
+                <span className="text-sm text-muted-foreground">/ month</span>
+              </div>
+              <ul className="mt-5 flex-1 space-y-2 text-sm">
+                {[
+                  "Everything in Starter",
+                  "Multiple users with roles & permissions",
+                  "Employee management (HR)",
+                  "Profit & loss and balance sheet",
+                  "Chart of accounts & general journal",
+                  "Customer accounts, credit limits & statements",
+                  "Quotations (PDF & thermal printing)",
+                  "Multiple branches & stores",
+                  "Suppliers & purchase orders",
+                  "Batch & expiry tracking",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button className="mt-6 w-full" asChild>
+                <Link to="/signup" search={{ plan: "premium" }}>Choose Premium</Link>
+              </Button>
+            </div>
+
+            {/* Enterprise */}
+            <div className="flex flex-col rounded-2xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+              <h3 className="text-lg font-semibold">Enterprise</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Chains, distributors and custom setups.</p>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="text-4xl font-bold">Request a quote</span>
+              </div>
+              <ul className="mt-5 flex-1 space-y-2 text-sm">
+                {[
+                  "Everything in Premium",
+                  "Unlimited branches, stores and users",
+                  "Custom workflows & integrations",
+                  "Data migration and onboarding",
+                  "Staff training and priority support",
+                  "Dedicated account manager",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button className="mt-6 w-full" variant="outline" asChild>
+                <Link to="/signup" search={{ plan: "enterprise" }}>Request a quote</Link>
+              </Button>
+            </div>
+          </div>
+
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Every new account is reviewed and activated by Swafie Tech Ltd before the first sign-in.
+          </p>
+        </section>
       </main>
+
 
 
       <footer className="border-t bg-card">
