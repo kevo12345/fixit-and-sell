@@ -228,15 +228,17 @@ function Sales() {
 
       printDailySalesReport({
         day: start,
+        end: opts.isRange ? end : undefined,
+        title: opts.isRange ? "SALES REPORT" : undefined,
         shop_name: shopName,
         shop_phone: settings.shop_phone,
         shop_address: settings.shop_address,
-        footer_note: "End of daily report",
+        footer_note: opts.isRange ? "End of sales report" : "End of daily report",
         logo_data_url: settings.logo_data_url,
         cashier_label:
-          reportCashier === "all"
+          opts.cashier === "all"
             ? "All cashiers"
-            : cashiers.find((c) => c.id === reportCashier)?.full_name || "Selected cashier",
+            : cashiers.find((c) => c.id === opts.cashier)?.full_name || "Selected cashier",
         sales: daySales.map((s) => ({
           receipt_number: s.receipt_number,
           created_at: s.created_at,
@@ -251,10 +253,38 @@ function Sales() {
       });
       setReportOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not build the daily report");
+      toast.error(e instanceof Error ? e.message : "Could not build the sales report");
     } finally {
       setReportBusy(false);
     }
+  };
+
+  const printDailyReport = () =>
+    reportFrom || reportTo
+      ? buildAndPrintReport({
+          start: reportFrom ? new Date(reportFrom) : new Date(`${reportDay}T00:00:00`),
+          end: reportTo ? new Date(reportTo) : new Date(`${reportDay}T23:59:59.999`),
+          cashier: reportCashier,
+          isRange: true,
+        })
+      : buildAndPrintReport({
+          start: new Date(`${reportDay}T00:00:00`),
+          end: new Date(`${reportDay}T23:59:59.999`),
+          cashier: reportCashier,
+          isRange: false,
+        });
+
+  /** Print exactly what the filters above the table currently show. */
+  const printFilteredReport = () => {
+    const start = from ? new Date(from) : sales.length ? new Date(sales[sales.length - 1]!.created_at) : new Date();
+    const end = to ? new Date(to) : sales.length ? new Date(sales[0]!.created_at) : new Date();
+    return buildAndPrintReport({
+      start,
+      end,
+      cashier: cashierId,
+      paymentMethod: method,
+      isRange: true,
+    });
   };
 
 
