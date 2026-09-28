@@ -35,7 +35,9 @@ export const Route = createFileRoute("/signup")({
 const PLAN_LABEL: Record<Plan, string> = {
   starter: "Starter — KSh 1,500 / month",
   premium: "Premium — KSh 3,500 / month",
+  business_pro: "Business Pro — KSh 5,000 / month (M-Pesa + branches)",
   enterprise: "Enterprise — request a quote",
+
 };
 
 function SignupPage() {
