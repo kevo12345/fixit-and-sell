@@ -10,6 +10,7 @@ import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
   Menu, ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
+  CalendarClock,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
@@ -31,6 +32,7 @@ const NAV: { label: string; items: NavItem[] }[] = [
     { to: "/stock-movements", label: "Stock Movements", icon: Boxes, module: "stock-movements" },
     { to: "/stock-adjustments", label: "Adjustments", icon: SlidersHorizontal, module: "stock-adjustments" },
     { to: "/stock-report", label: "Stock Report", icon: FileBarChart, module: "stock-report" },
+    { to: "/batches", label: "Batches & Expiry", icon: CalendarClock, module: "batches" },
   ]},
   { label: "Purchasing", items: [
     { to: "/suppliers", label: "Suppliers", icon: Truck, module: "suppliers" },
