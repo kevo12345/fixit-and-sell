@@ -50,7 +50,7 @@ function PlatformAdmins() {
   const [shopId, setShopId] = useState<string>("");
   const [role, setRole] = useState<Role>("viewer");
   const [bizOpen, setBizOpen] = useState(false);
-  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "" };
+  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "", plan: "premium" as Plan };
   const [biz, setBiz] = useState(emptyBiz);
 
   const isSuper = useQuery({
@@ -74,6 +74,45 @@ function PlatformAdmins() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const requests = useQuery({
+    queryKey: ["account-requests"],
+    enabled: !!isSuper.data,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("account_requests")
+        .select("id, business_name, full_name, email, phone, plan, message, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as AccountRequest[];
+    },
+  });
+
+  const activateFn = useServerFn(activateAccountRequest);
+  const rejectFn = useServerFn(rejectAccountRequest);
+
+  const activate = useMutation({
+    mutationFn: async (id: string) => await activateFn({ data: { request_id: id } }),
+    onSuccess: (res) => {
+      toast.success(`${res.shop_name} activated on the ${res.plan} package. ${res.email} can now sign in.`);
+      qc.invalidateQueries({ queryKey: ["account-requests"] });
+      qc.invalidateQueries({ queryKey: ["super-users"] });
+      qc.invalidateQueries({ queryKey: ["super-shops"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const reject = useMutation({
+    mutationFn: async (id: string) => await rejectFn({ data: { request_id: id } }),
+    onSuccess: () => {
+      toast.success("Request declined.");
+      qc.invalidateQueries({ queryKey: ["account-requests"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+
 
 
   const users = useQuery({
