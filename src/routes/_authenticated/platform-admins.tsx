@@ -389,6 +389,21 @@ function PlatformAdmins() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
+              <Label>Package</Label>
+              <Select value={biz.plan} onValueChange={(v) => setBiz({ ...biz, plan: v as Plan })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(PLAN_LABEL) as Plan[]).map((p) => (
+                    <SelectItem key={p} value={p}>{PLAN_LABEL[p]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Starter hides employees, accounts, profit &amp; loss, balance sheet, customers, quotations and branches.
+              </p>
+            </div>
+
+            <div className="space-y-2">
               <Label>Business name</Label>
               <Input
                 value={biz.shop_name}
