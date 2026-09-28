@@ -368,7 +368,8 @@ function Landing() {
               </div>
               <ul className="mt-5 flex-1 space-y-2 text-sm">
                 {[
-                  "Everything in Premium",
+                  "Everything in Business Pro",
+
                   "Unlimited branches, stores and users",
                   "Custom workflows & integrations",
                   "Data migration and onboarding",
