@@ -10,7 +10,8 @@ import {
   LayoutDashboard, Package, ShoppingCart, Receipt, Users, Settings, LogOut, Search, Store,
   Wifi, WifiOff, CloudUpload, Truck, ClipboardList, Boxes, SlidersHorizontal, Wallet,
   Menu, ScrollText, Building2, BookOpen, NotebookPen, TrendingUp, Scale, FileBarChart, UserCog, ShieldCheck,
-, CalendarClock } from "lucide-react";
+  CalendarClock,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useOnline } from "@/hooks/use-online";
 import { getQueue } from "@/lib/offline";

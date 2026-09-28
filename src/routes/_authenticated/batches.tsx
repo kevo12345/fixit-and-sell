@@ -129,14 +129,10 @@ function BatchesPage() {
   }).slice(0, 100);
 
   const exportCsv = () => {
-    const csv = toCsv(visible.map((r) => ({
+    toCsv(visible.map((r) => ({
       product: r.products?.name ?? "", lot: r.lot_number, expiry: r.expiry_date, days_left: r.days,
       quantity: r.quantity, received: r.received_on, status: r.status.label,
-    })));
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `batches-expiry-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
+    })), `batches-expiry-${new Date().toISOString().slice(0, 10)}`);
   };
 
   return (
