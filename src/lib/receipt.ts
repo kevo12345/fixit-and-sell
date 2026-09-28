@@ -115,9 +115,11 @@ export function printReceipt(r: ReceiptData) {
   <hr/>
   <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
-  <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};</script>
+  <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};window.onafterprint=()=>{window.close();};</script>
 </body></html>`;
-  const w = window.open("", "_blank", "width=420,height=640");
+  // Unique window name + features so each receipt opens in its own fresh window
+  // (reusing "_blank" can stack previous receipts into the same print job).
+  const w = window.open("", `receipt_${Date.now()}`, "width=420,height=640");
   if (!w) {
     // Fallback: use hidden iframe
     const iframe = document.createElement("iframe");
