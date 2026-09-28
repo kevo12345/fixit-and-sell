@@ -6,7 +6,7 @@ type CreateBusinessInput = {
   email: string;
   password: string;
   full_name: string;
-  plan: "starter" | "premium" | "enterprise";
+  plan: "starter" | "premium" | "business_pro" | "enterprise";
 };
 
 function validate(input: unknown): CreateBusinessInput {
