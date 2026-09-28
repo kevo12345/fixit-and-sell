@@ -71,7 +71,9 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     }
 
     // 3. Seed the fresh business with its own defaults
+    await supabaseAdmin.rpc("apply_plan_modules", { _shop: shop.id, _plan: data.plan });
     await supabaseAdmin.from("shop_settings").upsert({ shop_id: shop.id });
+
     await supabaseAdmin.from("branches").insert({
       shop_id: shop.id,
       name: "Main Branch",
