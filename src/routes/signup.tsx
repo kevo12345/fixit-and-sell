@@ -12,12 +12,12 @@ import {
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
-type Plan = "starter" | "premium" | "enterprise";
+type Plan = "starter" | "premium" | "business_pro" | "enterprise";
 
 export const Route = createFileRoute("/signup")({
   validateSearch: (s: Record<string, unknown>): { plan?: Plan } => {
     const p = s['plan'];
-    return p === "starter" || p === "premium" || p === "enterprise" ? { plan: p } : {};
+    return p === "starter" || p === "premium" || p === "business_pro" || p === "enterprise" ? { plan: p } : {};
   },
   head: () => ({
     meta: [
@@ -35,7 +35,9 @@ export const Route = createFileRoute("/signup")({
 const PLAN_LABEL: Record<Plan, string> = {
   starter: "Starter — KSh 1,500 / month",
   premium: "Premium — KSh 3,500 / month",
+  business_pro: "Business Pro — KSh 5,000 / month (M-Pesa + branches)",
   enterprise: "Enterprise — request a quote",
+
 };
 
 function SignupPage() {

@@ -6,7 +6,7 @@ type CreateBusinessInput = {
   email: string;
   password: string;
   full_name: string;
-  plan: "starter" | "premium" | "enterprise";
+  plan: "starter" | "premium" | "business_pro" | "enterprise";
 };
 
 function validate(input: unknown): CreateBusinessInput {
@@ -17,7 +17,7 @@ function validate(input: unknown): CreateBusinessInput {
   const password = (v.password ?? "").toString();
   const full_name = (v.full_name ?? "").toString().trim();
   const raw = (v.plan ?? "premium").toString();
-  const plan = (raw === "starter" || raw === "enterprise" ? raw : "premium") as CreateBusinessInput["plan"];
+  const plan = (raw === "starter" || raw === "business_pro" || raw === "enterprise" ? raw : "premium") as CreateBusinessInput["plan"];
   if (!shop_name) throw new Error("Business name is required.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
   if (password.length < 8) throw new Error("Password must be at least 8 characters.");
