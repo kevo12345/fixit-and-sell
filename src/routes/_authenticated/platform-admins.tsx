@@ -15,8 +15,10 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ShieldCheck, ShuffleIcon } from "lucide-react";
+import { Building2, ShieldCheck, ShuffleIcon } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { createBusinessAccount } from "@/lib/business-accounts.functions";
 
 export const Route = createFileRoute("/_authenticated/platform-admins")({
   head: () => ({ meta: [
@@ -45,6 +47,32 @@ function PlatformAdmins() {
   const [target, setTarget] = useState<UserRow | null>(null);
   const [shopId, setShopId] = useState<string>("");
   const [role, setRole] = useState<Role>("viewer");
+  const [bizOpen, setBizOpen] = useState(false);
+  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "" };
+  const [biz, setBiz] = useState(emptyBiz);
+
+  const isSuper = useQuery({
+    queryKey: ["is-super-admin"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_super_admin");
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
+  const createBiz = useServerFn(createBusinessAccount);
+  const newBusiness = useMutation({
+    mutationFn: async () => await createBiz({ data: biz }),
+    onSuccess: (res) => {
+      toast.success(`${res.shop_name} created with its own admin login.`);
+      setBizOpen(false);
+      setBiz(emptyBiz);
+      qc.invalidateQueries({ queryKey: ["super-users"] });
+      qc.invalidateQueries({ queryKey: ["super-shops"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   const users = useQuery({
     queryKey: ["super-users"],
@@ -101,11 +129,24 @@ function PlatformAdmins() {
       <PageHeader
         icon={ShieldCheck}
         title="Platform Admin"
-        description="Super admin tools — assign users to a shop and set their role."
+        description="Super admin tools — create new businesses, assign users to a shop and set their role."
       />
 
+      {isSuper.data && (
+        <div className="mb-4 rounded-lg border bg-muted/30 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="font-medium flex items-center gap-2">
+              <Building2 className="h-4 w-4" /> Onboard a new business
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Creates a separate business with its own empty dashboard, products and staff — fully isolated from other businesses.
+            </p>
+          </div>
+          <Button onClick={() => setBizOpen(true)}>New business</Button>
+        </div>
+      )}
 
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -199,6 +240,59 @@ function PlatformAdmins() {
             <Button variant="ghost" onClick={() => setTarget(null)}>Cancel</Button>
             <Button onClick={() => assign.mutate()} disabled={!shopId || assign.isPending}>
               {assign.isPending ? "Assigning…" : "Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={bizOpen} onOpenChange={(v) => !v && setBizOpen(false)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>New business</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Business name</Label>
+              <Input
+                value={biz.shop_name}
+                onChange={(e) => setBiz({ ...biz, shop_name: e.target.value })}
+                placeholder="e.g. CarePlus Pharmacy"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Owner full name</Label>
+              <Input
+                value={biz.full_name}
+                onChange={(e) => setBiz({ ...biz, full_name: e.target.value })}
+                placeholder="e.g. Jane Wanjiru"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Owner email (login)</Label>
+              <Input
+                type="email"
+                value={biz.email}
+                onChange={(e) => setBiz({ ...biz, email: e.target.value })}
+                placeholder="owner@pharmacy.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Temporary password</Label>
+              <Input
+                type="text"
+                value={biz.password}
+                onChange={(e) => setBiz({ ...biz, password: e.target.value })}
+                placeholder="At least 8 characters"
+              />
+              <p className="text-xs text-muted-foreground">
+                Share this with the owner — they sign in and can change it later.
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setBizOpen(false)}>Cancel</Button>
+            <Button onClick={() => newBusiness.mutate()} disabled={newBusiness.isPending}>
+              {newBusiness.isPending ? "Creating…" : "Create business"}
             </Button>
           </DialogFooter>
         </DialogContent>
