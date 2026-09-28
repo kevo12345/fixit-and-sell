@@ -529,6 +529,63 @@ export type Database = {
           },
         ]
       }
+      product_batches: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          expiry_date: string
+          id: string
+          lot_number: string
+          notes: string | null
+          product_id: string
+          quantity: number
+          received_on: string
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          expiry_date: string
+          id?: string
+          lot_number: string
+          notes?: string | null
+          product_id: string
+          quantity?: number
+          received_on?: string
+          shop_id?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          expiry_date?: string
+          id?: string
+          lot_number?: string
+          notes?: string | null
+          product_id?: string
+          quantity?: number
+          received_on?: string
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_batches_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_batches_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_variants: {
         Row: {
           attributes: Json | null
