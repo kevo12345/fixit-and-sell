@@ -246,7 +246,7 @@ function Landing() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {/* Starter */}
             <div className="flex flex-col rounded-2xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
               <h3 className="text-lg font-semibold">Starter</h3>
