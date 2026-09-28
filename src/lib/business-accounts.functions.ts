@@ -6,6 +6,7 @@ type CreateBusinessInput = {
   email: string;
   password: string;
   full_name: string;
+  plan: "starter" | "premium" | "enterprise";
 };
 
 function validate(input: unknown): CreateBusinessInput {
@@ -15,12 +16,15 @@ function validate(input: unknown): CreateBusinessInput {
   const email = (v.email ?? "").toString().trim().toLowerCase();
   const password = (v.password ?? "").toString();
   const full_name = (v.full_name ?? "").toString().trim();
+  const raw = (v.plan ?? "premium").toString();
+  const plan = (raw === "starter" || raw === "enterprise" ? raw : "premium") as CreateBusinessInput["plan"];
   if (!shop_name) throw new Error("Business name is required.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Please enter a valid email address.");
   if (password.length < 8) throw new Error("Password must be at least 8 characters.");
   if (!full_name) throw new Error("Owner full name is required.");
-  return { shop_name, email, password, full_name };
+  return { shop_name, email, password, full_name, plan };
 }
+
 
 /**
  * Super-admin only: create a brand new business (shop) plus its own admin login.
@@ -67,7 +71,9 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     }
 
     // 3. Seed the fresh business with its own defaults
+    await supabaseAdmin.rpc("apply_plan_modules", { _shop: shop.id, _plan: data.plan });
     await supabaseAdmin.from("shop_settings").upsert({ shop_id: shop.id });
+
     await supabaseAdmin.from("branches").insert({
       shop_id: shop.id,
       name: "Main Branch",

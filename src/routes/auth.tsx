@@ -161,8 +161,10 @@ function AuthPage() {
             </Button>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              Don't have an account? <span className="font-medium">Contact your shop admin</span> — new accounts are created by admins from the Employees page.
+              Don't have an account? <Link to="/signup" className="font-medium underline">Create one</Link> — Swafie Tech Ltd
+              activates new business accounts before first sign-in. Staff accounts are created by your own admin.
             </p>
+
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
               <Link to="/" className="hover:underline">← Back to home</Link>

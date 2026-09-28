@@ -15,10 +15,12 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Building2, ShieldCheck, ShuffleIcon } from "lucide-react";
+import { Building2, ShieldCheck, ShuffleIcon, Inbox, Check, X } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { createBusinessAccount } from "@/lib/business-accounts.functions";
+import { activateAccountRequest, rejectAccountRequest } from "@/lib/account-requests.functions";
+
 
 export const Route = createFileRoute("/_authenticated/platform-admins")({
   head: () => ({ meta: [
@@ -41,6 +43,25 @@ type UserRow = {
 
 const ROLES: Role[] = ["admin", "manager", "accountant", "cashier", "seller", "viewer"];
 
+type Plan = "starter" | "premium" | "enterprise";
+type AccountRequest = {
+  id: string;
+  business_name: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  plan: Plan;
+  message: string | null;
+  status: "pending" | "activated" | "rejected";
+  created_at: string;
+};
+const PLAN_LABEL: Record<Plan, string> = {
+  starter: "Starter — KSh 1,500/mo",
+  premium: "Premium — KSh 3,500/mo",
+  enterprise: "Enterprise — quote",
+};
+
+
 function PlatformAdmins() {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -48,7 +69,7 @@ function PlatformAdmins() {
   const [shopId, setShopId] = useState<string>("");
   const [role, setRole] = useState<Role>("viewer");
   const [bizOpen, setBizOpen] = useState(false);
-  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "" };
+  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "", plan: "premium" as Plan };
   const [biz, setBiz] = useState(emptyBiz);
 
   const isSuper = useQuery({
@@ -72,6 +93,45 @@ function PlatformAdmins() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const requests = useQuery({
+    queryKey: ["account-requests"],
+    enabled: !!isSuper.data,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("account_requests")
+        .select("id, business_name, full_name, email, phone, plan, message, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) throw error;
+      return (data ?? []) as AccountRequest[];
+    },
+  });
+
+  const activateFn = useServerFn(activateAccountRequest);
+  const rejectFn = useServerFn(rejectAccountRequest);
+
+  const activate = useMutation({
+    mutationFn: async (id: string) => await activateFn({ data: { request_id: id } }),
+    onSuccess: (res) => {
+      toast.success(`${res.shop_name} activated on the ${res.plan} package. ${res.email} can now sign in.`);
+      qc.invalidateQueries({ queryKey: ["account-requests"] });
+      qc.invalidateQueries({ queryKey: ["super-users"] });
+      qc.invalidateQueries({ queryKey: ["super-shops"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const reject = useMutation({
+    mutationFn: async (id: string) => await rejectFn({ data: { request_id: id } }),
+    onSuccess: () => {
+      toast.success("Request declined.");
+      qc.invalidateQueries({ queryKey: ["account-requests"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+
 
 
   const users = useQuery({
@@ -145,6 +205,83 @@ function PlatformAdmins() {
           <Button onClick={() => setBizOpen(true)}>New business</Button>
         </div>
       )}
+
+      {isSuper.data && (
+        <div className="mb-6 rounded-lg border">
+          <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+            <div className="font-medium flex items-center gap-2">
+              <Inbox className="h-4 w-4" /> Account requests
+              {(requests.data ?? []).some((r) => r.status === "pending") && (
+                <Badge>
+                  {(requests.data ?? []).filter((r) => r.status === "pending").length} pending
+                </Badge>
+              )}
+            </div>
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              Activate a request to create the business and its owner login.
+            </p>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Business</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Package</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {requests.isLoading && (
+                <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Loading…</TableCell></TableRow>
+              )}
+              {!requests.isLoading && (requests.data ?? []).length === 0 && (
+                <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">No account requests yet.</TableCell></TableRow>
+              )}
+              {(requests.data ?? []).map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell>
+                    <div className="font-medium">{r.business_name}</div>
+                    <div className="text-xs text-muted-foreground">{r.full_name}</div>
+                    {r.message && <div className="mt-1 max-w-xs text-xs text-muted-foreground">{r.message}</div>}
+                  </TableCell>
+                  <TableCell>
+                    <div>{r.email}</div>
+                    <div className="text-xs text-muted-foreground">{r.phone || "—"}</div>
+                  </TableCell>
+                  <TableCell><Badge variant="secondary">{PLAN_LABEL[r.plan]}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant={r.status === "pending" ? "default" : r.status === "activated" ? "secondary" : "outline"}>
+                      {r.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    {r.status === "pending" ? (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => activate.mutate(r.id)}
+                          disabled={activate.isPending || r.plan === "enterprise"}
+                          title={r.plan === "enterprise" ? "Quote requests are handled manually" : undefined}
+                        >
+                          <Check className="mr-1 h-4 w-4" /> Activate
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => reject.mutate(r.id)} disabled={reject.isPending}>
+                          <X className="mr-1 h-4 w-4" /> Decline
+                        </Button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <Input
@@ -251,6 +388,21 @@ function PlatformAdmins() {
             <DialogTitle>New business</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Package</Label>
+              <Select value={biz.plan} onValueChange={(v) => setBiz({ ...biz, plan: v as Plan })}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(PLAN_LABEL) as Plan[]).map((p) => (
+                    <SelectItem key={p} value={p}>{PLAN_LABEL[p]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Starter hides employees, accounts, profit &amp; loss, balance sheet, customers, quotations and branches.
+              </p>
+            </div>
+
             <div className="space-y-2">
               <Label>Business name</Label>
               <Input
