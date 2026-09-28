@@ -12,7 +12,7 @@ import {
 import { toast } from "sonner";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
-type Plan = "starter" | "premium" | "enterprise";
+type Plan = "starter" | "premium" | "business_pro" | "enterprise";
 
 export const Route = createFileRoute("/signup")({
   validateSearch: (s: Record<string, unknown>): { plan?: Plan } => {
