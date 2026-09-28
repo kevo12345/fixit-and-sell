@@ -33,25 +33,19 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     const { supabase } = context;
 
     const { data: isSuper, error: sErr } = await supabase.rpc("is_super_admin");
-    console.log("[createBusinessAccount] isSuper", isSuper, "err", JSON.stringify(sErr));
     if (sErr) throw new Error(sErr.message);
     if (!isSuper) throw new Error("Only the super admin can create new businesses.");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    console.log("[createBusinessAccount] admin client loaded");
 
-    // 1. Create the owner's login account
-    const res = await supabaseAdmin.auth.admin.createUser({
+    // 1. Create the owner's login account. The signup trigger sees
+    // `new_business_name` and provisions a brand-new, isolated shop for them.
+    const { data: created, error: cErr } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
       password: data.password,
       email_confirm: true,
-      user_metadata: { full_name: data.full_name },
-    }).catch((e: unknown) => {
-      console.log("[createBusinessAccount] createUser threw", JSON.stringify(e), String(e));
-      throw e;
+      user_metadata: { full_name: data.full_name, new_business_name: data.shop_name },
     });
-    const { data: created, error: cErr } = res;
-    console.log("[createBusinessAccount] createUser", created?.user?.id, JSON.stringify(cErr));
     if (cErr || !created?.user) {
       const msg = cErr?.message ?? "Failed to create the owner account";
       if (/already/i.test(msg)) throw new Error("A user with this email already exists.");
@@ -59,31 +53,20 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     }
     const ownerId = created.user.id;
 
-    // 2. Remove any shop the signup trigger auto-created, then create the real one
-    await supabaseAdmin.from("shops").delete().eq("owner_id", ownerId);
-
+    // 2. Read back the shop the trigger created for this owner
     const { data: shop, error: shopErr } = await supabaseAdmin
       .from("shops")
-      .insert({ name: data.shop_name, owner_id: ownerId })
       .select("id, name")
-      .single();
+      .eq("owner_id", ownerId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (shopErr || !shop) {
       await supabaseAdmin.auth.admin.deleteUser(ownerId);
       throw new Error(shopErr?.message ?? "Failed to create the business.");
     }
 
-    // 3. Attach the owner to the new shop as its admin
-    await supabaseAdmin.from("profiles").upsert({
-      id: ownerId,
-      full_name: data.full_name,
-      shop_id: shop.id,
-    });
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", ownerId);
-    await supabaseAdmin.from("user_roles").insert({ user_id: ownerId, role: "admin" });
-
-    // 4. Seed the fresh business with its own defaults
-    await supabaseAdmin.rpc("seed_default_accounts", { _shop: shop.id });
-    await supabaseAdmin.rpc("seed_default_role_modules", { _shop: shop.id });
+    // 3. Seed the fresh business with its own defaults
     await supabaseAdmin.from("shop_settings").upsert({ shop_id: shop.id });
     await supabaseAdmin.from("branches").insert({
       shop_id: shop.id,
