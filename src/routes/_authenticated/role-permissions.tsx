@@ -22,6 +22,7 @@ const MODULES: { key: string; label: string; group: string }[] = [
   { key: "stock-movements", label: "Stock Movements", group: "Inventory" },
   { key: "stock-adjustments", label: "Stock Adjustments", group: "Inventory" },
   { key: "stock-report", label: "Stock Report", group: "Inventory" },
+  { key: "batches", label: "Batches & Expiry", group: "Inventory" },
   { key: "suppliers", label: "Suppliers", group: "Purchasing" },
   { key: "purchase-orders", label: "Purchase Orders", group: "Purchasing" },
   { key: "sales", label: "Sales", group: "Sales & CRM" },
