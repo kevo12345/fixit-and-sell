@@ -43,7 +43,7 @@ type UserRow = {
 
 const ROLES: Role[] = ["admin", "manager", "accountant", "cashier", "seller", "viewer"];
 
-type Plan = "starter" | "premium" | "enterprise";
+type Plan = "starter" | "premium" | "business_pro" | "enterprise";
 type AccountRequest = {
   id: string;
   business_name: string;
@@ -58,8 +58,10 @@ type AccountRequest = {
 const PLAN_LABEL: Record<Plan, string> = {
   starter: "Starter — KSh 1,500/mo",
   premium: "Premium — KSh 3,500/mo",
+  business_pro: "Business Pro — KSh 5,000/mo",
   enterprise: "Enterprise — quote",
 };
+
 
 
 function PlatformAdmins() {
