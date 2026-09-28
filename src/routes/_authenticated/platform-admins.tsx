@@ -244,6 +244,59 @@ function PlatformAdmins() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={bizOpen} onOpenChange={(v) => !v && setBizOpen(false)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>New business</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Business name</Label>
+              <Input
+                value={biz.shop_name}
+                onChange={(e) => setBiz({ ...biz, shop_name: e.target.value })}
+                placeholder="e.g. CarePlus Pharmacy"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Owner full name</Label>
+              <Input
+                value={biz.full_name}
+                onChange={(e) => setBiz({ ...biz, full_name: e.target.value })}
+                placeholder="e.g. Jane Wanjiru"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Owner email (login)</Label>
+              <Input
+                type="email"
+                value={biz.email}
+                onChange={(e) => setBiz({ ...biz, email: e.target.value })}
+                placeholder="owner@pharmacy.com"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Temporary password</Label>
+              <Input
+                type="text"
+                value={biz.password}
+                onChange={(e) => setBiz({ ...biz, password: e.target.value })}
+                placeholder="At least 8 characters"
+              />
+              <p className="text-xs text-muted-foreground">
+                Share this with the owner — they sign in and can change it later.
+              </p>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setBizOpen(false)}>Cancel</Button>
+            <Button onClick={() => newBusiness.mutate()} disabled={newBusiness.isPending}>
+              {newBusiness.isPending ? "Creating…" : "Create business"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AppShell>
   );
 }
