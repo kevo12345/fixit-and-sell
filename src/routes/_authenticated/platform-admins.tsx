@@ -47,6 +47,32 @@ function PlatformAdmins() {
   const [target, setTarget] = useState<UserRow | null>(null);
   const [shopId, setShopId] = useState<string>("");
   const [role, setRole] = useState<Role>("viewer");
+  const [bizOpen, setBizOpen] = useState(false);
+  const emptyBiz = { shop_name: "", full_name: "", email: "", password: "" };
+  const [biz, setBiz] = useState(emptyBiz);
+
+  const isSuper = useQuery({
+    queryKey: ["is-super-admin"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("is_super_admin");
+      if (error) throw error;
+      return !!data;
+    },
+  });
+
+  const createBiz = useServerFn(createBusinessAccount);
+  const newBusiness = useMutation({
+    mutationFn: async () => await createBiz({ data: biz }),
+    onSuccess: (res) => {
+      toast.success(`${res.shop_name} created with its own admin login.`);
+      setBizOpen(false);
+      setBiz(emptyBiz);
+      qc.invalidateQueries({ queryKey: ["super-users"] });
+      qc.invalidateQueries({ queryKey: ["super-shops"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   const users = useQuery({
     queryKey: ["super-users"],
