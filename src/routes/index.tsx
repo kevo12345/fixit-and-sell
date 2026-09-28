@@ -276,7 +276,9 @@ function Landing() {
                   "Customer accounts & credit",
                   "Quotations",
                   "Multiple branches",
+                  "M-Pesa payment integration",
                 ].map((f) => (
+
                   <li key={f} className="flex items-start gap-2 text-muted-foreground">
                     <XCircle className="mt-0.5 h-4 w-4 shrink-0 opacity-60" />
                     <span className="line-through">{f}</span>
