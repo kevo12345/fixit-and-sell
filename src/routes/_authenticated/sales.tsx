@@ -168,19 +168,26 @@ function Sales() {
     setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
 
-  const printDailyReport = async () => {
+  const buildAndPrintReport = async (opts: {
+    start: Date;
+    end: Date;
+    cashier: string;
+    isRange: boolean;
+    paymentMethod?: string;
+  }) => {
     setReportBusy(true);
     try {
-      const start = new Date(`${reportDay}T00:00:00`);
-      const end = new Date(`${reportDay}T23:59:59.999`);
+      const { start, end } = opts;
 
       let q = supabase
         .from("sales")
         .select("id, receipt_number, created_at, payment_method, subtotal, tax, discount, total, cashier_id")
         .gte("created_at", start.toISOString())
         .lte("created_at", end.toISOString())
-        .order("created_at", { ascending: true });
-      if (reportCashier !== "all") q = q.eq("cashier_id", reportCashier);
+        .order("created_at", { ascending: true })
+        .limit(2000);
+      if (opts.cashier !== "all") q = q.eq("cashier_id", opts.cashier);
+      if (opts.paymentMethod && opts.paymentMethod !== "all") q = q.eq("payment_method", opts.paymentMethod);
       const { data: rows, error } = await q;
       if (error) throw error;
       const daySales = rows ?? [];
