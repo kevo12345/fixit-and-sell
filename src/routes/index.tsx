@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { BrandLogo } from "@/components/brand-logo";
+import { WhatsAppChat } from "@/components/whatsapp-chat";
 import { Button } from "@/components/ui/button";
 import {
   ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store,
@@ -402,6 +403,7 @@ function Landing() {
           <a href="tel:+254758499393" className="font-medium text-foreground hover:underline">0758499393</a> · © 2026
         </div>
       </footer>
+      <WhatsAppChat />
     </div>
   );
 }
