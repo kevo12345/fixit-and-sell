@@ -480,16 +480,36 @@ function Sales() {
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Print daily sales report</DialogTitle>
+            <DialogTitle>Print sales report</DialogTitle>
             <DialogDescription>
-              Pick a day — the summary prints on your 80mm thermal printer.
+              Pick a whole day, or set an exact start and end time. The report lists products sold and prints on your 80mm thermal printer.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div>
               <Label className="text-xs">Day</Label>
-              <Input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} />
+              <Input
+                type="date"
+                value={reportDay}
+                onChange={(e) => { setReportDay(e.target.value); setReportFrom(""); setReportTo(""); }}
+                disabled={!!(reportFrom || reportTo)}
+              />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label className="text-xs">From (date &amp; time)</Label>
+                <DateTimePicker value={reportFrom} onChange={setReportFrom} defaultTime="00:00" placeholder="Start" />
+              </div>
+              <div>
+                <Label className="text-xs">To (date &amp; time)</Label>
+                <DateTimePicker value={reportTo} onChange={setReportTo} defaultTime="23:59" placeholder="End" />
+              </div>
+            </div>
+            {(reportFrom || reportTo) && (
+              <Button variant="ghost" size="sm" onClick={() => { setReportFrom(""); setReportTo(""); }}>
+                <X className="mr-1 h-3.5 w-3.5" /> Use the single day instead
+              </Button>
+            )}
             <div>
               <Label className="text-xs">Cashier</Label>
               <Select value={reportCashier} onValueChange={setReportCashier}>
