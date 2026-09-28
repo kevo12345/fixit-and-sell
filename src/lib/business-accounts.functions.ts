@@ -33,6 +33,7 @@ export const createBusinessAccount = createServerFn({ method: "POST" })
     const { supabase } = context;
 
     const { data: isSuper, error: sErr } = await supabase.rpc("is_super_admin");
+    console.log("[createBusinessAccount] isSuper", isSuper, "err", JSON.stringify(sErr));
     if (sErr) throw new Error(sErr.message);
     if (!isSuper) throw new Error("Only the super admin can create new businesses.");
 
