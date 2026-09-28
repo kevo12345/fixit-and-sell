@@ -129,11 +129,24 @@ function PlatformAdmins() {
       <PageHeader
         icon={ShieldCheck}
         title="Platform Admin"
-        description="Super admin tools — assign users to a shop and set their role."
+        description="Super admin tools — create new businesses, assign users to a shop and set their role."
       />
 
+      {isSuper.data && (
+        <div className="mb-4 rounded-lg border bg-muted/30 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="font-medium flex items-center gap-2">
+              <Building2 className="h-4 w-4" /> Onboard a new business
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Creates a separate business with its own empty dashboard, products and staff — fully isolated from other businesses.
+            </p>
+          </div>
+          <Button onClick={() => setBizOpen(true)}>New business</Button>
+        </div>
+      )}
 
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
