@@ -19,6 +19,10 @@ export type DailyReportItem = {
 
 export type DailyReportData = {
   day: Date;
+  /** Optional end of the period; when set the report is labelled as a range. */
+  end?: Date;
+  /** Optional heading, e.g. "SALES REPORT". */
+  title?: string;
   shop_name: string;
   shop_phone?: string;
   shop_address?: string;
@@ -79,21 +83,32 @@ export function printDailySalesReport(r: DailyReportData) {
     .map((i) => `<tr><td>${escapeHtml(i.name)}</td><td class="r">${i.quantity}</td><td class="r">${fmt(i.total, c)}</td></tr>`)
     .join("");
 
+  const isRange = !!r.end;
+  const stamp = (d: string | number | Date) =>
+    isRange
+      ? new Date(d).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : new Date(d).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
   const saleRows = r.sales
     .slice()
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
     .map(
       (s) => `<tr>
-        <td>${escapeHtml(s.receipt_number)}<div class="u">${new Date(s.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · ${escapeHtml(formatPaymentMethod(s.payment_method))}</div></td>
+        <td>${escapeHtml(s.receipt_number)}<div class="u">${stamp(s.created_at)} · ${escapeHtml(formatPaymentMethod(s.payment_method))}${s.cashier_name ? ` · ${escapeHtml(s.cashier_name)}` : ""}</div></td>
         <td class="r">${fmt(s.total, c)}</td>
       </tr>`,
     )
     .join("");
 
-  const dayLabel = r.day.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const fullDate = (d: Date) =>
+    d.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  const dateTime = (d: Date) =>
+    d.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const dayLabel = isRange ? `${dateTime(r.day)} — ${dateTime(r.end!)}` : fullDate(r.day);
+  const heading = r.title || (isRange ? "SALES REPORT" : "DAILY SALES REPORT");
 
   const html = `<!doctype html><html><head><meta charset="utf-8"/>
-<title>Daily Sales ${escapeHtml(r.day.toISOString().slice(0, 10))}</title>
+<title>Sales report ${escapeHtml(r.day.toISOString().slice(0, 10))}</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:#111;padding:16px;max-width:360px;margin:0 auto}
@@ -114,9 +129,9 @@ export function printDailySalesReport(r: DailyReportData) {
   <h1>${escapeHtml(r.shop_name)}</h1>
   ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
   ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
-  <div class="center muted">DAILY SALES REPORT</div>
+  <div class="center muted">${escapeHtml(heading)}</div>
   <hr/>
-  <div class="muted">Date: <b>${escapeHtml(dayLabel)}</b></div>
+  <div class="muted">${isRange ? "Period" : "Date"}: <b>${escapeHtml(dayLabel)}</b></div>
   ${r.cashier_label ? `<div class="muted">Cashier: ${escapeHtml(r.cashier_label)}</div>` : ""}
   <div class="muted">Printed: ${new Date().toLocaleString()}</div>
   <hr/>

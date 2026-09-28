@@ -62,6 +62,8 @@ function Sales() {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   });
   const [reportCashier, setReportCashier] = useState<string>("all");
+  const [reportFrom, setReportFrom] = useState<string>("");
+  const [reportTo, setReportTo] = useState<string>("");
 
 
   // Filters
@@ -168,19 +170,26 @@ function Sales() {
     setFrom(""); setTo(""); setCashierId("all"); setProductId("all"); setMethod("all"); setSearch("");
   };
 
-  const printDailyReport = async () => {
+  const buildAndPrintReport = async (opts: {
+    start: Date;
+    end: Date;
+    cashier: string;
+    isRange: boolean;
+    paymentMethod?: string;
+  }) => {
     setReportBusy(true);
     try {
-      const start = new Date(`${reportDay}T00:00:00`);
-      const end = new Date(`${reportDay}T23:59:59.999`);
+      const { start, end } = opts;
 
       let q = supabase
         .from("sales")
         .select("id, receipt_number, created_at, payment_method, subtotal, tax, discount, total, cashier_id")
         .gte("created_at", start.toISOString())
         .lte("created_at", end.toISOString())
-        .order("created_at", { ascending: true });
-      if (reportCashier !== "all") q = q.eq("cashier_id", reportCashier);
+        .order("created_at", { ascending: true })
+        .limit(2000);
+      if (opts.cashier !== "all") q = q.eq("cashier_id", opts.cashier);
+      if (opts.paymentMethod && opts.paymentMethod !== "all") q = q.eq("payment_method", opts.paymentMethod);
       const { data: rows, error } = await q;
       if (error) throw error;
       const daySales = rows ?? [];
@@ -221,15 +230,17 @@ function Sales() {
 
       printDailySalesReport({
         day: start,
+        end: opts.isRange ? end : undefined,
+        title: opts.isRange ? "SALES REPORT" : undefined,
         shop_name: shopName,
         shop_phone: settings.shop_phone,
         shop_address: settings.shop_address,
-        footer_note: "End of daily report",
+        footer_note: opts.isRange ? "End of sales report" : "End of daily report",
         logo_data_url: settings.logo_data_url,
         cashier_label:
-          reportCashier === "all"
+          opts.cashier === "all"
             ? "All cashiers"
-            : cashiers.find((c) => c.id === reportCashier)?.full_name || "Selected cashier",
+            : cashiers.find((c) => c.id === opts.cashier)?.full_name || "Selected cashier",
         sales: daySales.map((s) => ({
           receipt_number: s.receipt_number,
           created_at: s.created_at,
@@ -244,10 +255,38 @@ function Sales() {
       });
       setReportOpen(false);
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not build the daily report");
+      toast.error(e instanceof Error ? e.message : "Could not build the sales report");
     } finally {
       setReportBusy(false);
     }
+  };
+
+  const printDailyReport = () =>
+    reportFrom || reportTo
+      ? buildAndPrintReport({
+          start: reportFrom ? new Date(reportFrom) : new Date(`${reportDay}T00:00:00`),
+          end: reportTo ? new Date(reportTo) : new Date(`${reportDay}T23:59:59.999`),
+          cashier: reportCashier,
+          isRange: true,
+        })
+      : buildAndPrintReport({
+          start: new Date(`${reportDay}T00:00:00`),
+          end: new Date(`${reportDay}T23:59:59.999`),
+          cashier: reportCashier,
+          isRange: false,
+        });
+
+  /** Print exactly what the filters above the table currently show. */
+  const printFilteredReport = () => {
+    const start = from ? new Date(from) : sales.length ? new Date(sales[sales.length - 1]!.created_at) : new Date();
+    const end = to ? new Date(to) : sales.length ? new Date(sales[0]!.created_at) : new Date();
+    return buildAndPrintReport({
+      start,
+      end,
+      cashier: cashierId,
+      paymentMethod: method,
+      isRange: true,
+    });
   };
 
 
@@ -310,9 +349,15 @@ function Sales() {
               {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>
-          <Button variant="outline" onClick={() => setReportOpen(true)}>
-            <CalendarDays className="mr-2 h-4 w-4" /> Daily report
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={printFilteredReport} disabled={reportBusy}>
+              {reportBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
+              Print sales report
+            </Button>
+            <Button variant="outline" onClick={() => setReportOpen(true)}>
+              <CalendarDays className="mr-2 h-4 w-4" /> Choose dates
+            </Button>
+          </div>
         </div>
 
 
@@ -435,16 +480,36 @@ function Sales() {
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Print daily sales report</DialogTitle>
+            <DialogTitle>Print sales report</DialogTitle>
             <DialogDescription>
-              Pick a day — the summary prints on your 80mm thermal printer.
+              Pick a whole day, or set an exact start and end time. The report lists products sold and prints on your 80mm thermal printer.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
             <div>
               <Label className="text-xs">Day</Label>
-              <Input type="date" value={reportDay} onChange={(e) => setReportDay(e.target.value)} />
+              <Input
+                type="date"
+                value={reportDay}
+                onChange={(e) => { setReportDay(e.target.value); setReportFrom(""); setReportTo(""); }}
+                disabled={!!(reportFrom || reportTo)}
+              />
             </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label className="text-xs">From (date &amp; time)</Label>
+                <DateTimePicker value={reportFrom} onChange={setReportFrom} defaultTime="00:00" placeholder="Start" />
+              </div>
+              <div>
+                <Label className="text-xs">To (date &amp; time)</Label>
+                <DateTimePicker value={reportTo} onChange={setReportTo} defaultTime="23:59" placeholder="End" />
+              </div>
+            </div>
+            {(reportFrom || reportTo) && (
+              <Button variant="ghost" size="sm" onClick={() => { setReportFrom(""); setReportTo(""); }}>
+                <X className="mr-1 h-3.5 w-3.5" /> Use the single day instead
+              </Button>
+            )}
             <div>
               <Label className="text-xs">Cashier</Label>
               <Select value={reportCashier} onValueChange={setReportCashier}>
