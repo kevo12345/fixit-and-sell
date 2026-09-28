@@ -402,7 +402,9 @@ function PlatformAdmins() {
               </Select>
               <p className="text-xs text-muted-foreground">
                 Starter hides employees, accounts, profit &amp; loss, balance sheet, customers, quotations and branches.
+                Premium hides branches. Business Pro and Enterprise include branches and M-Pesa payments.
               </p>
+
             </div>
 
             <div className="space-y-2">
