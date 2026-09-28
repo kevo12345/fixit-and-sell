@@ -398,7 +398,8 @@ function Landing() {
 
       <footer className="border-t bg-card">
         <div className="mx-auto max-w-6xl px-6 py-6 text-sm text-muted-foreground">
-          Developed &amp; Managed by <span className="font-medium text-foreground">Swafie Technologies</span>, © 2026
+          Developed and Managed by <span className="font-medium text-foreground">Swafie Tech Ltd</span>. Contact{" "}
+          <a href="tel:+254758499393" className="font-medium text-foreground hover:underline">0758499393</a> · © 2026
         </div>
       </footer>
     </div>
