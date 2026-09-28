@@ -17,7 +17,7 @@ type Plan = "starter" | "premium" | "business_pro" | "enterprise";
 export const Route = createFileRoute("/signup")({
   validateSearch: (s: Record<string, unknown>): { plan?: Plan } => {
     const p = s['plan'];
-    return p === "starter" || p === "premium" || p === "enterprise" ? { plan: p } : {};
+    return p === "starter" || p === "premium" || p === "business_pro" || p === "enterprise" ? { plan: p } : {};
   },
   head: () => ({
     meta: [
