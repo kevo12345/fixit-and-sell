@@ -66,7 +66,7 @@ export const activateAccountRequest = createServerFn({ method: "POST" })
       throw new Error(shopErr?.message ?? "Failed to create the business.");
     }
 
-    const plan = req.plan === "starter" ? "starter" : req.plan === "enterprise" ? "enterprise" : "premium";
+    const plan = req.plan === "starter" || req.plan === "business_pro" || req.plan === "enterprise" ? req.plan : "premium";
     await supabaseAdmin.rpc("apply_plan_modules", { _shop: shop.id, _plan: plan });
     await supabaseAdmin.from("shop_settings").upsert({ shop_id: shop.id, shop_phone: req.phone ?? "" });
     await supabaseAdmin.from("branches").insert({ shop_id: shop.id, name: "Main Branch", is_default: true });
