@@ -206,6 +206,83 @@ function PlatformAdmins() {
         </div>
       )}
 
+      {isSuper.data && (
+        <div className="mb-6 rounded-lg border">
+          <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+            <div className="font-medium flex items-center gap-2">
+              <Inbox className="h-4 w-4" /> Account requests
+              {(requests.data ?? []).some((r) => r.status === "pending") && (
+                <Badge>
+                  {(requests.data ?? []).filter((r) => r.status === "pending").length} pending
+                </Badge>
+              )}
+            </div>
+            <p className="hidden text-sm text-muted-foreground sm:block">
+              Activate a request to create the business and its owner login.
+            </p>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Business</TableHead>
+                <TableHead>Contact</TableHead>
+                <TableHead>Package</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {requests.isLoading && (
+                <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">Loading…</TableCell></TableRow>
+              )}
+              {!requests.isLoading && (requests.data ?? []).length === 0 && (
+                <TableRow><TableCell colSpan={5} className="py-6 text-center text-muted-foreground">No account requests yet.</TableCell></TableRow>
+              )}
+              {(requests.data ?? []).map((r) => (
+                <TableRow key={r.id}>
+                  <TableCell>
+                    <div className="font-medium">{r.business_name}</div>
+                    <div className="text-xs text-muted-foreground">{r.full_name}</div>
+                    {r.message && <div className="mt-1 max-w-xs text-xs text-muted-foreground">{r.message}</div>}
+                  </TableCell>
+                  <TableCell>
+                    <div>{r.email}</div>
+                    <div className="text-xs text-muted-foreground">{r.phone || "—"}</div>
+                  </TableCell>
+                  <TableCell><Badge variant="secondary">{PLAN_LABEL[r.plan]}</Badge></TableCell>
+                  <TableCell>
+                    <Badge variant={r.status === "pending" ? "default" : r.status === "activated" ? "secondary" : "outline"}>
+                      {r.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right space-x-2">
+                    {r.status === "pending" ? (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => activate.mutate(r.id)}
+                          disabled={activate.isPending || r.plan === "enterprise"}
+                          title={r.plan === "enterprise" ? "Quote requests are handled manually" : undefined}
+                        >
+                          <Check className="mr-1 h-4 w-4" /> Activate
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => reject.mutate(r.id)} disabled={reject.isPending}>
+                          <X className="mr-1 h-4 w-4" /> Decline
+                        </Button>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+
+
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <Input
           value={q}
