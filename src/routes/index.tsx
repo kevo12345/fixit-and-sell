@@ -291,12 +291,9 @@ function Landing() {
             </div>
 
             {/* Premium */}
-            <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
-              <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-                Most popular
-              </span>
+            <div className="flex flex-col rounded-2xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
               <h3 className="text-lg font-semibold">Premium</h3>
-              <p className="mt-1 text-sm text-muted-foreground">The complete ERP for a growing business.</p>
+              <p className="mt-1 text-sm text-muted-foreground">The complete ERP for a single-location business.</p>
               <div className="mt-4 flex items-baseline gap-1">
                 <span className="text-4xl font-bold">KSh 3,500</span>
                 <span className="text-sm text-muted-foreground">/ month</span>
@@ -310,7 +307,6 @@ function Landing() {
                   "Chart of accounts & general journal",
                   "Customer accounts, credit limits & statements",
                   "Quotations (PDF & thermal printing)",
-                  "Multiple branches & stores",
                   "Suppliers & purchase orders",
                   "Batch & expiry tracking",
                 ].map((f) => (
@@ -319,11 +315,49 @@ function Landing() {
                     <span>{f}</span>
                   </li>
                 ))}
+                {["Multiple branches & stores", "M-Pesa payment integration"].map((f) => (
+                  <li key={f} className="flex items-start gap-2 text-muted-foreground">
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 opacity-60" />
+                    <span className="line-through">{f}</span>
+                  </li>
+                ))}
               </ul>
-              <Button className="mt-6 w-full" asChild>
+              <Button className="mt-6 w-full" variant="outline" asChild>
                 <Link to="/signup" search={{ plan: "premium" }}>Choose Premium</Link>
               </Button>
             </div>
+
+            {/* Business Pro */}
+            <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
+              <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+                Most popular
+              </span>
+              <h3 className="text-lg font-semibold">Business Pro</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Multi-branch businesses that take M-Pesa payments.</p>
+              <div className="mt-4 flex items-baseline gap-1">
+                <span className="text-4xl font-bold">KSh 5,000</span>
+                <span className="text-sm text-muted-foreground">/ month</span>
+              </div>
+              <ul className="mt-5 flex-1 space-y-2 text-sm">
+                {[
+                  "Everything in Premium",
+                  "M-Pesa payments at the till (STK push)",
+                  "Automatic payment confirmation on receipts",
+                  "Multiple branches & stores",
+                  "Stock transfers between branches",
+                  "Per-branch sales & stock reports",
+                ].map((f) => (
+                  <li key={f} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{f}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button className="mt-6 w-full" asChild>
+                <Link to="/signup" search={{ plan: "business_pro" }}>Choose Business Pro</Link>
+              </Button>
+            </div>
+
 
             {/* Enterprise */}
             <div className="flex flex-col rounded-2xl border bg-card p-6" style={{ boxShadow: "var(--shadow-card)" }}>
