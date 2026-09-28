@@ -47,10 +47,11 @@ function Landing() {
             ) : (
               <>
                 <Button variant="ghost" asChild><Link to="/auth">Sign in</Link></Button>
-                <Button asChild><Link to="/auth">Get started</Link></Button>
+                <Button asChild><Link to="/signup">Create account</Link></Button>
               </>
             )}
           </div>
+
         </div>
       </header>
 
