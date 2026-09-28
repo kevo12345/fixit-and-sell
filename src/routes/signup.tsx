@@ -85,7 +85,7 @@ function SignupPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link to="/"><BrandLogo /></Link>
+          <BrandLogo />
           <Button variant="ghost" asChild><Link to="/auth">Sign in</Link></Button>
         </div>
       </header>
