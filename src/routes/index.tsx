@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   ShoppingCart, Package, BarChart3, ShieldCheck, WifiOff, Store,
   Boxes, Truck, Users, Wallet, Receipt, ScanLine, Building2, UserCog,
-  Utensils, Pill, ShoppingBasket, Wrench, Warehouse, Briefcase, CheckCircle2,
+  Utensils, Pill, ShoppingBasket, Wrench, Warehouse, Briefcase, CheckCircle2, XCircle,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
