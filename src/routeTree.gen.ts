@@ -33,6 +33,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCustomersRouteImport } from './routes/_authenticated/customers'
 import { Route as AuthenticatedChartOfAccountsRouteImport } from './routes/_authenticated/chart-of-accounts'
 import { Route as AuthenticatedBranchesRouteImport } from './routes/_authenticated/branches'
+import { Route as AuthenticatedBatchesRouteImport } from './routes/_authenticated/batches'
 import { Route as AuthenticatedBalanceSheetRouteImport } from './routes/_authenticated/balance-sheet'
 import { Route as AuthenticatedAuditLogRouteImport } from './routes/_authenticated/audit-log'
 import { Route as AuthenticatedPurchaseOrdersIndexRouteImport } from './routes/_authenticated/purchase-orders.index'
@@ -163,6 +164,11 @@ const AuthenticatedBranchesRoute = AuthenticatedBranchesRouteImport.update({
   path: '/branches',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedBatchesRoute = AuthenticatedBatchesRouteImport.update({
+  id: '/batches',
+  path: '/batches',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedBalanceSheetRoute =
   AuthenticatedBalanceSheetRouteImport.update({
     id: '/balance-sheet',
@@ -194,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/audit-log': typeof AuthenticatedAuditLogRoute
   '/balance-sheet': typeof AuthenticatedBalanceSheetRoute
+  '/batches': typeof AuthenticatedBatchesRoute
   '/branches': typeof AuthenticatedBranchesRoute
   '/chart-of-accounts': typeof AuthenticatedChartOfAccountsRoute
   '/customers': typeof AuthenticatedCustomersRoute
@@ -223,6 +230,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/audit-log': typeof AuthenticatedAuditLogRoute
   '/balance-sheet': typeof AuthenticatedBalanceSheetRoute
+  '/batches': typeof AuthenticatedBatchesRoute
   '/branches': typeof AuthenticatedBranchesRoute
   '/chart-of-accounts': typeof AuthenticatedChartOfAccountsRoute
   '/customers': typeof AuthenticatedCustomersRoute
@@ -254,6 +262,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/audit-log': typeof AuthenticatedAuditLogRoute
   '/_authenticated/balance-sheet': typeof AuthenticatedBalanceSheetRoute
+  '/_authenticated/batches': typeof AuthenticatedBatchesRoute
   '/_authenticated/branches': typeof AuthenticatedBranchesRoute
   '/_authenticated/chart-of-accounts': typeof AuthenticatedChartOfAccountsRoute
   '/_authenticated/customers': typeof AuthenticatedCustomersRoute
@@ -285,6 +294,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/audit-log'
     | '/balance-sheet'
+    | '/batches'
     | '/branches'
     | '/chart-of-accounts'
     | '/customers'
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/audit-log'
     | '/balance-sheet'
+    | '/batches'
     | '/branches'
     | '/chart-of-accounts'
     | '/customers'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/_authenticated/audit-log'
     | '/_authenticated/balance-sheet'
+    | '/_authenticated/batches'
     | '/_authenticated/branches'
     | '/_authenticated/chart-of-accounts'
     | '/_authenticated/customers'
@@ -545,6 +557,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedBranchesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/batches': {
+      id: '/_authenticated/batches'
+      path: '/batches'
+      fullPath: '/batches'
+      preLoaderRoute: typeof AuthenticatedBatchesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/balance-sheet': {
       id: '/_authenticated/balance-sheet'
       path: '/balance-sheet'
@@ -579,6 +598,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditLogRoute: typeof AuthenticatedAuditLogRoute
   AuthenticatedBalanceSheetRoute: typeof AuthenticatedBalanceSheetRoute
+  AuthenticatedBatchesRoute: typeof AuthenticatedBatchesRoute
   AuthenticatedBranchesRoute: typeof AuthenticatedBranchesRoute
   AuthenticatedChartOfAccountsRoute: typeof AuthenticatedChartOfAccountsRoute
   AuthenticatedCustomersRoute: typeof AuthenticatedCustomersRoute
@@ -605,6 +625,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditLogRoute: AuthenticatedAuditLogRoute,
   AuthenticatedBalanceSheetRoute: AuthenticatedBalanceSheetRoute,
+  AuthenticatedBatchesRoute: AuthenticatedBatchesRoute,
   AuthenticatedBranchesRoute: AuthenticatedBranchesRoute,
   AuthenticatedChartOfAccountsRoute: AuthenticatedChartOfAccountsRoute,
   AuthenticatedCustomersRoute: AuthenticatedCustomersRoute,
