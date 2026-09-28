@@ -349,9 +349,15 @@ function Sales() {
               {totals.count} sale{totals.count === 1 ? "" : "s"} · Total Ksh {totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </p>
           </div>
-          <Button variant="outline" onClick={() => setReportOpen(true)}>
-            <CalendarDays className="mr-2 h-4 w-4" /> Daily report
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={printFilteredReport} disabled={reportBusy}>
+              {reportBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Printer className="mr-2 h-4 w-4" />}
+              Print sales report
+            </Button>
+            <Button variant="outline" onClick={() => setReportOpen(true)}>
+              <CalendarDays className="mr-2 h-4 w-4" /> Choose dates
+            </Button>
+          </div>
         </div>
 
 
