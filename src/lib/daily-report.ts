@@ -129,9 +129,9 @@ export function printDailySalesReport(r: DailyReportData) {
   <h1>${escapeHtml(r.shop_name)}</h1>
   ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
   ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
-  <div class="center muted">DAILY SALES REPORT</div>
+  <div class="center muted">${escapeHtml(heading)}</div>
   <hr/>
-  <div class="muted">Date: <b>${escapeHtml(dayLabel)}</b></div>
+  <div class="muted">${isRange ? "Period" : "Date"}: <b>${escapeHtml(dayLabel)}</b></div>
   ${r.cashier_label ? `<div class="muted">Cashier: ${escapeHtml(r.cashier_label)}</div>` : ""}
   <div class="muted">Printed: ${new Date().toLocaleString()}</div>
   <hr/>
