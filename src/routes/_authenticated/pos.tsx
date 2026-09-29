@@ -36,14 +36,15 @@ export const Route = createFileRoute("/_authenticated/pos")({
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) => void }) {
+function QtyInput({ item, onCommit, noLimit }: { item: CartItem; onCommit: (v: number) => void; noLimit?: boolean }) {
+  const cap = noLimit ? Infinity : item.stock;
   const [draft, setDraft] = useState<string | null>(null);
   const value = draft ?? String(item.quantity);
   const step = item.allow_fractional ? 0.5 : 1;
   const bump = (delta: number) => {
     const current = Number(draft ?? item.quantity);
     if (!Number.isFinite(current)) return;
-    const next = round2(Math.max(step, Math.min(item.stock, current + delta)));
+    const next = round2(Math.max(step, Math.min(cap, current + delta)));
     setDraft(String(next));
     onCommit(next);
   };
@@ -52,7 +53,7 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
       type="number"
       inputMode="decimal"
       min={step}
-      max={item.stock}
+      max={noLimit ? undefined : item.stock}
       step={step}
       value={value}
       onChange={(e) => {
@@ -60,13 +61,13 @@ function QtyInput({ item, onCommit }: { item: CartItem; onCommit: (v: number) =>
         setDraft(t);
         const n = Number(t);
         if (t.trim() !== "" && Number.isFinite(n) && n > 0) {
-          onCommit(round2(Math.min(item.stock, n)));
+          onCommit(round2(Math.min(cap, n)));
         }
       }}
       onBlur={() => {
         const n = Number(draft);
         if (draft !== null && draft.trim() !== "" && Number.isFinite(n) && n > 0) {
-          onCommit(round2(Math.min(item.stock, n)));
+          onCommit(round2(Math.min(cap, n)));
         }
         setDraft(null);
       }}
@@ -107,6 +108,7 @@ function POS() {
   const [shopName, setShopName] = useState<string>("Your Shop");
   const [cashierName, setCashierName] = useState<string>("");
   const [scanEnabled, setScanEnabled] = useState<boolean>(() => loadReceiptSettings().barcode_scan_enabled);
+  const [sellAtZero, setSellAtZero] = useState<boolean>(() => !!loadReceiptSettings().allow_sell_at_zero);
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
@@ -139,7 +141,7 @@ function POS() {
         .eq("id", u.user.id)
         .maybeSingle();
       const sid = (p as { shop_id?: string | null } | null)?.shop_id ?? null;
-      if (sid) { try { const cfg = await fetchReceiptSettings(sid); setScanEnabled(!!cfg.barcode_scan_enabled); } catch { /* ignore */ } }
+      if (sid) { try { const cfg = await fetchReceiptSettings(sid); setScanEnabled(!!cfg.barcode_scan_enabled); setSellAtZero(!!cfg.allow_sell_at_zero); } catch { /* ignore */ } }
       const sn = (p as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
       const cn = p?.full_name ?? u.user.email?.split("@")[0] ?? "";
       if (sn) {
@@ -320,14 +322,14 @@ function POS() {
       const step = fractional ? 0.5 : 1;
       const existing = prev.find((c) => c.product_id === p.id);
       if (existing) {
-        if (existing.quantity + step > Number(p.stock)) {
+        if (!sellAtZero && existing.quantity + step > Number(p.stock)) {
           toast.error(`Only ${p.stock} ${p.unit} in stock`);
           return prev;
         }
         return prev.map((c) => (c.product_id === p.id ? { ...c, quantity: round2(c.quantity + step) } : c));
       }
       // Default to 1 unit when first added; user can type any allowed decimal afterward
-      if (Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
+      if (!sellAtZero && Number(p.stock) < 1) { toast.error("Out of stock"); return prev; }
       return [...prev, {
         product_id: p.id, name: p.name,
         unit_price: Number(p.price), base_price: Number(p.price),
@@ -343,7 +345,7 @@ function POS() {
       if (c.product_id !== id) return c;
       let next = Number.isFinite(q) ? q : 0;
       if (!c.allow_fractional) next = Math.round(next);
-      next = round2(Math.max(0, Math.min(next, c.stock)));
+      next = round2(Math.max(0, Math.min(next, sellAtZero ? Infinity : c.stock)));
       return { ...c, quantity: next };
     }).filter((c) => c.quantity > 0));
   const setUnitPrice = (id: string, newPrice: number) =>
@@ -544,7 +546,7 @@ function POS() {
             {matchTotal > matches.length ? ` — showing first ${matches.length}, keep typing to narrow` : ""}
           </div>
           {matches.map((p, idx) => {
-            const out = Number(p.stock) < 1;
+            const out = !sellAtZero && Number(p.stock) < 1;
             return (
               <button
                 key={p.id}
@@ -692,7 +694,7 @@ function POS() {
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
             {visible.map((p) => {
-              const out = Number(p.stock) < 1;
+              const out = !sellAtZero && Number(p.stock) < 1;
               return (
                 <button
                   key={p.id}
@@ -777,7 +779,7 @@ function POS() {
                           <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity - (c.allow_fractional ? 0.5 : 1))}>
                             <Minus className="h-3 w-3" />
                           </Button>
-                          <QtyInput item={c} onCommit={(v) => setQty(c.product_id, v)} />
+                          <QtyInput item={c} noLimit={sellAtZero} onCommit={(v) => setQty(c.product_id, v)} />
                           <Button variant="outline" size="icon" className="h-7 w-7" onClick={() => setQty(c.product_id, c.quantity + (c.allow_fractional ? 0.5 : 1))}>
                             <Plus className="h-3 w-3" />
                           </Button>

@@ -13,6 +13,8 @@ export type ReceiptSettings = {
   logo_data_url?: string | null;
   /** Admin-controlled: enable barcode scanner input on the POS */
   barcode_scan_enabled: boolean;
+  /** Allow POS to sell items even when stock is zero */
+  allow_sell_at_zero: boolean;
 };
 
 export const defaultReceiptSettings: ReceiptSettings = {
@@ -25,6 +27,7 @@ export const defaultReceiptSettings: ReceiptSettings = {
   logo_path: null,
   logo_data_url: null,
   barcode_scan_enabled: false,
+  allow_sell_at_zero: false,
 };
 
 const key = (shopId?: string | null) => `stockwise.receipt.${shopId ?? "default"}`;
@@ -75,7 +78,7 @@ export async function fetchReceiptSettings(shopId: string): Promise<ReceiptSetti
     .maybeSingle();
 
   const cached = loadReceiptSettings(shopId);
-  const extra = (data?.extra ?? {}) as { barcode_scan_enabled?: boolean };
+  const extra = (data?.extra ?? {}) as { barcode_scan_enabled?: boolean; allow_sell_at_zero?: boolean };
   const merged: ReceiptSettings = {
     ...defaultReceiptSettings,
     ...cached,
@@ -89,6 +92,7 @@ export async function fetchReceiptSettings(shopId: string): Promise<ReceiptSetti
           pending_order_title: data.pending_order_title ?? defaultReceiptSettings.pending_order_title,
           logo_path: data.logo_url ?? null,
           barcode_scan_enabled: !!extra.barcode_scan_enabled,
+          allow_sell_at_zero: !!extra.allow_sell_at_zero,
         }
       : {}),
   };
@@ -124,7 +128,7 @@ export async function saveReceiptSettings(
       show_tax: next.show_tax,
       pending_order_title: next.pending_order_title,
       logo_url: next.logo_path ?? null,
-      extra: { barcode_scan_enabled: !!next.barcode_scan_enabled },
+      extra: { barcode_scan_enabled: !!next.barcode_scan_enabled, allow_sell_at_zero: !!next.allow_sell_at_zero },
     },
     { onConflict: "shop_id" },
   );
