@@ -189,6 +189,21 @@ function Settings() {
                 </div>
               )}
 
+              {isOwner && (
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div>
+                    <Label className="text-sm">Allow selling at zero stock</Label>
+                    <p className="text-xs text-muted-foreground">
+                      When on, the POS lets cashiers sell items even if stock shows 0.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={!!receiptCfg.allow_sell_at_zero}
+                    onCheckedChange={(v) => setCfg({ allow_sell_at_zero: v })}
+                  />
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label>Shop phone</Label>
                 <Input value={receiptCfg.shop_phone} onChange={(e) => setCfg({ shop_phone: e.target.value })} placeholder="e.g. 0114605572" />
