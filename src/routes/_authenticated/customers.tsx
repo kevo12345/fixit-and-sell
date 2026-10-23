@@ -10,9 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Users, Plus, Search, Download, Wallet } from "lucide-react";
+import { Users, Plus, Search, Download, Wallet, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { toCsv } from "@/lib/export";
+import { CustomerStatement } from "@/components/customer-statement";
 
 export const Route = createFileRoute("/_authenticated/customers")({
   head: () => ({ meta: [{ title: "Customers — Stockwise ERP" }, { name: "description", content: "Customer directory with credit limits and balances." }] }),
@@ -29,6 +30,8 @@ function Customers() {
   const [payOpen, setPayOpen] = useState(false);
   const [payTarget, setPayTarget] = useState<Customer | null>(null);
   const [payForm, setPayForm] = useState({ amount: 0, method: "cash", note: "" });
+  const [stmt, setStmt] = useState<Customer | null>(null);
+  const [stmtOpen, setStmtOpen] = useState(false);
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["customers"],
@@ -59,6 +62,7 @@ function Customers() {
     mutationFn: async () => {
       if (!payTarget) throw new Error("No customer");
       if (!payForm.amount || payForm.amount <= 0) throw new Error("Enter an amount");
+      if (payForm.amount > Number(payTarget.balance) + 0.001) throw new Error("Amount is more than the balance owed");
       const { error } = await supabase.rpc("record_customer_payment", {
         _customer_id: payTarget.id,
         _amount: payForm.amount,
@@ -71,6 +75,7 @@ function Customers() {
       toast.success("Payment recorded");
       setPayOpen(false); setPayTarget(null); setPayForm({ amount: 0, method: "cash", note: "" });
       qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["statement"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
@@ -156,7 +161,10 @@ function Customers() {
                       {over ? <Badge variant="destructive">Over limit</Badge> :
                         <Badge variant={c.is_active ? "outline" : "secondary"}>{c.is_active ? "Active" : "Inactive"}</Badge>}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <Button size="sm" variant="ghost" className="mr-1" onClick={() => { setStmt(c); setStmtOpen(true); }}>
+                        <FileText className="mr-1.5 h-3.5 w-3.5" /> Statement
+                      </Button>
                       <Button size="sm" variant="outline" disabled={!hasBalance} onClick={() => openPayment(c)}>
                         <Wallet className="mr-1.5 h-3.5 w-3.5" /> Payment
                       </Button>
@@ -177,9 +185,13 @@ function Customers() {
                   Outstanding balance: <span className="font-semibold text-foreground">Ksh {Number(payTarget.balance).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </p>
                 <div>
-                  <Label>Amount (Ksh) *</Label>
-                  <Input type="number" min={0} step="0.01" value={payForm.amount}
+                  <Label>Amount paid now (Ksh) *</Label>
+                  <Input type="number" min={0} max={Number(payTarget.balance)} step="0.01" value={payForm.amount}
                     onChange={(e) => setPayForm({ ...payForm, amount: Number(e.target.value) })} />
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Part payments are allowed. Remaining after this payment:{" "}
+                    <span className="font-semibold text-foreground">Ksh {Math.max(0, Number(payTarget.balance) - (payForm.amount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </p>
                 </div>
                 <div>
                   <Label>Method</Label>
@@ -204,6 +216,7 @@ function Customers() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        <CustomerStatement customer={stmt} open={stmtOpen} onOpenChange={setStmtOpen} />
       </div>
     </AppShell>
   );
