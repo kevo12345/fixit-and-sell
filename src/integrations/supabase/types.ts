@@ -1605,6 +1605,16 @@ export type Database = {
         }
         Returns: string
       }
+      sales_profit_report: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          cost: number
+          product_id: string
+          product_name: string
+          qty: number
+          revenue: number
+        }[]
+      }
       seed_default_accounts: { Args: { _shop: string }; Returns: undefined }
       seed_default_role_modules: { Args: { _shop: string }; Returns: undefined }
       set_user_role: {
