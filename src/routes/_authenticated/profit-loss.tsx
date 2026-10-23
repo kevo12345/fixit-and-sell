@@ -32,8 +32,8 @@ function PL() {
   const { data, isLoading } = useQuery({
     queryKey: ["pl-sales", fromIso, toIso],
     queryFn: async () => {
-      const { data: items, error } = await supabase.rpc("sales_profit_report", { _from: fromIso, _to: toIso });
-      if (error) throw error;
+      const items = await fetchAllRows<ItemRow>((a, b) =>
+        supabase.rpc("sales_profit_report", { _from: fromIso, _to: toIso }).range(a, b) as any);
       const sales = await fetchAllRows<{ discount: number; tax: number }>((a, b) =>
         supabase.from("sales").select("discount, tax").eq("status", "completed").gte("created_at", fromIso).lt("created_at", toIso).range(a, b) as any);
       const expenses = await fetchAllRows<{ amount: number; category: string }>((a, b) =>
