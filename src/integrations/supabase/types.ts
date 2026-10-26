@@ -1554,6 +1554,7 @@ export type Database = {
         Args: { _plan: string; _shop: string }
         Returns: undefined
       }
+      can_edit_pos_price: { Args: never; Returns: boolean }
       checkout_sale: {
         Args: {
           _customer_id?: string

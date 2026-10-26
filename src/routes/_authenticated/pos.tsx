@@ -23,6 +23,7 @@ import { syncQueuedSales } from "@/lib/sync-queue";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
 import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -109,6 +110,8 @@ function POS() {
   const [cashierName, setCashierName] = useState<string>("");
   const [scanEnabled, setScanEnabled] = useState<boolean>(() => loadReceiptSettings().barcode_scan_enabled);
   const [sellAtZero, setSellAtZero] = useState<boolean>(() => !!loadReceiptSettings().allow_sell_at_zero);
+  const perms = usePermissions();
+  const userCanEditPrice = perms.role === "admin" || perms.role === "manager" || perms.role === "super_admin" || perms.can("pos-price-edit");
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
@@ -351,9 +354,8 @@ function POS() {
   const setUnitPrice = (id: string, newPrice: number) =>
     setCart((prev) => prev.map((c) => {
       if (c.product_id !== id) return c;
-      const minAllowed = c.max_discount_percent > 0 ? c.base_price * (1 - c.max_discount_percent / 100) : 0;
-      const floor = c.allow_price_edit ? 0 : minAllowed;
-      const capped = Math.max(floor, Math.min(newPrice, c.base_price));
+      if (!userCanEditPrice) return c;
+      const capped = Math.max(0, Number.isFinite(newPrice) ? newPrice : 0);
       return { ...c, unit_price: capped };
     }));
   const remove = (id: string) => setCart((prev) => prev.filter((c) => c.product_id !== id));
@@ -752,8 +754,8 @@ function POS() {
             ) : (
               <div className="divide-y">
                 {cart.map((c) => {
-                  const canEditPrice = c.allow_price_edit || c.max_discount_percent > 0;
-                  const minPrice = c.allow_price_edit ? 0 : c.base_price * (1 - c.max_discount_percent / 100);
+                  const canEditPrice = userCanEditPrice;
+                  const minPrice = 0;
                   const discountPct = c.base_price > 0 ? Math.round((1 - c.unit_price / c.base_price) * 1000) / 10 : 0;
                   return (
                     <div key={c.product_id} className="flex flex-col gap-2 p-3 sm:p-4">
