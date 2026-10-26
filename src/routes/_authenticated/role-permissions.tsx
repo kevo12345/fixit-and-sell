@@ -18,6 +18,7 @@ const ROLES = ["admin", "manager", "accountant", "seller", "cashier", "viewer"] 
 const MODULES: { key: string; label: string; group: string }[] = [
   { key: "dashboard", label: "Dashboard", group: "Overview" },
   { key: "pos", label: "POS", group: "Overview" },
+  { key: "pos-price-edit", label: "POS: Edit selling price", group: "Overview" },
   { key: "products", label: "Products", group: "Inventory" },
   { key: "stock-movements", label: "Stock Movements", group: "Inventory" },
   { key: "stock-adjustments", label: "Stock Adjustments", group: "Inventory" },

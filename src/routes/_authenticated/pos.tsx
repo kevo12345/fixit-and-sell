@@ -23,6 +23,7 @@ import { syncQueuedSales } from "@/lib/sync-queue";
 import { ReceiptDialog } from "@/components/receipt-dialog";
 import type { ReceiptData } from "@/lib/receipt";
 import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
+import { usePermissions } from "@/hooks/use-permissions";
 
 export const Route = createFileRoute("/_authenticated/pos")({
   head: () => ({
@@ -109,6 +110,8 @@ function POS() {
   const [cashierName, setCashierName] = useState<string>("");
   const [scanEnabled, setScanEnabled] = useState<boolean>(() => loadReceiptSettings().barcode_scan_enabled);
   const [sellAtZero, setSellAtZero] = useState<boolean>(() => !!loadReceiptSettings().allow_sell_at_zero);
+  const perms = usePermissions();
+  const userCanEditPrice = perms.role === "admin" || perms.role === "manager" || perms.role === "super_admin" || perms.can("pos-price-edit");
 
   const refreshPending = async () => setPendingCount((await getQueue()).length);
   useEffect(() => { void refreshPending(); }, []);
