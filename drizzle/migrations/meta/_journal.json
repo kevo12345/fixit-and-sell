@@ -8,6 +8,13 @@
       "when": 1792743273930,
       "tag": "0000_sales_profit_report",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793036407829,
+      "tag": "0001_pos_price_edit_permission",
+      "breakpoints": true
     }
   ]
 }
