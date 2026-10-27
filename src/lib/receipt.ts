@@ -70,21 +70,21 @@ export function printReceipt(r: ReceiptData) {
 <title>Receipt ${escapeHtml(r.receipt_number)}</title>
 <style>
   *{box-sizing:border-box}
-  body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:#111;padding:16px;max-width:360px;margin:0 auto}
+  body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;color:#111;padding:3mm;width:80mm;max-width:100%;margin:0 auto}
   h1{font-size:18px;margin:0 0 2px;text-align:center}
   .muted{color:#666;font-size:12px}
   .center{text-align:center}
   .r{text-align:right}
   hr{border:none;border-top:1px dashed #999;margin:10px 0}
   table{width:100%;border-collapse:collapse;font-size:12px}
-  td{padding:3px 0;vertical-align:top}
+  td{padding:3px 0;vertical-align:top} td:first-child{overflow-wrap:anywhere} tr{break-inside:avoid} thead{display:table-header-group}
   .tot td{font-weight:700;font-size:14px;padding-top:6px;border-top:1px solid #000}
   .u{color:#888;font-weight:400}
   .badge{display:inline-block;padding:2px 6px;border:1px solid #999;border-radius:4px;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
-  @media print { @page { margin: 6mm; } body{padding:0} .noprint{display:none} }
+  @media print { @page { size:80mm auto; margin:3mm; } body{padding:0;width:74mm} .noprint{display:none} }
 </style></head>
 <body>
-  ${r.logo_data_url ? `<div class="center"><img src="${r.logo_data_url}" alt="logo" style="max-height:70px;max-width:70%;object-fit:contain;margin-bottom:6px"/></div>` : ""}
+   ${r.logo_data_url ? `<div class="center"><img src="${escapeHtml(r.logo_data_url)}" alt="logo" style="max-height:70px;max-width:70%;object-fit:contain;margin-bottom:6px"/></div>` : ""}
   <h1>${escapeHtml(r.shop_name)}</h1>
   ${r.shop_phone ? `<div class="center muted">Phone: ${escapeHtml(r.shop_phone)}</div>` : ""}
   ${r.shop_address ? `<div class="center muted">${escapeHtml(r.shop_address)}</div>` : ""}
@@ -115,7 +115,6 @@ export function printReceipt(r: ReceiptData) {
   <hr/>
   <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
-  <script>window.onload=()=>{setTimeout(()=>{window.print();},150);};window.onafterprint=()=>{window.close();};</script>
 </body></html>`;
   // Unique window name + features so each receipt opens in its own fresh window
   // (reusing "_blank" can stack previous receipts into the same print job).
@@ -129,15 +128,20 @@ export function printReceipt(r: ReceiptData) {
     iframe.style.width = "0";
     iframe.style.height = "0";
     iframe.style.border = "0";
-    document.body.appendChild(iframe);
+    const cleanup = () => iframe.remove();
+    iframe.onload = () => {
+      const frame = iframe.contentWindow;
+      if (!frame) { cleanup(); return; }
+      frame.addEventListener("afterprint", cleanup, { once: true });
+      frame.focus();
+      frame.print();
+    };
     iframe.srcdoc = html;
-    setTimeout(() => {
-      iframe.contentWindow?.focus();
-      iframe.contentWindow?.print();
-      setTimeout(() => document.body.removeChild(iframe), 1000);
-    }, 300);
+    document.body.appendChild(iframe);
     return;
   }
+  w.addEventListener("afterprint", () => w.close(), { once: true });
+  w.addEventListener("load", () => { w.focus(); w.print(); }, { once: true });
   w.document.open();
   w.document.write(html);
   w.document.close();
@@ -260,5 +264,5 @@ export function downloadInvoicePdf(r: ReceiptData) {
 }
 
 function escapeHtml(s: string) {
-  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 }

@@ -30,6 +30,10 @@ export const Route = createFileRoute("/_authenticated/pos")({
     meta: [
       { title: "POS — Stockwise" },
       { name: "description", content: "Ring up hardware & electronics sales — works offline." },
+      { property: "og:title", content: "POS — Stockwise" },
+      { property: "og:description", content: "Make sales and print receipts with Stockwise POS, online or offline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: POS,
@@ -371,7 +375,6 @@ function POS() {
   const checkout = async () => {
     if (cart.length === 0) return;
     if (submittingRef.current || busy) return; // prevent duplicate sale from double-click
-    submittingRef.current = true;
     if (payment === "credit") {
       if (!online) { toast.error("Credit sales require an internet connection"); return; }
       if (!customerId || !selectedCustomer) { toast.error("Select a customer for credit sales"); return; }
@@ -380,6 +383,7 @@ function POS() {
         return;
       }
     }
+    submittingRef.current = true;
     setBusy(true);
     const items = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity, unit_price: c.unit_price }));
     const receiptItems = cart.map((c) => ({
