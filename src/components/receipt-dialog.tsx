@@ -23,7 +23,7 @@ export function ReceiptDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md flex-col overflow-hidden p-4 sm:p-6" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             Receipt
@@ -35,7 +35,7 @@ export function ReceiptDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="rounded-lg border bg-muted/30 p-4 font-mono text-xs">
+        <div className="min-h-0 overflow-y-auto rounded-lg border bg-muted/30 p-4 font-mono text-xs">
           <div className="text-center">
             {data.logo_data_url && (
               <img src={data.logo_data_url} alt="logo" className="mx-auto mb-1 max-h-16 object-contain" />
@@ -62,7 +62,7 @@ export function ReceiptDialog({
             {data.items.map((i, idx) => (
               <div key={idx} className="flex justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="truncate">{i.name}</div>
+                   <div className="break-words">{i.name}</div>
                   <div className="text-muted-foreground">
                     {i.quantity} × {fmt(i.unit_price)}
                   </div>
@@ -96,7 +96,7 @@ export function ReceiptDialog({
           )}
         </div>
 
-        <DialogFooter className="flex-col gap-2 sm:flex-row sm:gap-2">
+        <DialogFooter className="shrink-0 flex-col gap-2 sm:flex-row sm:gap-2">
           {onNextCustomer && (
             <Button variant="ghost" className="sm:mr-auto" onClick={onNextCustomer}>
               <UserPlus className="mr-2 h-4 w-4" /> Next customer
