@@ -116,35 +116,30 @@ export function printReceipt(r: ReceiptData) {
   <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
 </body></html>`;
-  // Unique window name + features so each receipt opens in its own fresh window
-  // (reusing "_blank" can stack previous receipts into the same print job).
-  const w = window.open("", `receipt_${Date.now()}`, "width=420,height=640");
-  if (!w) {
-    // Fallback: use hidden iframe
-    const iframe = document.createElement("iframe");
-    iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
-    iframe.style.border = "0";
-    const cleanup = () => iframe.remove();
-    iframe.onload = () => {
-      const frame = iframe.contentWindow;
-      if (!frame) { cleanup(); return; }
-      frame.addEventListener("afterprint", cleanup, { once: true });
-      frame.focus();
-      frame.print();
-    };
-    iframe.srcdoc = html;
-    document.body.appendChild(iframe);
-    return;
-  }
-  w.addEventListener("afterprint", () => w.close(), { once: true });
-  w.addEventListener("load", () => { w.focus(); w.print(); }, { once: true });
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  // Single dedicated hidden frame: wipe any previous receipt first so old sales
+  // can never stack, then open the browser's printer-selection dialog once.
+  const FRAME_ID = "pos-receipt-print-frame";
+  document.getElementById?.(FRAME_ID)?.remove();
+  const iframe = document.createElement("iframe");
+  iframe.id = FRAME_ID;
+  iframe.setAttribute?.("aria-hidden", "true");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  let printed = false;
+  iframe.onload = () => {
+    if (printed) return;
+    printed = true;
+    const frame = iframe.contentWindow;
+    if (!frame) { iframe.remove(); return; }
+    frame.focus();
+    frame.print();
+  };
+  iframe.srcdoc = html;
+  document.body.appendChild(iframe);
 }
 
 /** Generate & download an A5 invoice PDF. Works offline (jsPDF is bundled). */

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +17,7 @@ export function ReceiptDialog({
   /** When provided, shows a "Serve next customer" action that skips printing. */
   onNextCustomer?: () => void;
 }) {
+  const [printing, setPrinting] = useState(false);
   if (!data) return null;
   const c = data.currency ?? "Ksh";
   const fmt = (n: number) =>
@@ -102,8 +104,17 @@ export function ReceiptDialog({
               <UserPlus className="mr-2 h-4 w-4" /> Next customer
             </Button>
           )}
-          <Button variant="outline" onClick={() => printReceipt(data)}>
-            <Printer className="mr-2 h-4 w-4" /> Print
+          <Button
+            variant="outline"
+            disabled={printing}
+            onClick={() => {
+              if (printing) return;
+              setPrinting(true);
+              printReceipt(data);
+              setTimeout(() => setPrinting(false), 2000);
+            }}
+          >
+            <Printer className="mr-2 h-4 w-4" /> {printing ? "Printing..." : "Print"}
           </Button>
           <Button onClick={() => downloadInvoicePdf(data)}>
             <Download className="mr-2 h-4 w-4" /> Download PDF

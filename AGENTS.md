@@ -9,5 +9,5 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Receipt print lifecycle is owned by the caller, not embedded scripts, so popup and iframe paths each print once after loading.
+- Receipts print through one reused hidden iframe (previous one removed first) that calls print once on load, because popups never closed and stacked old receipts.
 - Receipt regression tests use Bun's test runner in JavaScript files so app TypeScript checking does not require Bun runtime types.
