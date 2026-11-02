@@ -127,7 +127,7 @@ function Sales() {
 
       const cols = "id, receipt_number, customer_name, subtotal, tax, discount, total, payment_method, status, created_at, cashier_id";
       const base = productId !== "all" ? `${cols}, sale_items!inner(product_id)` : cols;
-      let q = supabase.from("sales").select(base).order("created_at", { ascending: false }).limit(500);
+      let q = supabase.from("sales").select(base).order("created_at", { ascending: false }).limit(1000);
       if (from) q = q.gte("created_at", new Date(from).toISOString());
       if (to) q = q.lte("created_at", new Date(to).toISOString());
       if (cashierId !== "all") q = q.eq("cashier_id", cashierId);
