@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchAllRows } from "@/lib/fetch-all";
 import { AppShell } from "@/components/app-shell";
 import {
   ShoppingCart, Store, DollarSign, CreditCard, Truck, Package, ShoppingBag, Archive,
@@ -37,11 +38,15 @@ function Dashboard() {
       const month = startOf("month").toISOString();
       const year = startOf("year").toISOString();
 
-      const [sales, purchases, expenses] = await Promise.all([
-        supabase.from("sales").select("total, created_at").gte("created_at", year).eq("status", "completed"),
-        supabase.from("purchase_orders").select("total, received_at").gte("received_at", year).eq("status", "received"),
-        supabase.from("expenses").select("amount, paid_on").gte("paid_on", year.slice(0, 10)),
+      const [salesData, purchData, expData] = await Promise.all([
+        fetchAllRows<{ total: number; created_at: string }>((a, b) =>
+          supabase.from("sales").select("total, created_at").gte("created_at", year).eq("status", "completed").order("created_at").range(a, b) as any),
+        fetchAllRows<{ total: number; received_at: string }>((a, b) =>
+          supabase.from("purchase_orders").select("total, received_at").gte("received_at", year).eq("status", "received").order("received_at").range(a, b) as any),
+        fetchAllRows<{ amount: number; paid_on: string }>((a, b) =>
+          supabase.from("expenses").select("amount, paid_on").gte("paid_on", year.slice(0, 10)).order("paid_on").range(a, b) as any),
       ]);
+      const sales = { data: salesData }, purchases = { data: purchData }, expenses = { data: expData };
 
       const sumBetween = <T,>(rows: T[] | null | undefined, dateKey: keyof T, amtKey: keyof T, from: string) =>
         (rows ?? []).reduce((s, r) => {
