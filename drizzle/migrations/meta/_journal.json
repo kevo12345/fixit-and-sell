@@ -15,6 +15,13 @@
       "when": 1793036407829,
       "tag": "0001_pos_price_edit_permission",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795003784885,
+      "tag": "0002_categories_unique_per_shop",
+      "breakpoints": true
     }
   ]
 }
