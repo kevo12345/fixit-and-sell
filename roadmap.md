@@ -1,0 +1,3 @@
+- [x] Add date-filtered purchase downloads and printing with product details.
+- [x] Verify date rules, CSV download and single-print behavior using sample purchases.
+- [ ] Verify signed-in purchase reporting with saved purchases — blocked by unavailable database.

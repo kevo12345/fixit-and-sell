@@ -12,15 +12,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ClipboardList, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, Download, Printer, Plus, Trash2 } from "lucide-react";
+import { downloadPurchaseReport, filterPurchases, printPurchaseReport, type PurchaseReportOrder } from "@/lib/purchase-report";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/purchase-orders/")({
-  head: () => ({ meta: [{ title: "Purchase Orders — Stockwise ERP" }, { name: "description", content: "Create and receive purchase orders." }] }),
+  head: () => ({ meta: [{ title: "Purchases & Reports — Stockwise ERP" }, { name: "description", content: "Create, receive, download and print purchases by date." }, { property: "og:title", content: "Purchases & Reports — Stockwise ERP" }, { property: "og:description", content: "Date-filtered purchase reports with supplier and product details." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: PurchaseOrders,
 });
 
-type PO = { id: string; po_number: string; status: string; order_date: string; total: number; supplier_id: string | null; supplier?: { name: string } | null };
 type Line = { product_id: string; product_name: string; quantity: number; unit_cost: number };
 
 function PurchaseOrders() {
@@ -30,16 +30,18 @@ function PurchaseOrders() {
   const [supplierId, setSupplierId] = useState<string>("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [status, setStatus] = useState("all");
+  const [printing, setPrinting] = useState(false);
 
-  const { data: pos = [], isLoading } = useQuery({
+  const { data: pos = [], isLoading, error } = useQuery({
     queryKey: ["purchase-orders"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      return fetchAllRows<PurchaseReportOrder>((start, end) => supabase
         .from("purchase_orders")
-        .select("id, po_number, status, order_date, total, supplier_id, supplier:supplier_id(name)")
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data as unknown as PO[];
+        .select("id, po_number, status, order_date, total, supplier_id, supplier:supplier_id(name), items:purchase_order_items(product_name, quantity, received_qty, unit_cost, subtotal)")
+        .order("created_at", { ascending: false }).order("id").range(start, end));
     },
   });
 
@@ -56,6 +58,9 @@ function PurchaseOrders() {
   });
 
   const total = useMemo(() => lines.reduce((s, l) => s + l.quantity * l.unit_cost, 0), [lines]);
+  const filtered = useMemo(() => filterPurchases(pos, from, to, status), [pos, from, to, status]);
+  const invalidDates = Boolean(from && to && from > to);
+  const period = `Order dates: ${from || "Beginning"} to ${to || "Latest"} · Status: ${status}`;
 
   const create = useMutation({
     mutationFn: async () => {
@@ -162,6 +167,21 @@ function PurchaseOrders() {
           }
         />
 
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="space-y-1"><Label htmlFor="purchase-from">From date</Label><Input id="purchase-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div className="space-y-1"><Label htmlFor="purchase-to">To date</Label><Input id="purchase-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+          <div className="space-y-1"><Label>Status</Label><Select value={status} onValueChange={setStatus}><SelectTrigger className="w-44" aria-label="Purchase status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All purchases</SelectItem><SelectItem value="received">Received purchases</SelectItem><SelectItem value="ordered">Ordered</SelectItem><SelectItem value="draft">Draft</SelectItem><SelectItem value="cancelled">Cancelled</SelectItem></SelectContent></Select></div>
+          <Button variant="ghost" onClick={() => { setFrom(""); setTo(""); setStatus("all"); }}>Clear filters</Button>
+          <Button variant="outline" disabled={isLoading || Boolean(error) || !filtered.length} onClick={() => downloadPurchaseReport(filtered, `purchases-${from || "all"}-to-${to || "latest"}.csv`)}><Download className="mr-1.5 h-4 w-4" /> Download CSV</Button>
+          <Button variant="outline" disabled={printing || isLoading || Boolean(error) || !filtered.length} onClick={() => {
+            setPrinting(true);
+            printPurchaseReport(filtered, period, localStorage.getItem("sw:shop:name") || "Stockwise");
+            setTimeout(() => setPrinting(false), 2000);
+          }}><Printer className="mr-1.5 h-4 w-4" /> Print purchases</Button>
+        </div>
+        {invalidDates && <p role="alert" className="text-sm text-destructive">To date must be on or after From date.</p>}
+        {error && <p role="alert" className="text-sm text-destructive">Purchases could not be loaded. Please try again when your connection is available.</p>}
+        <p className="text-sm text-muted-foreground">{filtered.length} purchases · Total <span className="font-semibold text-foreground">KSh {filtered.reduce((sum, p) => sum + Number(p.total), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></p>
         <div className="overflow-x-auto rounded-xl border bg-card" style={{ boxShadow: "var(--shadow-card)" }}>
           <table className="w-full min-w-[680px] text-sm">
             <thead className="bg-muted text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -173,11 +193,11 @@ function PurchaseOrders() {
             <tbody className="divide-y">
               {isLoading ? (
                 <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">Loading…</td></tr>
-              ) : pos.length === 0 ? (
+              ) : filtered.length === 0 ? (
                 <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">
-                  <ClipboardList className="mx-auto mb-2 h-8 w-8 opacity-40" />No purchase orders yet.
+                  <ClipboardList className="mx-auto mb-2 h-8 w-8 opacity-40" />No purchases match these filters.
                 </td></tr>
-              ) : pos.map((p) => (
+              ) : filtered.map((p) => (
                 <tr key={p.id} className="hover:bg-muted/40">
                   <td className="px-4 py-3 font-mono text-xs">{p.po_number}</td>
                   <td className="px-4 py-3">{p.supplier?.name ?? "—"}</td>
