@@ -173,9 +173,17 @@ function PurchaseOrders() {
           <div className="space-y-1"><Label>Status</Label><Select value={status} onValueChange={setStatus}><SelectTrigger className="w-44" aria-label="Purchase status"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">All purchases</SelectItem><SelectItem value="received">Received purchases</SelectItem><SelectItem value="ordered">Ordered</SelectItem><SelectItem value="draft">Draft</SelectItem><SelectItem value="cancelled">Cancelled</SelectItem></SelectContent></Select></div>
           <Button variant="ghost" onClick={() => { setFrom(""); setTo(""); setStatus("all"); }}>Clear filters</Button>
           <Button variant="outline" disabled={isLoading || Boolean(error) || !filtered.length} onClick={() => downloadPurchaseReport(filtered, `purchases-${from || "all"}-to-${to || "latest"}.csv`)}><Download className="mr-1.5 h-4 w-4" /> Download CSV</Button>
-          <Button variant="outline" disabled={printing || isLoading || Boolean(error) || !filtered.length} onClick={() => {
+          <Button variant="outline" disabled={printing || isLoading || Boolean(error) || !filtered.length} onClick={async () => {
             setPrinting(true);
-            printPurchaseReport(filtered, period, localStorage.getItem("sw:shop:name") || "Stockwise");
+            let shopName = "";
+            try {
+              const { data: u } = await supabase.auth.getUser();
+              if (u.user) {
+                const { data: prof } = await supabase.from("profiles").select("shops:shop_id(name)").eq("id", u.user.id).maybeSingle();
+                shopName = (prof as { shops?: { name?: string } | null } | null)?.shops?.name ?? "";
+              }
+            } catch { /* fall through */ }
+            printPurchaseReport(filtered, period, shopName || "Business");
             setTimeout(() => setPrinting(false), 2000);
           }}><Printer className="mr-1.5 h-4 w-4" /> Print purchases</Button>
         </div>
