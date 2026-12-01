@@ -41,10 +41,13 @@ type Row = {
   category: { name: string } | null;
 };
 
+const catOf = (r: Row) => r.category?.name ?? "Uncategorized";
+
 function StockReport() {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | "in" | "low" | "out">("all");
   const [productId, setProductId] = useState<string>("all");
+  const [categoryName, setCategoryName] = useState<string>("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
 
@@ -64,10 +67,12 @@ function StockReport() {
   const filtered = useMemo(() => {
     return rows.filter((r) => {
       if (productId !== "all" && r.id !== productId) return false;
+      if (categoryName !== "all" && catOf(r) !== categoryName) return false;
       if (q) {
         const s = q.toLowerCase();
         if (!(
           r.name.toLowerCase().includes(s) ||
+          catOf(r).toLowerCase().includes(s) ||
           (r.sku ?? "").toLowerCase().includes(s) ||
           (r.brand ?? "").toLowerCase().includes(s)
         )) return false;
@@ -78,8 +83,30 @@ function StockReport() {
       if (filter === "out" && stock > 0) return false;
       if (filter === "low" && !(stock > 0 && stock <= min && min > 0)) return false;
       return true;
+    }).sort((a, b) => catOf(a).localeCompare(catOf(b)) || a.name.localeCompare(b.name));
+  }, [rows, q, filter, productId, categoryName]);
+
+  const categories = useMemo(
+    () => Array.from(new Set(rows.map(catOf))).sort((a, b) => a.localeCompare(b)),
+    [rows],
+  );
+
+  const groups = useMemo(() => {
+    const map = new Map<string, Row[]>();
+    for (const r of filtered) {
+      const k = catOf(r);
+      if (!map.has(k)) map.set(k, []);
+      map.get(k)!.push(r);
+    }
+    return Array.from(map.entries()).map(([name, items]) => {
+      let units = 0, cost = 0, retail = 0;
+      for (const r of items) {
+        const st = Number(r.stock);
+        units += st; cost += st * Number(r.cost); retail += st * Number(r.price);
+      }
+      return { name, items, units, cost, retail };
     });
-  }, [rows, q, filter, productId]);
+  }, [filtered]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
@@ -99,30 +126,47 @@ function StockReport() {
   }, [filtered]);
 
   const download = () => {
-    toCsv(
-      filtered.map((r) => ({
-        product: r.name,
-        sku: r.sku ?? "",
-        brand: r.brand ?? "",
-        category: r.category?.name ?? "",
-        unit: r.unit,
-        stock: Number(r.stock),
-        min_stock: Number(r.min_stock ?? 0),
-        cost: Number(r.cost),
-        price: Number(r.price),
-        stock_value_cost: Number(r.stock) * Number(r.cost),
-        stock_value_retail: Number(r.stock) * Number(r.price),
-      })),
-      `stock-report-${new Date().toISOString().slice(0, 10)}.csv`
-    );
+    const out: Record<string, string | number>[] = [];
+    for (const g of groups) {
+      for (const r of g.items) {
+        out.push({
+          category: g.name,
+          product: r.name,
+          sku: r.sku ?? "",
+          brand: r.brand ?? "",
+          unit: r.unit,
+          stock: Number(r.stock),
+          min_stock: Number(r.min_stock ?? 0),
+          cost: Number(r.cost),
+          price: Number(r.price),
+          stock_value_cost: Number(r.stock) * Number(r.cost),
+          stock_value_retail: Number(r.stock) * Number(r.price),
+        });
+      }
+      out.push({
+        category: `${g.name} — SUBTOTAL (${g.items.length} items)`,
+        product: "", sku: "", brand: "", unit: "",
+        stock: g.units, min_stock: "", cost: "", price: "",
+        stock_value_cost: g.cost, stock_value_retail: g.retail,
+      });
+      out.push({ category: "", product: "", sku: "", brand: "", unit: "", stock: "", min_stock: "", cost: "", price: "", stock_value_cost: "", stock_value_retail: "" });
+    }
+    out.push({
+      category: `GRAND TOTAL (${totals.count} items)`,
+      product: "", sku: "", brand: "", unit: "",
+      stock: totals.units, min_stock: "", cost: "", price: "",
+      stock_value_cost: totals.cost, stock_value_retail: totals.retail,
+    });
+    toCsv(out, `stock-report-by-category-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
   const downloadPdf = () => {
     const doc = new jsPDF({ orientation: "landscape", unit: "pt", format: "a4" });
     const dateStr = new Date().toLocaleString();
-    const scope = productId === "all"
-      ? "All products"
-      : `Product: ${rows.find((r) => r.id === productId)?.name ?? ""}`;
+    const scope = [
+      categoryName === "all" ? "All categories" : `Category: ${categoryName}`,
+      productId === "all" ? "" : `Product: ${rows.find((r) => r.id === productId)?.name ?? ""}`,
+    ].filter(Boolean).join("   ");
 
     doc.setFontSize(16);
     doc.text("Stock Report", 40, 40);
@@ -139,23 +183,46 @@ function StockReport() {
     autoTable(doc, {
       startY: 100,
       head: [["Product", "SKU", "Category", "Unit", "Stock", "Cost", "Price", "Value (cost)", "Value (retail)", "Status"]],
-      body: filtered.map((r) => {
-        const stock = Number(r.stock);
-        const min = Number(r.min_stock ?? 0);
-        const status = stock <= 0 ? "Out" : (min > 0 && stock <= min) ? "Low" : "OK";
-        return [
-          r.name,
-          r.sku ?? "",
-          r.category?.name ?? "",
-          r.unit,
-          stock.toLocaleString(),
-          Number(r.cost).toLocaleString(),
-          Number(r.price).toLocaleString(),
-          (stock * Number(r.cost)).toLocaleString(),
-          (stock * Number(r.price)).toLocaleString(),
-          status,
-        ];
-      }),
+      body: [
+        ...groups.flatMap((g) => [
+          [{
+            content: `${g.name.toUpperCase()} — ${g.items.length} item${g.items.length === 1 ? "" : "s"}`,
+            colSpan: 10,
+            styles: { fillColor: [243, 244, 246] as [number, number, number], textColor: 20, fontStyle: "bold" as const },
+          }],
+          ...g.items.map((r) => {
+            const stock = Number(r.stock);
+            const min = Number(r.min_stock ?? 0);
+            const status = stock <= 0 ? "Out" : (min > 0 && stock <= min) ? "Low" : "OK";
+            return [
+              r.name, r.sku ?? "", g.name, r.unit,
+              stock.toLocaleString(),
+              Number(r.cost).toLocaleString(),
+              Number(r.price).toLocaleString(),
+              (stock * Number(r.cost)).toLocaleString(),
+              (stock * Number(r.price)).toLocaleString(),
+              status,
+            ];
+          }),
+          [
+            { content: `Subtotal — ${g.name}`, colSpan: 4, styles: { fontStyle: "bold" as const } },
+            { content: g.units.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const } },
+            "", "",
+            { content: g.cost.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const } },
+            { content: g.retail.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const } },
+            "",
+          ],
+        ]),
+        [
+          { content: `GRAND TOTAL — ${totals.count} items in ${groups.length} categories`, colSpan: 4, styles: { fontStyle: "bold" as const, fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: totals.units.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const, fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: "", styles: { fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: "", styles: { fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: totals.cost.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const, fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: totals.retail.toLocaleString(), styles: { fontStyle: "bold" as const, halign: "right" as const, fillColor: [254, 226, 226] as [number, number, number] } },
+          { content: "", styles: { fillColor: [254, 226, 226] as [number, number, number] } },
+        ],
+      ],
       styles: { fontSize: 8, cellPadding: 4 },
       headStyles: { fillColor: [220, 38, 38], textColor: 255 },
       columnStyles: {
@@ -174,9 +241,9 @@ function StockReport() {
       },
     });
 
-    const suffix = productId === "all"
-      ? "all"
-      : (rows.find((r) => r.id === productId)?.name ?? "product").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+    const suffix = productId !== "all"
+      ? (rows.find((r) => r.id === productId)?.name ?? "product").replace(/[^a-z0-9]+/gi, "-").toLowerCase()
+      : (categoryName === "all" ? "by-category" : categoryName).replace(/[^a-z0-9]+/gi, "-").toLowerCase();
     doc.save(`stock-report-${suffix}-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
 
@@ -221,11 +288,20 @@ function StockReport() {
         <Card className="p-4">
           <div className="flex flex-wrap items-center gap-2">
             <Input
-              placeholder="Search name, SKU, brand…"
+              placeholder="Search name, SKU, brand, category…"
               value={q}
               onChange={(e) => { setQ(e.target.value); resetPage(); }}
               className="max-w-xs"
             />
+            <Select value={categoryName} onValueChange={(v) => { setCategoryName(v); resetPage(); }}>
+              <SelectTrigger className="w-48" aria-label="Category"><SelectValue placeholder="All categories" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All categories</SelectItem>
+                {categories.map((c) => (
+                  <SelectItem key={c} value={c}>{c}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Select value={productId} onValueChange={(v) => { setProductId(v); resetPage(); }}>
               <SelectTrigger className="w-56"><SelectValue placeholder="All products" /></SelectTrigger>
               <SelectContent>
