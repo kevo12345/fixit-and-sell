@@ -97,7 +97,7 @@ function AuthPage() {
         <div className="hidden lg:flex flex-col justify-between p-12 text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
           <BrandLogo />
           <div>
-            <h2 className="text-4xl font-bold leading-tight">POS built for hardware &amp; electronics shops.</h2>
+            <h2 className="text-4xl font-bold leading-tight">Cloud POS &amp; ERP for Businesses of Every Size</h2>
             <p className="mt-4 text-primary-foreground/90">
               Ring up sales, track stock, and close the day with confidence.
             </p>
