@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { UserCog, Plus, Pencil, Link as LinkIcon, Search, KeyRound } from "lucide-react";
 import { toast } from "sonner";
-import { refreshPermissions } from "@/hooks/use-permissions";
+import { refreshPermissions, usePermissions } from "@/hooks/use-permissions";
 import { createEmployeeAccount, resetEmployeePassword } from "@/lib/employee-accounts.functions";
 
 export const Route = createFileRoute("/_authenticated/employees")({
@@ -56,6 +56,8 @@ const empty = {
 
 function EmployeesPage() {
   const qc = useQueryClient();
+  const { role } = usePermissions();
+  const isAdmin = role === "admin" || role === "super_admin";
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Employee | null>(null);
@@ -217,9 +219,11 @@ function EmployeesPage() {
         title="Employees"
         description="Human Resources — staff, roles and access."
         actions={
-          <Button onClick={openNew}>
-            <Plus className="mr-1.5 h-4 w-4" /> Add employee
-          </Button>
+          isAdmin ? (
+            <Button onClick={openNew}>
+              <Plus className="mr-1.5 h-4 w-4" /> Add employee
+            </Button>
+          ) : undefined
         }
       />
       <div className="p-4 sm:p-6 space-y-4">
@@ -265,6 +269,7 @@ function EmployeesPage() {
                     {e.is_active ? <Badge className="bg-green-600">Active</Badge> : <Badge variant="outline">Inactive</Badge>}
                   </td>
                   <td className="p-3 text-right space-x-2">
+                    {isAdmin ? (<>
                     <Button size="sm" variant="outline" onClick={() => openEdit(e)}><Pencil className="h-3 w-3" /></Button>
                     {e.user_id ? (
                       <Button size="sm" variant="outline" onClick={() => openReset(e)}><KeyRound className="h-3 w-3 mr-1" /> Reset password</Button>
@@ -272,6 +277,7 @@ function EmployeesPage() {
                       <Button size="sm" onClick={() => openCreateLogin(e)}><KeyRound className="h-3 w-3 mr-1" /> Create login</Button>
                     )}
                     <Button size="sm" variant="destructive" onClick={() => del.mutate(e.id)}>Delete</Button>
+                    </>) : (<span className="text-xs text-muted-foreground">View only</span>)}
                   </td>
                 </tr>
               ))}

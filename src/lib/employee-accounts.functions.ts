@@ -33,9 +33,8 @@ export const createEmployeeAccount = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
 
     // Only admins/managers of the shop may create accounts
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-    const { data: isManager } = await supabase.rpc("has_role", { _user_id: userId, _role: "manager" });
-    if (!isAdmin && !isManager) throw new Error("Only shop admins or managers can create accounts.");
+    const { data: isAdmin } = await supabase.rpc("is_shop_admin");
+    if (!isAdmin) throw new Error("Only shop admins can create accounts.");
 
     const { data: profile, error: pErr } = await supabase
       .from("profiles").select("shop_id").eq("id", userId).single();
@@ -107,9 +106,8 @@ export const resetEmployeePassword = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
-    const { data: isManager } = await supabase.rpc("has_role", { _user_id: userId, _role: "manager" });
-    if (!isAdmin && !isManager) throw new Error("Only shop admins or managers can reset passwords.");
+    const { data: isAdmin } = await supabase.rpc("is_shop_admin");
+    if (!isAdmin) throw new Error("Only shop admins can reset passwords.");
 
     // Ensure the target user is in the caller's shop
     const { data: mine } = await supabase.from("profiles").select("shop_id").eq("id", userId).single();
