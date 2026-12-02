@@ -12,3 +12,4 @@
 - Receipts print through one reused hidden iframe (previous one removed first) that calls print once on load, because popups never closed and stacked old receipts.
 - Receipt regression tests use Bun's test runner in JavaScript files so app TypeScript checking does not require Bun runtime types.
 - Purchase reports are read-only client exports using paginated purchase reads and inclusive order-date filters; this prevents truncated reports or inventory changes.
+- Stock reconciliation uses tenant-scoped paginated movement reads and guards against concurrent stock changes; historical balances are labeled reconstructed, and physical variance is unknown until a count is entered, preventing fabricated audit certainty.

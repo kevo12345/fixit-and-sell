@@ -16,12 +16,17 @@ import { FileBarChart, Download, FileText, Package } from "lucide-react";
 import { toCsv } from "@/lib/export";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { StockReconciliation } from "@/components/erp/stock-reconciliation";
 
 export const Route = createFileRoute("/_authenticated/stock-report")({
   head: () => ({
     meta: [
       { title: "Stock Report — Stockwise ERP" },
       { name: "description", content: "Current stock levels and inventory valuation per product." },
+      { property: "og:title", content: "Stock Report — Stockwise ERP" },
+      { property: "og:description", content: "Stock valuation and date-range reconciliation for your business." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: StockReport,
@@ -255,7 +260,8 @@ function StockReport() {
           title="Stock Report"
           description="Live inventory levels and stock valuation"
           actions={
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <StockReconciliation />
               <Button variant="outline" onClick={download} disabled={filtered.length === 0}>
                 <Download className="mr-2 h-4 w-4" /> CSV
               </Button>

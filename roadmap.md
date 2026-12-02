@@ -1,3 +1,5 @@
 - [x] Add date-filtered purchase downloads and printing with product details.
 - [x] Verify date rules, CSV download and single-print behavior using sample purchases.
 - [ ] Verify signed-in purchase reporting with saved purchases — blocked by unavailable database.
+- [ ] Add read-only date-range stock reconciliation with physical count variance and downloads.
+- [ ] Test reconciliation calculations and verify signed-in downloads.
