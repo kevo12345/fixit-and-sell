@@ -107,7 +107,7 @@ export function StockReconciliation() {
     <DialogTrigger asChild><Button variant="outline"><ClipboardCheck className="mr-2 h-4 w-4" />Reconciliation</Button></DialogTrigger>
     <DialogContent className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-7xl flex-col overflow-hidden">
       <DialogHeader><DialogTitle>Stock Reconciliation</DialogTitle><DialogDescription>Business stock audit · Kenya time (UTC+3)</DialogDescription></DialogHeader>
-      <div className="space-y-4 overflow-auto">
+      <div className="min-h-0 space-y-4 overflow-auto">
         <div className="flex flex-wrap items-end gap-3">
           <div><Label htmlFor="recon-from">Start date & time (EAT)</Label><Input id="recon-from" type="datetime-local" value={start} onChange={e => {setStart(e.target.value); setReport(null); changed();}} /></div>
           <div><Label htmlFor="recon-to">End date & time (EAT)</Label><Input id="recon-to" type="datetime-local" value={end} onChange={e => {setEnd(e.target.value); setReport(null); changed();}} /></div>
