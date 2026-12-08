@@ -44,6 +44,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    // After a new version is published, an open tab may request page files that no longer
+    // exist. Reload once to fetch the latest version instead of showing this screen.
+    const msg = error instanceof Error ? error.message : String(error);
+    if (/dynamically imported module|Importing a module script failed|Failed to fetch|Loading chunk|error loading/i.test(msg)) {
+      const key = "stale-reload-at";
+      const last = Number(sessionStorage.getItem(key) || 0);
+      if (Date.now() - last > 30000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    }
   }, [error]);
 
   return (

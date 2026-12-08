@@ -14,3 +14,4 @@
 - Purchase reports are read-only client exports using paginated purchase reads and inclusive order-date filters; this prevents truncated reports or inventory changes.
 - Stock reconciliation uses tenant-scoped paginated movement reads and guards against concurrent stock changes; historical balances are labeled reconstructed, and physical variance is unknown until a count is entered, preventing fabricated audit certainty.
 - Employee records, role changes, and employee logins are admin-only (is_shop_admin: admin or super_admin), enforced in RLS, set_user_role and server functions; managers can only view staff.
+- Root error screen auto-reloads once (30s guard) on stale-chunk/fetch errors, because tabs open across a publish request removed files.
