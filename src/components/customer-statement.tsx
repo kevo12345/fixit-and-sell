@@ -26,8 +26,8 @@ export function CustomerStatement({ customer, open, onOpenChange }: { customer: 
       if (profileError || !profile?.shop_id) throw new Error("Could not load your business");
       const shopId = profile.shop_id;
       const [sales, pays, shop, currentCustomer, settings] = await Promise.all([
-        fetchAllRows<{ id: string; receipt_number: string; total: number; created_at: string; sale_items: { product_name: string; quantity: number }[] }>((a, b) =>
-          supabase.from("sales").select("id, receipt_number, total, created_at, sale_items(product_name, quantity)")
+        fetchAllRows<{ id: string; receipt_number: string; total: number; created_at: string; sale_items: { product_name: string; quantity: number; unit_price: number; subtotal: number }[] }>((a, b) =>
+          supabase.from("sales").select("id, receipt_number, total, created_at, sale_items(product_name, quantity, unit_price, subtotal)")
             .eq("shop_id", shopId).eq("customer_id", id).eq("payment_method", "credit").eq("status", "completed").order("created_at").range(a, b) as any),
         fetchAllRows<{ id: string; amount: number; method: string; note: string | null; created_at: string }>((a, b) =>
           supabase.from("customer_payments").select("id, amount, method, note, created_at").eq("shop_id", shopId).eq("customer_id", id).order("created_at").range(a, b) as any),
@@ -38,11 +38,11 @@ export function CustomerStatement({ customer, open, onOpenChange }: { customer: 
       if (shop.error) throw shop.error;
       if (currentCustomer.error) throw currentCustomer.error;
       const events = [
-        ...sales.map((s) => ({ date: s.created_at, ref: s.receipt_number, detail: s.sale_items.map((i) => `${i.product_name} ×${Number(i.quantity)}`).join(", "), credit: Number(s.total), paid: 0 })),
+        ...sales.map((s) => ({ date: s.created_at, ref: s.receipt_number, detail: s.sale_items.map((i) => `${i.product_name} ×${Number(i.quantity)} @ ${money(Number(i.unit_price))} = ${money(Number(i.subtotal))}`).join(", "), credit: Number(s.total), paid: 0 })),
         ...pays.map((p) => ({ date: p.created_at, ref: "Payment", detail: `${p.method.toUpperCase()}${p.note ? ` — ${p.note}` : ""}`, credit: 0, paid: Number(p.amount) })),
       ].sort((a, b) => a.date.localeCompare(b.date));
       let bal = 0;
-      const lines: Line[] = events.map((e) => { bal = Math.max(0, bal + e.credit - e.paid); return { ...e, balance: bal }; });
+      const lines: Line[] = events.map((e) => { bal = bal + e.credit - e.paid; return { ...e, balance: bal }; });
       return { lines, shopName: shop.data.name, balance: Number(currentCustomer.data.balance), settings };
     },
   });

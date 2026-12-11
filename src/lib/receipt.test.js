@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { printReceipt } from "./receipt";
+import { printCustomerStatement } from "./customer-statement";
 
 const originalDocument = globalThis.document;
 afterEach(() => {
@@ -47,5 +48,20 @@ test("the print dialog opens exactly once per receipt, after it loads", () => {
   expect(d.prints()).toBe(0);
   d.frames[0].onload();
   d.frames[0].onload();
+  expect(d.prints()).toBe(1);
+});
+
+test("a credit statement replaces the sale receipt and opens one printer dialog", () => {
+  const d = fakeDom();
+  printReceipt(receipt("OLD-001"));
+  printCustomerStatement({ shopName: "Registered business", customerName: "Customer", balance: 60,
+    lines: [{ date: "2026-12-11T07:00:00Z", ref: "CREDIT-002", detail: "Replacement item ×1", credit: 100, paid: 0, balance: 100 },
+      { date: "2026-12-11T07:01:00Z", ref: "Payment", detail: "Cash", credit: 0, paid: 40, balance: 60 }] });
+  const live = d.frames.filter(f => !f.removed);
+  expect(live).toHaveLength(1);
+  expect(live[0].srcdoc).not.toContain("OLD-001");
+  expect(live[0].srcdoc).toContain("size:80mm auto");
+  expect(live[0].srcdoc).toContain("Ksh 60.00");
+  live[0].onload(); live[0].onload();
   expect(d.prints()).toBe(1);
 });

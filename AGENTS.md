@@ -15,3 +15,5 @@
 - Stock reconciliation uses tenant-scoped paginated movement reads and guards against concurrent stock changes; historical balances are labeled reconstructed, and physical variance is unknown until a count is entered, preventing fabricated audit certainty.
 - Employee records, role changes, and employee logins are admin-only (is_shop_admin: admin or super_admin), enforced in RLS, set_user_role and server functions; managers can only view staff.
 - Root error screen auto-reloads once (30s guard) on stale-chunk/fetch errors, because tabs open across a publish request removed files.
+- Credit item corrections use the admin-only, tenant-scoped edit_credit_sale RPC with expected-item checks and atomic stock, debt, journal and audit updates; direct sale-item writes remain prohibited.
+- Customer statements fetch the registered business and current customer balance and share printReceiptHtml with sales receipts to prevent stacked print windows.

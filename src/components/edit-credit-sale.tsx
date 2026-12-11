@@ -47,10 +47,10 @@ export function EditCreditSale({ saleId, onClose }: { saleId: string; onClose: (
         _sale_id: saleId, _items: lines.map(({ product_id, quantity, unit_price }) => ({ product_id, quantity, unit_price })),
         _expected_items: data.original, _expected_total: Number(data.sale.total), _reason: reason.trim(),
       });
-      if (saveError) throw saveError;
+      if (saveError) throw new Error(saveError.message);
     },
     onSuccess: async () => {
-      const keys = ["sales-all", "statement", "customers", "pos-customers", "pos-products", "products", "products-lite", "stock-report", "stock-movements", "stock-reconciliation", "dashboard-kpis", "pl-sales", "bs", "journal", "audit-logs", "edit-credit-sale"];
+      const keys = ["sales-all", "statement", "customers", "pos-customers", "pos-products", "products-all", "products-lite", "stock-report", "stock-movements", "stock-reconciliation", "dashboard-kpis", "pl-sales", "bs", "journal", "audit-logs", "edit-credit-sale"];
       await Promise.all(keys.map(key => qc.invalidateQueries({ queryKey: [key] })));
       toast.success("Credit items updated — stock and balance adjusted");
       onClose();

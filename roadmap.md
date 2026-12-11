@@ -3,6 +3,6 @@
 - [ ] Verify signed-in purchase reporting with saved purchases — blocked by unavailable database.
 - [x] Add read-only date-range stock reconciliation with physical count variance and downloads.
 - [x] Test reconciliation calculations and verify signed-in Hashtag Excel/PDF downloads with 414 historical products.
-- [ ] Print customer statements on 80mm receipt paper with one printer dialog.
-- [ ] Add admin-only credit item corrections with stock, debt and accounting consistency.
-- [ ] Test credit corrections and statement printing.
+- [x] Print customer statements on 80mm receipt paper with one printer dialog.
+- [x] Add admin-only credit item corrections with stock, debt and accounting consistency.
+- [x] Test credit corrections and statement printing — live temporary credit exchange, fractional correction, payment preservation, rejected unsafe changes, balanced journals and single thermal print call; temporary records removed.
