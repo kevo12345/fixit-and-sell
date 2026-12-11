@@ -1,5 +1,20 @@
 import { test, expect } from "bun:test";
-import { revisedCreditTotal } from "./credit-sale";
+import { revisedCreditTotal, canEditCreditItems } from "./credit-sale";
+
+test("admins retain credit item editing without an explicit grant", () => {
+  expect(canEditCreditItems("admin", false)).toBe(true);
+  expect(canEditCreditItems("super_admin", false)).toBe(true);
+});
+test("staff credit item editing follows permission grant and revocation", () => {
+  for (const role of ["cashier", "seller", "manager", "viewer", "accountant"]) {
+    expect(canEditCreditItems(role, false)).toBe(false);
+    expect(canEditCreditItems(role, true)).toBe(true);
+    expect(canEditCreditItems(role, false)).toBe(false);
+  }
+});
+test("an unresolved session cannot edit credit items", () => {
+  expect(canEditCreditItems(null, true)).toBe(false);
+});
 
 test("replacing credit items changes the total while preserving tax and discount", () => {
   const items = [{ product_id: "replacement", quantity: 2, unit_price: 150 }];

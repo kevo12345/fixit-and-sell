@@ -1,5 +1,10 @@
 export type CreditItem = { product_id: string; quantity: number; unit_price: number };
 
+/** UI access mirrors can_edit_credit_items; the RPC independently enforces it. */
+export function canEditCreditItems(role: string | null, hasPermission: boolean) {
+  return role === "admin" || role === "super_admin" || (role !== null && hasPermission);
+}
+
 /** Preview only; the database repeats all checks and owns the final balance. */
 export function revisedCreditTotal(items: CreditItem[], tax: number, discount: number) {
   if (!items.length) throw new Error("Keep at least one item");

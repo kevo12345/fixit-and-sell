@@ -24,6 +24,7 @@ import { DateTimePicker } from "@/components/date-time-picker";
 import { printDailySalesReport } from "@/lib/daily-report";
 import { EditCreditSale } from "@/components/edit-credit-sale";
 import { usePermissions } from "@/hooks/use-permissions";
+import { canEditCreditItems } from "@/lib/credit-sale";
 
 
 
@@ -57,8 +58,8 @@ type SaleRow = {
 };
 
 function Sales() {
-  const { role } = usePermissions();
-  const canEditCredit = role === "admin" || role === "super_admin";
+  const { role, can } = usePermissions();
+  const canEditCredit = canEditCreditItems(role, can("credit-items-edit"));
   const [editCreditId, setEditCreditId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);

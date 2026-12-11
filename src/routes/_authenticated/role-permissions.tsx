@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/erp/page-header";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { refreshPermissions } from "@/hooks/use-permissions";
+import { refreshPermissions, usePermissions } from "@/hooks/use-permissions";
 
 export const Route = createFileRoute("/_authenticated/role-permissions")({
   head: () => ({ meta: [{ title: "Role Permissions — Stockwise ERP" }, { name: "description", content: "Control which modules each role can access." }] }),
@@ -27,6 +27,7 @@ const MODULES: { key: string; label: string; group: string }[] = [
   { key: "suppliers", label: "Suppliers", group: "Purchasing" },
   { key: "purchase-orders", label: "Purchase Orders", group: "Purchasing" },
   { key: "sales", label: "Sales", group: "Sales & CRM" },
+  { key: "credit-items-edit", label: "Edit credit items", group: "Sales & CRM" },
   { key: "customers", label: "Customers", group: "Sales & CRM" },
   { key: "expenses", label: "Expenses", group: "Finance" },
   { key: "chart-of-accounts", label: "Chart of Accounts", group: "Finance" },
@@ -44,6 +45,8 @@ type Row = { role: string; module: string };
 
 function RolePermissions() {
   const qc = useQueryClient();
+  const { role: currentRole } = usePermissions();
+  const canManageCredit = currentRole === "admin" || currentRole === "super_admin";
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["role-modules"],
@@ -83,7 +86,7 @@ function RolePermissions() {
 
   return (
     <AppShell>
-      <PageHeader icon={ShieldCheck} title="Role Permissions" description="Choose which modules each role can see in the sidebar." />
+      <PageHeader icon={ShieldCheck} title="Role Permissions" description="Choose which pages and actions each role can use. Edit credit items also requires Sales access." />
       <div className="p-4 sm:p-6">
         <div className="overflow-x-auto rounded-md border">
           <table className="min-w-full text-sm">
@@ -111,8 +114,9 @@ function RolePermissions() {
                         return (
                           <td key={r} className="p-3 text-center">
                             <Checkbox
+                              aria-label={`${r}: ${m.label}`}
                               checked={isAdmin ? true : on}
-                              disabled={isAdmin || toggle.isPending}
+                              disabled={isAdmin || toggle.isPending || (m.key === "credit-items-edit" && !canManageCredit)}
                               onCheckedChange={(v) => toggle.mutate({ role: r, module: m.key, on: !!v })}
                             />
                           </td>
@@ -125,7 +129,7 @@ function RolePermissions() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground">Admins always have access to every module. Changes take effect immediately for signed-in employees on next page load.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Admins always have access. Only admins can change Edit credit items permissions. These settings apply to every employee with the selected role; employees should reload their page after a change.</p>
       </div>
     </AppShell>
   );

@@ -46,14 +46,18 @@ function Customers() {
     mutationFn: async () => {
       if (!form.name.trim()) throw new Error("Name is required");
       const { data: u } = await supabase.auth.getUser();
-      const { data: prof } = await supabase.from("profiles").select("shop_id").eq("id", u.user!.id).maybeSingle();
-      const { error } = await supabase.from("customers").insert({ ...form, shop_id: prof!.shop_id! });
+      if (!u.user) throw new Error("Please sign in again");
+      const { data: prof, error: profileError } = await supabase.from("profiles").select("shop_id").eq("id", u.user.id).maybeSingle();
+      if (profileError) throw profileError;
+      if (!prof?.shop_id) throw new Error("Your account is not linked to a business");
+      const { error } = await supabase.from("customers").insert({ ...form, name: form.name.trim(), shop_id: prof.shop_id, balance: 0 });
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success("Customer added");
       setOpen(false); setForm({ name: "", phone: "", email: "", address: "", credit_limit: 0, notes: "" });
       qc.invalidateQueries({ queryKey: ["customers"] });
+      qc.invalidateQueries({ queryKey: ["pos-customers"] });
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
@@ -105,7 +109,7 @@ function Customers() {
                 <DialogContent>
                   <DialogHeader><DialogTitle>New Customer</DialogTitle></DialogHeader>
                   <div className="space-y-3">
-                    <div><Label>Name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                    <div><Label htmlFor="customer-name">Name *</Label><Input id="customer-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div><Label>Phone</Label><Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></div>
                       <div><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>

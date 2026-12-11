@@ -7,6 +7,6 @@
 - [x] Add admin-only credit item corrections with stock, debt and accounting consistency.
 - [x] Test credit corrections and statement printing — live temporary credit exchange, fractional correction, payment preservation, rejected unsafe changes, balanced journals and single thermal print call; temporary records removed.
 
-- [ ] Add configurable credit item editing in Role Permissions with server enforcement.
-- [ ] Allow Customers-authorized staff to create customers and verify as Ann.
-- [ ] Test permission grant/revoke and business isolation, and remove temporary records.
+- [x] Add configurable credit item editing in Role Permissions with server enforcement.
+- [x] Allow Customers-authorized staff to create customers and verify as Ann.
+- [x] Test permission grant/revoke and business isolation, and remove temporary records.
