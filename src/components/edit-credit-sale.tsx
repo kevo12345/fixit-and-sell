@@ -17,7 +17,6 @@ export function EditCreditSale({ saleId, onClose }: { saleId: string; onClose: (
   const [items, setItems] = useState<EditLine[] | null>(null);
   const [reason, setReason] = useState("");
   const [search, setSearch] = useState("");
-  const [productId, setProductId] = useState("");
   const { data, isFetching, error } = useQuery({
     queryKey: ["edit-credit-sale", saleId],
     queryFn: async () => {
@@ -76,11 +75,14 @@ export function EditCreditSale({ saleId, onClose }: { saleId: string; onClose: (
           </div>
         </div>)}
         <div className="space-y-2 rounded-lg border p-3">
-          <Label htmlFor="credit-product-search">Search replacement product</Label><Input id="credit-product-search" value={search} onChange={e => { setSearch(e.target.value); setProductId(""); }} placeholder="Type product name…" />
-          <Label htmlFor="credit-product-select">Product to add</Label><select id="credit-product-select" className="h-10 w-full rounded-md border bg-background px-2 text-sm" value={productId} onChange={e => setProductId(e.target.value)}>
-            <option value="">Choose a product</option>{options.map(p => <option key={p.id} value={p.id}>{p.name} — stock {Number(p.stock)}</option>)}
-          </select>
-          <Button variant="outline" disabled={!productId} onClick={() => { const p = data.products.find(p => p.id === productId); if (p) setItems([...lines, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.price) }]); setProductId(""); }}>Add item</Button>
+          <Label htmlFor="credit-product-search">Search replacement product</Label><Input id="credit-product-search" value={search} onChange={e => { setSearch(e.target.value); }} placeholder="Type product name…" />
+          {search.trim() && <div role="listbox" aria-label="Matching products" className="max-h-56 overflow-y-auto rounded-md border">
+            {options.length === 0 ? <p className="p-2 text-sm text-muted-foreground">No products match "{search}"</p> : options.slice(0, 50).map(p =>
+              <button key={p.id} type="button" role="option" aria-selected={false} className="flex w-full items-center justify-between gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0 hover:bg-muted"
+                onClick={() => { setItems([...lines, { product_id: p.id, product_name: p.name, quantity: 1, unit_price: Number(p.price) }]); setSearch(""); }}>
+                <span className="min-w-0 truncate">{p.name}</span><span className="shrink-0 text-xs text-muted-foreground">Ksh {Number(p.price)} · stock {Number(p.stock)}</span>
+              </button>)}
+          </div>}
         </div>
         <div><Label htmlFor="credit-change-reason">Reason for change</Label><Input id="credit-change-reason" value={reason} onChange={e => setReason(e.target.value)} placeholder="Customer exchanged items…" /></div>
         <div className="rounded-lg bg-muted p-3 text-sm"><div>Original total: Ksh {Number(data.sale.total).toFixed(2)}</div>
