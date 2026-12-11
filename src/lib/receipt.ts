@@ -116,6 +116,11 @@ export function printReceipt(r: ReceiptData) {
   <div class="center muted">${escapeHtml(r.footer_note || "Thank you for your business!").replace(/\n/g, "<br/>")}</div>
   <div class="center muted" style="margin-top:4px">Powered by Stockwise · Swafie Tech</div>
 </body></html>`;
+  printReceiptHtml(html);
+}
+
+/** Share the single-frame printer with receipts and customer statements. */
+export function printReceiptHtml(html: string) {
   // Single dedicated hidden frame: wipe any previous receipt first so old sales
   // can never stack, then open the browser's printer-selection dialog once.
   const FRAME_ID = "pos-receipt-print-frame";

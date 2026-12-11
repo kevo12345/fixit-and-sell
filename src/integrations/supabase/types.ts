@@ -1607,6 +1607,16 @@ export type Database = {
         }[]
       }
       current_shop_id: { Args: Record<PropertyKey, never>; Returns: string }
+      edit_credit_sale: {
+        Args: {
+          _expected_items: Json
+          _expected_total: number
+          _items: Json
+          _reason: string
+          _sale_id: string
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

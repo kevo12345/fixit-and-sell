@@ -22,6 +22,8 @@ import type { ReceiptData } from "@/lib/receipt";
 import { fetchReceiptSettings, loadReceiptSettings } from "@/lib/receipt-settings";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { printDailySalesReport } from "@/lib/daily-report";
+import { EditCreditSale } from "@/components/edit-credit-sale";
+import { usePermissions } from "@/hooks/use-permissions";
 
 
 
@@ -30,6 +32,10 @@ export const Route = createFileRoute("/_authenticated/sales")({
     meta: [
       { title: "Sales — Stockwise POS" },
       { name: "description", content: "Every receipt from your shop, newest first." },
+      { property: "og:title", content: "Sales — Stockwise POS" },
+      { property: "og:description", content: "Sales receipts and admin-only credit item corrections." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Sales,
@@ -51,6 +57,9 @@ type SaleRow = {
 };
 
 function Sales() {
+  const { role } = usePermissions();
+  const canEditCredit = role === "admin" || role === "super_admin";
+  const [editCreditId, setEditCreditId] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
@@ -467,6 +476,9 @@ function Sales() {
                         {loadingId === s.id ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Printer className="mr-1 h-3.5 w-3.5" />}
                         Receipt
                       </Button>
+                      {canEditCredit && s.payment_method === "credit" && s.status === "completed" && (
+                        <Button size="sm" variant="outline" className="ml-2" onClick={() => { setReceipt(null); setEditCreditId(s.id); }}>Edit credit items</Button>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -476,6 +488,7 @@ function Sales() {
         </div>
       </div>
       <ReceiptDialog data={receipt} open={!!receipt} onOpenChange={(v) => !v && setReceipt(null)} />
+      {editCreditId && <EditCreditSale key={editCreditId} saleId={editCreditId} onClose={() => setEditCreditId(null)} />}
 
       <Dialog open={reportOpen} onOpenChange={setReportOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md">
