@@ -18,3 +18,4 @@
 - Credit item corrections use the tenant-scoped edit_credit_sale RPC authorized by can_edit_credit_items (admin or explicit role permission); only admins manage that permission, and expected-item checks plus atomic stock, debt, journal and audit updates remain mandatory.
 - Customer creation for Customers-authorized staff is tenant-scoped and starts with zero debt; customer updates, deletion and payment permissions remain unchanged.
 - Customer statements fetch the registered business and current customer balance and share printReceiptHtml with sales receipts to prevent stacked print windows.
+- Quick Restock and purchase-order product changes use selectPurchaseProduct to replace unit cost by product ID, preventing costs carrying over from a different product.

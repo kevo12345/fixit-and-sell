@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { selectPurchaseProduct } from "@/lib/purchase-product";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Button } from "@/components/ui/button";
@@ -134,8 +135,7 @@ function PurchaseOrders() {
                           <tr key={i}>
                             <td className="p-2">
                               <Select value={l.product_id} onValueChange={(v) => {
-                                const p = products.find((x) => x.id === v);
-                                updateLine(i, { product_id: v, product_name: p?.name ?? "", unit_cost: l.unit_cost || Number(p?.cost ?? 0) });
+                                updateLine(i, selectPurchaseProduct(products, v));
                               }}>
                                 <SelectTrigger><SelectValue placeholder="Select product…" /></SelectTrigger>
                                 <SelectContent>

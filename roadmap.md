@@ -10,3 +10,5 @@
 - [x] Add configurable credit item editing in Role Permissions with server enforcement.
 - [x] Allow Customers-authorized staff to create customers and verify as Ann.
 - [x] Test permission grant/revoke and business isolation, and remove temporary records.
+- [x] Make Quick Restock and Purchase Orders load only the selected product's unit cost.
+- [x] Verify product-switching, zero-cost and exact-product-ID regression tests (3 passed).

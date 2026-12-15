@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchAllRows } from "@/lib/fetch-all";
+import { selectPurchaseProduct } from "@/lib/purchase-product";
 import { AppShell } from "@/components/app-shell";
 import { PageHeader } from "@/components/erp/page-header";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,7 @@ import { toast } from "sonner";
 import { LowStockAlerts, type LowStockProduct } from "@/components/erp/low-stock-alerts";
 
 export const Route = createFileRoute("/_authenticated/stock-movements")({
-  head: () => ({ meta: [{ title: "Stock Movements — Stockwise ERP" }, { name: "description", content: "Full history of every stock change." }] }),
+  head: () => ({ meta: [{ title: "Stock Movements — Stockwise ERP" }, { name: "description", content: "Full history of every stock change." }, { property: "og:title", content: "Stock Movements — Stockwise ERP" }, { property: "og:description", content: "Full history of every stock change." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Movements,
 });
 
@@ -131,8 +132,8 @@ function Movements() {
                     <div>
                       <Label>Product</Label>
                       <Select value={form.product_id} onValueChange={(v) => {
-                        const p = products.find((x) => x.id === v);
-                        setForm({ ...form, product_id: v, unit_cost: form.unit_cost || Number(p?.cost ?? 0) });
+                        const selected = selectPurchaseProduct(products, v);
+                        setForm((prev) => ({ ...prev, product_id: selected.product_id, unit_cost: selected.unit_cost }));
                       }}>
                         <SelectTrigger><SelectValue placeholder="Choose product…" /></SelectTrigger>
                         <SelectContent>
